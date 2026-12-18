@@ -157,3 +157,81 @@ body,button,input,select,textarea{font-family:var(--sans)}
  .intro-text .lead{font-size:25px}
  .eyebrow{font-size:9px}
 }
+
+
+/* ANDU-XARA — TYPOGRAPHIE SIGNATURE & LISIBILITÉ */
+:root{
+ --display:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+ --body:"Trebuchet MS",Arial,sans-serif;
+ --ink:#173746;--paper:#fbf8f1;--muted-strong:#405852;
+ --terracotta:#98432e;--ornament:#f0b99e;
+}
+html,body{font-family:var(--body);color:var(--ink)}
+body{font-size:15px}
+p{text-wrap:pretty}
+.hero h1,.intro h2,.collection-head h2,.campaign h2,.manifesto h2,.people h2,
+.product-meta h3,.modal-info h2,.cart-head h2{
+ font-family:var(--display);font-weight:600;font-kerning:normal;
+ font-feature-settings:"kern","liga";text-wrap:balance;
+}
+.hero h1{letter-spacing:-.055em;line-height:.98;font-size:clamp(66px,7.4vw,108px)}
+.hero h1 em,.intro h2 em,.collection-head h2 em,.campaign h2 em,.manifesto h2 em,.people h2 em{
+ font-style:italic;font-weight:500;letter-spacing:-.045em;
+}
+.wordmark{font-family:var(--body);font-weight:900;letter-spacing:.17em}
+.wordmark>span{color:var(--terracotta)}
+.eyebrow{display:flex;align-items:center;gap:11px;color:var(--terracotta);font-size:10px;font-weight:900;letter-spacing:.19em;line-height:1.6}
+.eyebrow i{width:19px;height:19px;flex:0 0 19px;display:inline-grid;place-items:center;background:none;border:1px solid currentColor;border-radius:50%;position:relative}
+.eyebrow i:before{content:"✦";font-style:normal;font-size:10px;line-height:1}
+.hero .eyebrow{color:#f2b99d}
+.hero-intro{color:#f0eee5;font-size:15px;line-height:1.85}
+.hero-bottom,.hero-vertical,.stage-caption{color:#d9e4df}
+.quiet-link{color:#fff7ec}
+.intro-text .lead{color:#173746}
+.intro-text p:not(.lead),.collection-note,.people-copy>p:not(.eyebrow),.manifesto-bottom>p{color:#405852;font-size:14px;line-height:1.9}
+.collection{color:#173746}
+.collection-note,.collection-count,.product-number,.product-meta p{color:#405852}
+.filter{color:#405852}.filter.active{color:#173746}
+.product-meta h3{color:#173746;font-weight:600}
+.product-price{color:#98432e;font-weight:800}
+.product-actions button{color:#173746}
+.product-actions button:last-child{color:#98432e}
+.campaign{color:#fffaf3}
+.campaign .eyebrow{color:#ffe1d0}
+.campaign-copy>p:not(.eyebrow){color:#fff8f0;font-size:14px;line-height:1.9}
+.button-outline{color:#fffaf3;border-color:#fff0e6}
+.manifesto{color:#173746}
+.manifesto-top span{color:#405852}
+.manifesto-bottom>p{color:#344e49}
+.value-list span{color:#173746}.value-list b{color:#98432e}
+.people-copy>p:not(.eyebrow){color:#405852}
+.footer-main a:not(.wordmark){color:#f5eee3}
+.footer-main .eyebrow{color:#f0b99e}
+.footer-bottom{color:#d0ddd6}
+.modal-info p:not(.eyebrow){color:#405852;font-size:14px;line-height:1.85}
+.modal-info label{color:#314b48;font-size:10px;font-weight:900}
+.empty-cart,.cart-line small,.cart-foot>p{color:#405852}
+.cart-total,.cart-head h2{color:#173746}
+.topline{color:#f4d9c9}
+.button,.filter,.main-nav,.product-actions button{font-family:var(--body)}
+/* Motif textile géométrique : signe graphique exclusif à la maison. */
+.hero-seal{border:1px solid #f0b99e;outline:1px solid rgba(240,185,158,.55);outline-offset:5px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero-seal:before,.hero-seal:after{content:"";position:absolute;width:8px;height:8px;border:1px solid #f0b99e;transform:rotate(45deg);background:#183746}
+.hero-seal:before{top:-5px;left:calc(50% - 4px)}
+.hero-seal:after{bottom:-5px;left:calc(50% - 4px)}
+.hero-seal span{font-family:var(--display);font-size:29px;letter-spacing:.04em}
+.hero-seal small{font-family:var(--body);font-size:8px;letter-spacing:.18em}
+.marquee{letter-spacing:.13em}.marquee b{font-size:1.2em;color:#ffe4d5}
+.intro-kicker span:first-child{font-family:var(--display);font-size:22px;color:#98432e}
+.intro h2,.collection-head h2,.campaign h2,.manifesto h2,.people h2{letter-spacing:-.045em}
+.text-link{color:#173746;border-bottom-color:#98432e}.text-link span{color:#98432e}
+.view-mode-toggle{font-family:var(--body);background:#173746;color:#fffaf3}
+@media(max-width:680px){
+ body{font-size:14px}
+ .hero h1{font-size:clamp(58px,14.5vw,78px);line-height:1.01;letter-spacing:-.05em}
+ .hero-intro{font-size:14px;line-height:1.8}
+ .hero-bottom{font-size:8px}
+ .intro-text p:not(.lead),.collection-note,.people-copy>p:not(.eyebrow),.manifesto-bottom>p,.campaign-copy>p:not(.eyebrow){font-size:13px;line-height:1.85}
+ .product-meta p{font-size:9px}.product-actions button{font-size:9px}
+ .filter{font-size:10px}.modal-info p:not(.eyebrow){font-size:13px}
+}
