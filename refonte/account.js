@@ -41,7 +41,6 @@
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
         rewards: 0,
         promoHistory: [],
-        tickets: [],
         isActive: true
       });
     } catch (error) {
