@@ -1,0 +1,72 @@
+(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const message = $("#account-message");
+  const showMessage = (text, isError = false) => {
+    message.textContent = text;
+    message.classList.toggle("error", isError);
+  };
+  const setTab = (tab) => {
+    const login = tab === "login";
+    $("#login-tab").setAttribute("aria-selected", String(login));
+    $("#register-tab").setAttribute("aria-selected", String(!login));
+    $("#login-form").hidden = !login;
+    $("#register-form").hidden = login;
+    showMessage("");
+  };
+  $("#login-tab").addEventListener("click", () => setTab("login"));
+  $("#register-tab").addEventListener("click", () => setTab("register"));
+
+  $("#login-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    showMessage("Connexion en cours…");
+    try {
+      await auth.signInWithEmailAndPassword($("#login-email").value.trim(), $("#login-password").value);
+    } catch (error) {
+      showMessage(error.message || "Connexion impossible. Vérifiez vos identifiants.", true);
+    }
+  });
+
+  $("#register-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const name = $("#register-name").value.trim();
+    const email = $("#register-email").value.trim();
+    const password = $("#register-password").value;
+    if (!name) return showMessage("Veuillez saisir votre nom.", true);
+    showMessage("Création du compte en cours…");
+    try {
+      const credential = await auth.createUserWithEmailAndPassword(email, password);
+      await db.collection("users").doc(credential.user.uid).set({
+        displayName: name,
+        email,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        rewards: 0,
+        promoHistory: [],
+        tickets: [],
+        isActive: true
+      });
+    } catch (error) {
+      showMessage(error.message || "La création du compte a échoué.", true);
+    }
+  });
+
+  $("#logout-button").addEventListener("click", async () => {
+    try { await auth.signOut(); showMessage("Vous êtes déconnecté."); }
+    catch (error) { showMessage(error.message || "Déconnexion impossible.", true); }
+  });
+
+  auth.onAuthStateChanged(async (user) => {
+    $("#signed-out").hidden = Boolean(user);
+    $("#signed-in").hidden = !user;
+    if (!user) return;
+    $("#account-email").textContent = user.email || "";
+    $("#account-name").textContent = user.displayName || (user.email || "Client").split("@")[0];
+    try {
+      const snapshot = await db.collection("users").doc(user.uid).get();
+      const profile = snapshot.exists ? snapshot.data() : null;
+      if (profile && profile.displayName) $("#account-name").textContent = profile.displayName;
+    } catch (_) {
+      showMessage("Compte connecté. Le profil détaillé n'a pas pu être chargé.", true);
+    }
+  });
+  $("#year").textContent = new Date().getFullYear();
+})();
