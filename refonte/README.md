@@ -24,6 +24,8 @@ Tailles affichées : S, M, L, XL (stocks non vérifiés).
 - `styles.css` : identité visuelle responsive.
 - `app.js` : catalogue, filtres, aperçu produit et panier local.
 - `compte.html` + `account.js` : connexion, création de compte et déconnexion via Firebase Authentication; profil client lu/écrit dans la collection Firestore `users`.
+- `commandes.html` + `orders.js` : historique des commandes filtré par l'identifiant Firebase du client connecté.
+- `administration.html` : espace de gestion préparé, sans accès aux données ni actions tant que les droits admin côté serveur et règles Firestore ne sont pas validés.
 
 Les images réutilisent les ressources déjà présentes dans `../images/`. Les pages et systèmes existants (authentification Firebase, commandes, paiement, XA-IA, contenus culturels) ne sont pas supprimés ni migrés par cette première maquette.
 
@@ -34,6 +36,7 @@ Les images réutilisent les ressources déjà présentes dans `../images/`. Les 
 4. Refaire les pages boutique, produit, administration et FAQ dans la même identité; la première page de compte est maintenant créée.
 5. Auditer les anciennes routes et retirer du nouveau menu les références concerts/billetterie sans effacer les archives ou les commandes.
 6. Vérifier les règles Firestore avant d'ouvrir l'espace client; auditer le format des documents `commandes` avant d'afficher l'historique.
-7. Tester accessibilité, sécurité, mobile et Firebase avant bascule de domaine.
+7. Les anciennes commandes sans champ `userId` ne peuvent pas être attribuées automatiquement à un client; ne pas les exposer ni les modifier sans rapprochement fiable.
+8. Tester accessibilité, sécurité, mobile et Firebase avant bascule de domaine.
 
 Pour prévisualiser sans toucher au site en production, ouvrir `refonte/index.html` sur un serveur statique local depuis le dépôt.
