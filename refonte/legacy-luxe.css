@@ -19,6 +19,14 @@ p,li,small,label{color:inherit}
 .nav-menu,.nav,.links{gap:clamp(12px,2vw,28px)!important;align-items:center}
 .container,main,.main-content,.page-container{max-width:1180px}
 section,.section,.content-section{border-color:var(--ax-line)}
+.hero,.hero-section,.page-title,.page-hero,.hero-banner{background:linear-gradient(135deg,#080807 0%,#171612 58%,#211b12 100%)!important;color:var(--ax-cream)!important;border-bottom:1px solid var(--ax-line)}
+section[style*="background: white"],section[style*="background:#fff"],section[style*="background: #fff"]{background:#0e0e0c!important}
+.section-title span,.hero-title span,.page-title span{color:var(--ax-gold-light)!important}
+.philosophy-banner{background:#11100e!important;border-bottom:1px solid var(--ax-line)!important}
+.philosophy-item,.philosophy-item strong{color:var(--ax-cream)!important}
+.timeline-line,.timeline-item::after{background:var(--ax-gold)!important}
+.timeline-item>div,.timeline-content{background:#171612!important;color:var(--ax-cream)!important;border:1px solid var(--ax-line)!important;border-radius:12px}
+
 .card,.value-item,.team-member,.faq-item,.faq-card,.contact-card,.info-item,.feature-card,.phrase-block,.dictionary-card,.word-card,.content-card,.article-card{
  background:linear-gradient(145deg,#171612,#0e0e0c)!important;color:var(--ax-cream)!important;border:1px solid var(--ax-line)!important;border-radius:14px!important;box-shadow:0 16px 45px rgba(0,0,0,.22)!important
 }
