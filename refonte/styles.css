@@ -784,3 +784,14 @@ footer{padding-top:48px}
  .brand-logo{width:145px;height:42px}
  .brand-logo-art{background-size:350% auto;background-position:33% 45%}
 }
+
+/* Le vrai emblème photographié sur la broderie du vêtement, jamais sur l'affiche */
+.brand-logo{display:flex;align-items:center;gap:10px;width:auto;height:54px;overflow:visible}
+.brand-logo-art{display:block;width:48px;height:48px;flex:none;overflow:hidden;border-radius:50%;background:#173d66;border:1px solid rgba(198,111,78,.55)}
+.brand-logo-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 52%}
+.brand-name{display:flex;flex-direction:column;font:800 14px/1 'Montserrat',Arial,sans-serif;letter-spacing:.14em;color:#183746;white-space:nowrap}
+.brand-name small{font:600 7px/1 'Montserrat',Arial,sans-serif;letter-spacing:.24em;color:#78837d;margin-top:7px}
+.footer-logo{width:auto;height:48px}
+.footer-logo .brand-name{color:#f7f2e8}
+.footer-logo .brand-logo-art{width:42px;height:42px}
+@media(max-width:680px){.brand-logo{width:auto;height:44px}.brand-logo-art{width:40px;height:40px}.brand-name{font-size:11px}.brand-name small{font-size:6px}}
