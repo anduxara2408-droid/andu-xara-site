@@ -474,3 +474,45 @@ p{text-wrap:pretty}
   .value-list div{min-width:0;gap:10px}
   .value-list span{font-size:clamp(14px,4vw,18px);white-space:normal}
 }
+
+
+/* RENCONTRES & FOOTER — finition éditoriale */
+.people{position:relative;overflow:hidden;column-gap:clamp(42px,8vw,120px);padding-top:clamp(86px,10vw,145px);padding-bottom:clamp(86px,10vw,145px)}
+.people-image{position:relative;background:#ded6c8;min-height:420px}
+.people-image:after{content:"ANDU-XARA · DEPUIS 2020";position:absolute;left:18px;bottom:18px;padding:10px 12px;background:rgba(8,8,7,.78);color:#f1e8d8;font-size:7px;letter-spacing:.2em}
+.people-image img{transition:transform 1.2s cubic-bezier(.2,.7,.2,1);transform:scale(1.015)}
+.people-image:hover img{transform:scale(1.055)}
+.people-copy{max-width:500px}
+.people-copy .eyebrow{margin-bottom:28px}
+.people h2{color:#11100d;line-height:.98}
+.people h2 em{color:#b88e59}
+.people-copy>p:not(.eyebrow){color:#655f55;max-width:390px;margin:30px 0}
+.people-copy .text-link{margin-top:12px;color:#171612}
+footer{position:relative;overflow:hidden;padding-top:clamp(65px,8vw,105px)}
+.footer-main{gap:clamp(32px,6vw,90px);padding-bottom:clamp(48px,6vw,80px)}
+.footer-brand .wordmark{color:#f1e8d8}
+.footer-brand>p{margin-top:22px;color:#b9ad9a}
+.footer-main>div:not(:first-child) .eyebrow{color:#c9a36c;letter-spacing:.22em}
+.footer-main a:not(.wordmark){width:fit-content;transition:color .25s,transform .25s}
+.footer-main a:not(.wordmark):hover{color:#d0aa70;transform:translateX(3px)}
+.footer-bottom{align-items:center;border-color:rgba(241,232,216,.18);padding-top:22px}
+.footer-bottom a{color:#d0aa70;transition:opacity .2s}
+.footer-bottom a:hover{opacity:.7}
+
+/* Apparition au défilement : fondu, léger flou et remontée douce */
+.scroll-reveal{opacity:0;filter:blur(9px);transform:translate3d(0,30px,0);transition:opacity .9s ease,filter 1s ease,transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--reveal-delay,0ms);will-change:opacity,filter,transform}
+.scroll-reveal.is-visible{opacity:1;filter:blur(0);transform:translate3d(0,0,0);will-change:auto}
+@media(max-width:680px){
+ .people{padding-top:76px;padding-bottom:76px;row-gap:30px}
+ .people-image{height:clamp(280px,90vw,390px);min-height:0}
+ .people-image:after{left:12px;bottom:12px;font-size:6px}
+ .people-copy .eyebrow{margin-bottom:22px}
+ .people-copy>p:not(.eyebrow){margin:22px 0}
+ footer{padding-top:60px}
+ .footer-main{padding-bottom:45px;gap:30px 22px}
+ .footer-bottom{gap:12px;font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ .scroll-reveal{opacity:1;filter:none;transform:none;transition:none}
+ .people-image img{transition:none}
+}
