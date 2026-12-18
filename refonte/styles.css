@@ -339,3 +339,22 @@ p{text-wrap:pretty}
  .product-meta{padding:12px 0 0!important;min-height:0!important}
  .product-actions{padding:0!important;margin-top:10px!important}
 }
+
+
+/* COLLECTION — carrousel horizontal automatique, sans mélange de fiches */
+.product-grid{display:flex!important;flex-wrap:nowrap!important;gap:24px!important;overflow:visible!important;padding:38px 3vw 48px!important;transition:transform .75s cubic-bezier(.22,.75,.25,1);will-change:transform}
+.collection{overflow:hidden}
+.product-card{flex:0 0 calc((100% - 48px)/3)!important;width:calc((100% - 48px)/3)!important}
+.product-image{aspect-ratio: .76!important;background:#e5e0d6!important}
+.product-image img{object-fit:cover!important;object-position:center 30%!important;transform:scale(1.08)!important}
+.product-card:hover .product-image img{transform:scale(1.12)!important}
+.modal-thumbs{display:none!important}
+.modal-gallery{justify-content:center}
+.modal-gallery>img{height:min(62vh,620px)!important;object-fit:contain!important;mix-blend-mode:normal!important}
+@media(max-width:680px){
+ .product-grid{gap:16px!important;padding:28px 5vw 38px!important}
+ .product-card{flex:0 0 90%!important;width:90%!important}
+ .product-image{aspect-ratio:.78!important}
+ .product-image img{transform:scale(1.07)!important}
+ .product-card:hover .product-image img{transform:scale(1.07)!important}
+}
