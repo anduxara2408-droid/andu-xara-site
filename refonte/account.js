@@ -16,6 +16,25 @@
   $("#login-tab").addEventListener("click", () => setTab("login"));
   $("#register-tab").addEventListener("click", () => setTab("register"));
 
+  $("#reset-password").addEventListener("click", async () => {
+    const email = $("#login-email").value.trim();
+    if (!email) {
+      showMessage("Saisissez d’abord votre adresse e-mail pour recevoir le lien de réinitialisation.", true);
+      $("#login-email").focus();
+      return;
+    }
+    showMessage("Envoi du lien de réinitialisation…");
+    try {
+      await auth.sendPasswordResetEmail(email);
+      showMessage("Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d’être envoyé. Vérifiez aussi vos courriers indésirables.");
+    } catch (error) {
+      const code = error && error.code;
+      showMessage(code === "auth/invalid-email"
+        ? "L’adresse e-mail n’est pas valide."
+        : "Impossible d’envoyer le lien pour le moment. Réessayez plus tard.", true);
+    }
+  });
+
   $("#login-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     showMessage("Connexion en cours…");
