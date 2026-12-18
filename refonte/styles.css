@@ -375,3 +375,8 @@ p{text-wrap:pretty}
 .modal-gallery>img{width:100%!important;max-height:48vh!important;height:auto!important;object-fit:contain!important}
 @media(max-width:900px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:28px 16px!important;padding:24px 4vw 34px!important}.product-image{max-height:360px!important}}
 @media(max-width:520px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px 12px!important;padding:20px 4vw 30px!important}.product-image{aspect-ratio:4/5!important;max-height:260px!important}.product-meta{padding-top:10px!important}.product-meta h3{font-size:clamp(14px,3.8vw,18px)!important}.product-price{font-size:11px!important}.product-actions{gap:8px!important;flex-wrap:wrap}.product-actions button{font-size:8px!important}}
+
+
+/* Transition douce entre les vues de chaque pièce */
+.product-image img{opacity:1;transition:opacity .45s ease!important}
+.product-image img.photo-changing{opacity:.12}
