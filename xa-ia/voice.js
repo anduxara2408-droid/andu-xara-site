@@ -1,0 +1,73 @@
+/* XA IA — lecture vocale prudente : n'utilise une voix que si le navigateur en annonce une pour le soninké. */
+(function () {
+  'use strict';
+  var LANG = 'snk';
+  var voices = [];
+  var toast = document.getElementById('toast');
+  function notice(message) {
+    if (!toast) { window.alert(message); return; }
+    toast.textContent = message; toast.hidden = false;
+    clearTimeout(notice.timer);
+    notice.timer = setTimeout(function () { toast.hidden = true; }, 5200);
+  }
+  function loadVoices() {
+    if (!('speechSynthesis' in window)) return;
+    voices = window.speechSynthesis.getVoices() || [];
+  }
+  function soninkeVoice() {
+    loadVoices();
+    return voices.find(function (v) {
+      var l = String(v.lang || '').toLowerCase();
+      return l === 'snk' || l.indexOf('snk-') === 0;
+    }) || null;
+  }
+  function speak(text) {
+    var clean = String(text || '').trim();
+    if (!clean) return;
+    if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
+      notice('La lecture vocale n’est pas disponible sur cet appareil.');
+      return;
+    }
+    var voice = soninkeVoice();
+    if (!voice) {
+      notice('Aucune voix soninké native n’est installée sur cet appareil. XA IA n’utilisera pas une voix française ou anglaise en prétendant parler soninké. Des enregistrements de locuteurs soninkés seront nécessaires pour activer une vraie voix.');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    var utterance = new SpeechSynthesisUtterance(clean);
+    utterance.voice = voice;
+    utterance.lang = voice.lang || LANG;
+    utterance.rate = 0.88;
+    utterance.pitch = 1;
+    window.speechSynthesis.speak(utterance);
+  }
+  function addButtons(root) {
+    (root || document).querySelectorAll('.entry .son').forEach(function (node) {
+      if (node.dataset.voiceReady) return;
+      node.dataset.voiceReady = '1';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'soninke-speak';
+      btn.textContent = '▶ Écouter';
+      btn.setAttribute('aria-label', 'Écouter cette phrase en soninké');
+      btn.addEventListener('click', function () { speak(node.textContent); });
+      node.insertAdjacentElement('afterend', btn);
+    });
+  }
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+  var log = document.getElementById('log');
+  if (log && window.MutationObserver) {
+    new MutationObserver(function (records) {
+      records.forEach(function (r) {
+        r.addedNodes.forEach(function (n) { if (n.nodeType === 1) addButtons(n); });
+      });
+    }).observe(log, { childList: true, subtree: true });
+    addButtons(log);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  });
+})();
