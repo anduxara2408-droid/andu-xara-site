@@ -2,7 +2,7 @@
 window.SITE_CONFIG = {
     name: 'Andu-Xara',
     currency: 'MRU',
-    phone: '+222 34 19 63 04',
+    phone: '+222 49 03 76 97',
     email: 'contact@andu-xara.store',
     social: {
         instagram: 'https://instagram.com/andu_xara',
