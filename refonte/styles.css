@@ -795,3 +795,8 @@ footer{padding-top:48px}
 .footer-logo .brand-name{color:#f7f2e8}
 .footer-logo .brand-logo-art{width:42px;height:42px}
 @media(max-width:680px){.brand-logo{width:auto;height:44px}.brand-logo-art{width:40px;height:40px}.brand-name{font-size:11px}.brand-name small{font-size:6px}}
+
+/* Accès éditorial au journal et aux contenus culturels */
+.journal-teaser{margin:58px auto 54px;width:min(1080px,86%);min-height:250px;display:grid;grid-template-columns:1.4fr .6fr;background:#142a4f;color:#f7f2e8;overflow:hidden}
+.journal-teaser-copy{padding:38px 44px}.journal-teaser-copy h2{font:500 clamp(38px,5vw,58px)/.98 'Cormorant Garamond',Georgia,serif;margin:12px 0}.journal-teaser-copy h2 em{color:#d6ae69}.journal-teaser-copy>p:not(.eyebrow){max-width:440px;color:#d2d9e4;font-size:11px;margin:14px 0 22px}.journal-teaser-side{background:linear-gradient(145deg,#203e68,#0c1b33);display:flex;flex-direction:column;justify-content:center;gap:23px;padding:28px;color:#d6ae69;font-size:9px;letter-spacing:.2em}
+@media(max-width:680px){.journal-teaser{width:90%;grid-template-columns:1fr;margin:36px auto}.journal-teaser-copy{padding:30px 24px}.journal-teaser-side{padding:18px 24px;gap:10px;flex-direction:row;flex-wrap:wrap;font-size:7px}.main-nav{gap:12px}}
