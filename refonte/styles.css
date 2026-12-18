@@ -380,3 +380,22 @@ p{text-wrap:pretty}
 /* Transition douce entre les vues de chaque pièce */
 .product-image img{opacity:1;transition:opacity .45s ease!important}
 .product-image img.photo-changing{opacity:.12}
+
+
+/* CAMPAGNE — image immersive et transition lente, adaptée à chaque écran */
+.campaign{grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);min-height:620px;overflow:hidden}
+.campaign-image{position:relative;min-height:620px}
+.campaign-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,7,0) 72%,rgba(17,16,14,.34) 100%);pointer-events:none}
+.campaign-image img{display:block;animation:campaign-drift 22s ease-in-out infinite alternate;transform-origin:center center}
+.campaign-copy{padding:clamp(48px,7vw,96px) clamp(34px,7vw,100px)}
+.campaign-copy .eyebrow{margin-bottom:24px}
+.campaign-copy>p:not(.eyebrow){max-width:360px}
+@keyframes campaign-drift{from{transform:scale(1)}to{transform:scale(1.07)}}
+@media(max-width:680px){
+ .campaign{grid-template-columns:1fr;min-height:0}
+ .campaign-image{height:clamp(280px,88vw,410px);min-height:0}
+ .campaign-image:after{background:linear-gradient(180deg,transparent 68%,rgba(17,16,14,.24) 100%)}
+ .campaign-copy{padding:54px 8vw 66px}
+ .campaign h2{font-size:clamp(46px,12vw,60px)}
+}
+@media(prefers-reduced-motion:reduce){.campaign-image img{animation:none}}
