@@ -223,3 +223,10 @@ footer a { color: var(--gold-2); }
 footer .fb { font-family: var(--serif); font-size: 1.5rem; color: #fff; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+
+/* XA IA — commandes vocales soninké */
+.voice-language-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.voice-language { min-height:38px; max-width:116px; border:1px solid rgba(138,111,31,.45); border-radius:999px; background:#fffaf0; color:var(--night); padding:0 9px; font:600 .72rem var(--sans); }
+.soninke-speak { display:inline-flex; align-items:center; margin-top:5px; padding:5px 10px; border:1px solid rgba(138,111,31,.5); border-radius:999px; background:#fff; color:var(--night); font:600 .72rem var(--sans); cursor:pointer; }
+.soninke-speak:hover { background:var(--gold-2); }
+@media(max-width:420px) { .voice-language { max-width:100px; padding:0 6px; font-size:.68rem; } }
