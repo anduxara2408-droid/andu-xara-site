@@ -5,6 +5,7 @@
   --primary:var(--ax-gold);--primary-light:var(--ax-gold-light);--deep-blue:#10100e;
 }
 html{scroll-behavior:smooth;scroll-padding-top:90px}
+.top-bar{display:none!important}
 body{background:var(--ax-black)!important;color:var(--ax-cream)!important;font-family:Montserrat,"DM Sans",Arial,sans-serif!important;line-height:1.75;-webkit-font-smoothing:antialiased}
 a{color:var(--ax-gold-light);text-underline-offset:4px}
 a:hover{color:#f0d8ad}
