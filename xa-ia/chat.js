@@ -432,7 +432,7 @@
     mic.addEventListener('click', function () {
       if (on && rec) { try { rec.stop(); } catch (e) {} return; }
       try {
-        rec = new SR(); rec.lang = 'fr-FR'; rec.interimResults = true; rec.continuous = false;
+        rec = new SR(); rec.lang = ($('voice-language') && $('voice-language').value) || 'snk'; rec.interimResults = true; rec.continuous = false;
         base = input.value ? input.value.replace(/\s+$/, '') + ' ' : '';
         rec.onresult = function (e) {
           var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
@@ -442,6 +442,7 @@
           stop();
           if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) showToast('Autorise le micro dans ton navigateur pour dicter.');
           else if (e && e.error === 'no-speech') showToast('Je n’ai rien entendu. Réessaie.');
+          else if (e && (e.error === 'language-not-supported' || e.error === 'service-not-allowed')) showToast('La reconnaissance vocale soninké n’est pas prise en charge par ce navigateur. Choisis Français ou utilise le clavier.');
         };
         rec.onend = function () { stop(); input.focus(); };
         rec.start(); on = true; mic.classList.add('rec'); mic.setAttribute('aria-pressed', 'true'); mic.setAttribute('aria-label', 'Arrêter la dictée');
