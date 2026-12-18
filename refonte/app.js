@@ -38,7 +38,7 @@ function initScrollReveal(){
     entry.target.classList.add("is-visible");
     revealObserver.unobserve(entry.target);
   }),{threshold:.12,rootMargin:"0px 0px -7% 0px"});
-  const targets=document.querySelectorAll(".intro-kicker,.intro-content,.collection-head,.collection-tools,.product-card,.campaign-image,.campaign-copy,.manifesto-top,.manifesto h2,.manifesto-bottom,.people-image,.people-copy,.footer-main>div,.footer-bottom");
+  const targets=document.querySelectorAll(".hero-shop-copy,.collection-head,.collection-tools,.product-card,.studio-strip-image,.studio-strip-copy,.xa-entry,.footer-main>div,.footer-bottom");
   targets.forEach((el,index)=>{
     if(el.classList.contains("scroll-reveal"))return;
     el.classList.add("scroll-reveal");
