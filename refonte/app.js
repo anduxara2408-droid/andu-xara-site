@@ -24,3 +24,23 @@ document.querySelector("#cart-close").addEventListener("click",closeCart);docume
 document.querySelector(".menu-toggle").addEventListener("click",e=>{const nav=document.querySelector(".main-nav"),open=nav.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",String(open))});
 document.querySelectorAll(".main-nav a").forEach(a=>a.addEventListener("click",()=>document.querySelector(".main-nav").classList.remove("open")));
 document.querySelector("#year").textContent=new Date().getFullYear();renderProducts();renderCart();
+
+// Bascule entre l'affichage mobile et la mise en page ordinateur sur téléphone.
+const viewModeButton=document.querySelector("#view-mode-toggle");
+const viewportMeta=document.querySelector('meta[name="viewport"]');
+function setDesktopView(enabled){
+  document.body.classList.toggle("desktop-mode",enabled);
+  viewportMeta.setAttribute("content",enabled
+    ?"width=1200, initial-scale=0.34, minimum-scale=0.25, maximum-scale=2"
+    :"width=device-width, initial-scale=1");
+  viewModeButton.innerHTML=enabled?"▣ <span>Version mobile</span>":"▣ <span>Version ordinateur</span>";
+  viewModeButton.setAttribute("aria-label",enabled?"Revenir à la version mobile":"Activer la version ordinateur");
+  viewModeButton.style.display=enabled?"flex":"";
+  try{localStorage.setItem("andu-xara-view-mode",enabled?"desktop":"mobile")}catch(e){}
+}
+viewModeButton.addEventListener("click",()=>{
+  setDesktopView(!document.body.classList.contains("desktop-mode"));
+});
+try{
+  if(localStorage.getItem("andu-xara-view-mode")==="desktop")setDesktopView(true);
+}catch(e){}
