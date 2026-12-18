@@ -29,8 +29,6 @@ menuButton.addEventListener("click",()=>setMenu(menuButton.getAttribute("aria-ex
 mainNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setMenu(false)));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){setMenu(false);closeCart();document.body.classList.remove("modal-open");}});
 document.addEventListener("click",e=>{if(!mainNav.contains(e.target)&&!menuButton.contains(e.target))setMenu(false);});
-document.querySelector("#year").textContent=new Date().getFullYear();renderProducts();renderCart();
-
 /* Apparitions progressives : également réactivées après chaque filtre produit. */
 let revealObserver=null;
 function initScrollReveal(){
@@ -48,3 +46,6 @@ function initScrollReveal(){
     revealObserver.observe(el);
   });
 }
+
+document.querySelector("#year").textContent=new Date().getFullYear();renderProducts();renderCart();
+
