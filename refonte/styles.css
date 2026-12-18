@@ -229,3 +229,16 @@ p{text-wrap:pretty}
  .product-meta p{font-size:9px}.product-actions button{font-size:9px}
  .filter{font-size:10px}.modal-info p:not(.eyebrow){font-size:13px}
 }
+
+
+/* PANIER — gestion claire des articles */
+.cart-line{position:relative;align-items:flex-start;padding:0 0 18px;border-bottom:1px solid rgba(23,55,70,.12)}
+.cart-line-info{flex:1;min-width:0;padding-right:4px}
+.cart-line-info strong{display:block;line-height:1.3;color:#173746}
+.cart-line-info small{line-height:1.5}
+.cart-quantity{display:inline-flex;align-items:center;gap:13px;margin-top:11px;border:1px solid rgba(23,55,70,.2);border-radius:2px;padding:4px 7px}
+.cart-quantity button{width:23px;height:23px;border:0;background:transparent;color:#173746;font-size:17px;cursor:pointer}
+.cart-quantity span{min-width:12px;text-align:center;font-size:11px;font-weight:700;color:#173746}
+.cart-line-price{font-weight:800;color:#98432e}
+.cart-remove{border:0;background:transparent;color:#98432e;font:700 9px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0;white-space:nowrap}
+.cart-quantity button:focus-visible,.cart-remove:focus-visible{outline:2px solid #98432e;outline-offset:3px}
