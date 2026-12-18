@@ -688,3 +688,77 @@ html{scroll-padding-top:96px}
 .art-coordinate{left:4%;bottom:6%}.hero-editorial .hero-vertical{right:3%;top:auto;bottom:28%;font-size:6px}
 .hero-editorial .hero-bottom{left:7vw;right:7vw;bottom:20px;font-size:6px}}
 @media(prefers-reduced-motion:reduce){.art-disc,.art-orbit{animation:none!important}}
+
+
+/* Refondre l'accueil : priorité aux vêtements, aux images et à l'achat. */
+.brand-logo{display:flex;align-items:center;gap:11px;min-width:max-content;color:#183746}
+.brand-symbol{width:42px;height:42px;border:1px solid #c66f4e;border-radius:50%;display:grid;place-items:center;font:600 15px/1 'Cormorant Garamond',serif;letter-spacing:-.08em;color:#183746;position:relative}
+.brand-symbol span{color:#c66f4e;font-size:11px;margin:0 -2px}
+.brand-name{font:800 15px/1 'Manrope',Arial,sans-serif;letter-spacing:.16em;display:flex;flex-direction:column}
+.brand-name small{font:600 7px/1 'Manrope',Arial,sans-serif;letter-spacing:.28em;color:#78837d;margin-top:7px}
+.site-header{height:78px}
+.main-nav .nav-ai{color:#b85e42;font-weight:800}
+.main-nav .nav-ai span{font-size:12px}
+.hero-shop{height:min(690px,76vw);min-height:500px;padding:0 8vw;display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;background:#183746}
+.hero-shop-image,.hero-shop-shade{position:absolute;inset:0;width:100%;height:100%}
+.hero-shop-image{z-index:-2;object-fit:cover;object-position:center 36%;animation:heroImageIn 1.2s ease both}
+.hero-shop-shade{z-index:-1;background:linear-gradient(90deg,rgba(8,24,31,.84) 0%,rgba(8,24,31,.58) 43%,rgba(8,24,31,.08) 100%)}
+.hero-shop-copy{max-width:550px;color:#fff;position:relative;z-index:2;padding:60px 0}
+.hero-shop-copy .eyebrow{color:#f0b08e}
+.hero-shop-copy h1{font:500 clamp(64px,8vw,112px)/.88 'Cormorant Garamond',Georgia,serif;letter-spacing:-.04em;margin:0;color:#fff}
+.hero-shop-copy h1 em{color:#f0b08e;font-weight:500}
+.hero-shop-copy>p:not(.eyebrow){font-size:14px;color:#f2e9dd;margin:24px 0 30px;letter-spacing:.02em}
+.hero-shop-bottom{position:absolute;bottom:25px;left:8vw;right:8vw;display:flex;justify-content:space-between;color:#f5e8d7;font-size:8px;letter-spacing:.18em}
+@keyframes heroImageIn{from{transform:scale(1.045);opacity:.6}to{transform:scale(1);opacity:1}}
+.collection{padding-bottom:42px}
+.collection-head{padding-top:65px;padding-bottom:32px}
+.collection-head h2{font-size:clamp(48px,6vw,74px)}
+.collection-note{line-height:1.65}
+.product-grid{padding-top:28px;gap:34px 22px}
+.product-image{background:#e5e2d9}
+.studio-strip{display:grid;grid-template-columns:1.05fr .95fr;min-height:300px;background:#183746;color:#fbf8f1}
+.studio-strip-image{height:330px;overflow:hidden}
+.studio-strip-image img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block}
+.studio-strip-copy{align-self:center;padding:40px 9vw}
+.studio-strip-copy h2{font:500 clamp(42px,5vw,66px)/.98 'Cormorant Garamond',Georgia,serif;margin:0}
+.studio-strip-copy h2 em{color:#e6a17f}
+.studio-strip-copy>p:last-child{color:#d0d8d4;font-size:12px;margin:18px 0 0}
+.xa-entry{margin:34px auto 54px;width:min(1080px,86%);display:flex;align-items:center;gap:18px;padding:16px 22px;background:#f0e9dd;border:1px solid rgba(24,55,70,.12);color:#183746;transition:transform .25s,border-color .25s}
+.xa-entry:hover{transform:translateY(-3px);border-color:#c66f4e}
+.xa-entry-avatar{width:62px;height:62px;border-radius:50%;overflow:hidden;flex:none;border:2px solid #c66f4e}
+.xa-entry-avatar img{width:100%;height:100%;object-fit:cover}
+.xa-entry-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.xa-entry-copy small{font-size:8px;letter-spacing:.16em;color:#b85e42;font-weight:800}
+.xa-entry-copy strong{font:600 24px 'Cormorant Garamond',Georgia,serif}
+.xa-entry-copy>span{font-size:10px;color:#69766f}
+.xa-entry-arrow{margin-left:auto;font-size:24px;color:#b85e42}
+footer{padding-top:48px}
+.footer-brand>p{font-size:14px}
+.footer-logo .brand-name{color:#f7f2e8}
+.footer-logo .brand-symbol{color:#f7f2e8;border-color:#c66f4e}
+@media(max-width:680px){
+ .site-header{height:68px}
+ .brand-symbol{width:36px;height:36px;font-size:13px}
+ .brand-name{font-size:12px}
+ .brand-name small{font-size:6px}
+ .hero-shop{height:590px;min-height:0;padding:0 7vw;align-items:flex-end}
+ .hero-shop-image{object-position:58% center}
+ .hero-shop-shade{background:linear-gradient(0deg,rgba(8,24,31,.88) 0%,rgba(8,24,31,.48) 55%,rgba(8,24,31,.05) 100%)}
+ .hero-shop-copy{padding:0 0 86px}
+ .hero-shop-copy h1{font-size:clamp(60px,15vw,82px)}
+ .hero-shop-copy>p:not(.eyebrow){font-size:12px;margin:17px 0 22px}
+ .hero-shop-bottom{left:7vw;right:7vw;bottom:18px;font-size:6px;letter-spacing:.12em}
+ .collection-head{padding-top:50px;padding-bottom:24px}
+ .collection-head h2{font-size:52px}
+ .product-grid{gap:26px 11px;padding:22px 2vw 30px}
+ .studio-strip{grid-template-columns:1fr}
+ .studio-strip-image{height:240px}
+ .studio-strip-copy{padding:34px 8vw 40px}
+ .studio-strip-copy h2{font-size:48px}
+ .xa-entry{width:90%;margin:25px auto 38px;padding:13px;gap:12px}
+ .xa-entry-avatar{width:50px;height:50px}
+ .xa-entry-copy strong{font-size:21px}
+ .xa-entry-copy>span{font-size:9px}
+ .footer-main{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){.hero-shop-image{animation:none}}
