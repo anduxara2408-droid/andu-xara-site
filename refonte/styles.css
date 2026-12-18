@@ -358,3 +358,20 @@ p{text-wrap:pretty}
  .product-image img{transform:scale(1.07)!important}
  .product-card:hover .product-image img{transform:scale(1.07)!important}
 }
+
+
+/* COLLECTION — grille fixe, photos modérées et galerie complète */
+.product-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:34px 22px!important;overflow:visible!important;padding:30px 4vw 42px!important;transform:none!important;transition:none!important;will-change:auto!important}
+.collection{overflow:visible!important}
+.product-card{width:auto!important;min-width:0!important;flex:initial!important}
+.product-image{width:100%!important;aspect-ratio:4/5!important;max-height:430px!important;background:#eeeae1!important;overflow:hidden!important}
+.product-image img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;transform:none!important;padding:8px!important}
+.product-card:hover .product-image img{transform:none!important}
+.modal-thumbs{display:flex!important;gap:9px!important;flex-wrap:wrap!important;justify-content:center!important;margin-top:12px!important}
+.modal-thumb{width:58px;height:70px;padding:0;border:1px solid rgba(24,55,70,.18);background:#eeeae1;cursor:pointer;overflow:hidden}
+.modal-thumb.active{border:2px solid #98432e}
+.modal-thumb img{width:100%;height:100%;object-fit:cover}
+.modal-gallery{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.modal-gallery>img{width:100%!important;max-height:48vh!important;height:auto!important;object-fit:contain!important}
+@media(max-width:900px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:28px 16px!important;padding:24px 4vw 34px!important}.product-image{max-height:360px!important}}
+@media(max-width:520px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px 12px!important;padding:20px 4vw 30px!important}.product-image{aspect-ratio:4/5!important;max-height:260px!important}.product-meta{padding-top:10px!important}.product-meta h3{font-size:clamp(14px,3.8vw,18px)!important}.product-price{font-size:11px!important}.product-actions{gap:8px!important;flex-wrap:wrap}.product-actions button{font-size:8px!important}}
