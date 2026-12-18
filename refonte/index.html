@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Andu-Xara — Connais-toi toi-même. Mode, culture et expression. Découvrez nos pièces signature.">
+  <title>Andu-Xara — Connais-toi toi-même</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="announcement">ANDU-XARA · CONNAIS-TOI TOI-MÊME</div>
+  <header class="site-header">
+    <a class="wordmark" href="#accueil" aria-label="Andu-Xara, accueil">ANDU<span>—</span>XARA</a>
+    <button class="menu-toggle" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a href="#collection">La collection</a><a href="#identite">Notre identité</a><a href="#culture">Culture</a><a href="#contact">Contact</a>
+    </nav>
+    <button class="cart-trigger" aria-label="Ouvrir le panier">Panier <span id="cart-count">0</span></button>
+  </header>
+
+  <main>
+    <section class="hero" id="accueil">
+      <div class="hero-copy">
+        <p class="eyebrow">MODE · CULTURE · IDENTITÉ</p>
+        <h1>Le style est une<br><em>expression de soi.</em></h1>
+        <p class="hero-intro">Une marque inspirée par les cultures, pensée pour toutes celles et ceux qui avancent avec leur propre identité.</p>
+        <a class="button button-light" href="#collection">Découvrir la collection <span>↗</span></a>
+      </div>
+      <div class="hero-visual">
+        <img src="../images/accueil/Bleu.JPEG" alt="Pièce de la collection Andu-Xara" onerror="this.src='../images/produits/pull-bleu-01.jpg'">
+        <div class="hero-stamp"><span>ANDU-XARA</span><small>Depuis le 18.10.2020</small></div>
+      </div>
+      <div class="hero-bottom"><span>01 — COLLECTION SIGNATURE</span><span>MAURITANIE · PARTOUT</span></div>
+    </section>
+
+    <section class="intro section-wrap" id="identite">
+      <p class="eyebrow">L'IDÉE ANDU-XARA</p>
+      <h2>Se connaître.<br><em>S'affirmer.</em> Se rencontrer.</h2>
+      <p>Andu-Xara signifie « connais-toi toi-même ». Une invitation à découvrir ses racines, affirmer sa personnalité et faire dialoguer les cultures. Notre univers dépasse les frontières et s'adresse à toutes les générations.</p>
+    </section>
+
+    <section class="collection section-wrap" id="collection">
+      <div class="section-heading">
+        <div><p class="eyebrow">LES PIÈCES SIGNATURE</p><h2>La collection</h2></div>
+        <p>Des essentiels au caractère affirmé.<br>Une élégance sans effort.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filtrer les produits">
+        <button class="filter active" data-filter="all">Tout voir</button>
+        <button class="filter" data-filter="ensembles">Ensembles</button>
+        <button class="filter" data-filter="tshirts">T-shirts</button>
+      </div>
+      <div class="product-grid" id="product-grid"></div>
+    </section>
+
+    <section class="manifesto" id="culture">
+      <div class="manifesto-image"><img src="../images/equipe/equipe-andu-xara.jpg" alt="L'univers et l'équipe Andu-Xara" onerror="this.style.display='none'"></div>
+      <div class="manifesto-copy"><p class="eyebrow">PLUS QU'UNE MARQUE</p><h2>La culture n'a<br>pas de frontières.</h2><p>Nos créations portent une vision : valoriser les identités, transmettre les histoires et créer des ponts entre les peuples. La mode est notre langage ; la culture, notre fondation.</p><a href="#contact" class="text-link">Entrer en contact <span>↗</span></a></div>
+    </section>
+
+    <section class="values section-wrap">
+      <article><span>01</span><h3>Identité</h3><p>Connaître son histoire et choisir sa manière de la raconter.</p></article>
+      <article><span>02</span><h3>Culture</h3><p>Faire vivre les langues, les savoir-faire et les imaginaires.</p></article>
+      <article><span>03</span><h3>Ouverture</h3><p>Créer pour tous, sans frontières ni étiquettes.</p></article>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="footer-main"><div><a class="wordmark footer-mark" href="#accueil">ANDU<span>—</span>XARA</a><p>Connais-toi toi-même.</p></div><div><p class="eyebrow">NOUS CONTACTER</p><a href="mailto:contact@andu-xara.store">contact@andu-xara.store</a><a href="https://instagram.com/andu_xara" target="_blank" rel="noopener">Instagram ↗</a><a href="https://tiktok.com/@andu_xara" target="_blank" rel="noopener">TikTok ↗</a></div><div><p class="eyebrow">INFORMATIONS</p><a href="../faq-complete.html">Questions fréquentes</a><a href="../contact.html">Service client</a></div></div>
+    <div class="footer-bottom"><span>© <span id="year"></span> ANDU-XARA</span><span>MADE WITH CULTURE.</span></div>
+  </footer>
+
+  <div class="cart-backdrop" id="cart-backdrop"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Votre panier" aria-hidden="true">
+    <div class="cart-head"><h2>Votre panier</h2><button id="cart-close" aria-label="Fermer">×</button></div>
+    <div id="cart-items" class="cart-items"><p class="empty-cart">Votre panier est encore vide.</p></div>
+    <div class="cart-foot"><div class="cart-total"><span>Total</span><strong id="cart-total">0 MRU</strong></div><a class="button button-dark checkout-link" href="../panier.html">Voir mon panier</a><p>La commande se poursuit sur l'espace sécurisé de la boutique.</p></div>
+  </aside>
+  <div class="product-modal" id="product-modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" data-close aria-label="Fermer">×</button><img id="modal-image" src="" alt=""><div class="modal-info"><p class="eyebrow">PIÈCE SIGNATURE</p><h2 id="modal-title"></h2><p id="modal-description"></p><strong id="modal-price"></strong><label for="modal-size">Choisir une taille</label><select id="modal-size"><option>S</option><option>M</option><option>L</option><option>XL</option></select><button class="button button-dark" id="modal-add">Ajouter au panier</button></div>
+    </div>
+  </div>
+  <script src="app.js" defer></script>
+</body>
+</html>
