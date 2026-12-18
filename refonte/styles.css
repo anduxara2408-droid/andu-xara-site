@@ -242,3 +242,53 @@ p{text-wrap:pretty}
 .cart-line-price{font-weight:800;color:#98432e}
 .cart-remove{border:0;background:transparent;color:#98432e;font:700 9px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0;white-space:nowrap}
 .cart-quantity button:focus-visible,.cart-remove:focus-visible{outline:2px solid #98432e;outline-offset:3px}
+
+
+/* COLLECTION — fiches produits plus nettes et cohérentes */
+.product-card{position:relative;min-width:0}
+.product-image{
+ background:#f4f0e7;
+ border:1px solid rgba(23,55,70,.09);
+ isolation:isolate;
+}
+.product-image:before{
+ content:"";position:absolute;inset:12px;
+ border:1px solid rgba(23,55,70,.07);
+ pointer-events:none;z-index:1;
+}
+.product-image:after{
+ content:"ANDU — XARA";position:absolute;left:50%;bottom:17px;
+ transform:translateX(-50%);font:700 7px var(--body);
+ letter-spacing:.28em;color:rgba(23,55,70,.34);
+ pointer-events:none;z-index:1;white-space:nowrap;
+}
+.product-image img{
+ position:relative;z-index:0;
+ width:100%;height:100%;object-fit:contain;
+ padding:clamp(12px,2vw,24px);
+ mix-blend-mode:multiply;
+}
+.product-tag{z-index:2;background:#183746;color:#fff8ef;font-weight:800}
+.product-number{z-index:2;background:rgba(251,248,241,.88);padding:6px 8px}
+.product-meta{align-items:center;min-height:76px}
+.product-meta h3{line-height:1.12}
+.product-price{color:#873d2c;font-weight:900}
+.product-actions{gap:14px}
+.product-actions button{min-height:38px;padding:8px 0;color:#173746;font-weight:800}
+.product-actions button:last-child{color:#873d2c}
+.product-actions button:focus-visible,.filter:focus-visible{
+ outline:2px solid #98432e;outline-offset:4px;border-radius:2px
+}
+.product-card:hover .product-image{border-color:rgba(152,67,46,.35)}
+@media(max-width:680px){
+ .product-image{aspect-ratio: .82;background:#f4f0e7}
+ .product-image:before{inset:8px}
+ .product-image:after{bottom:12px;font-size:6px}
+ .product-image img{padding:10px}
+ .product-meta{min-height:88px;padding:12px 8px 0}
+ .product-meta h3{font-size:clamp(17px,4.7vw,21px);overflow-wrap:anywhere}
+ .product-meta p{font-size:8px;letter-spacing:.06em}
+ .product-price{font-size:11px}
+ .product-actions{padding:0 8px;gap:8px}
+ .product-actions button{font-size:8px;letter-spacing:.07em;min-height:40px}
+}
