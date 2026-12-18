@@ -26,3 +26,22 @@ document.querySelector("#cart-close").addEventListener("click",closeCart);docume
 document.querySelector(".menu-toggle").addEventListener("click",e=>{const nav=document.querySelector(".main-nav"),open=nav.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",String(open))});
 document.querySelectorAll(".main-nav a").forEach(a=>a.addEventListener("click",()=>document.querySelector(".main-nav").classList.remove("open")));
 document.querySelector("#year").textContent=new Date().getFullYear();renderProducts();renderCart();grid.addEventListener("mouseenter",stopSlider);grid.addEventListener("mouseleave",startSlider);grid.addEventListener("focusin",stopSlider);grid.addEventListener("focusout",startSlider);window.addEventListener("resize",paintSlider);
+
+/* Reveal progressif des sections pendant le défilement */
+(function initScrollReveal(){
+  const targets=document.querySelectorAll(".intro-kicker,.intro-content,.collection-head,.collection-tools,.product-card,.campaign-image,.campaign-copy,.manifesto-top,.manifesto h2,.manifesto-bottom,.people-image,.people-copy,.footer-main>div,.footer-bottom");
+  if(!targets.length)return;
+  if(!("IntersectionObserver" in window)||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  targets.forEach((el,index)=>{
+    el.classList.add("scroll-reveal");
+    if(el.classList.contains("product-card"))el.style.setProperty("--reveal-delay",((index%3)*90)+"ms");
+  });
+  const observer=new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(!entry.isIntersecting)return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  },{threshold:.12,rootMargin:"0px 0px -7% 0px"});
+  targets.forEach(el=>observer.observe(el));
+})();
