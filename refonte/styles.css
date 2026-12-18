@@ -94,15 +94,9 @@ footer{background:#102a37;color:#fbf5e9}
 .modal-info h2{color:#183746}
 .modal-info p:not(.eyebrow){color:#64716c}
 .modal-info select{border-color:rgba(24,55,70,.25)}
-.view-mode-toggle{
- display:none;position:fixed;right:14px;bottom:16px;z-index:1000;
- border:0;border-radius:999px;padding:13px 17px;background:#183746;color:#fff8ef;
- box-shadow:0 8px 26px rgba(16,42,55,.25);font:700 11px var(--sans);
- letter-spacing:.02em;align-items:center;gap:9px;cursor:pointer
-}
-.view-mode-toggle:hover{background:#c66f4e}
+
+
 @media(max-width:680px){
- .view-mode-toggle{display:flex}
  .hero{background:#183746}
  .hero h1{font-size:clamp(62px,15vw,82px)}
  .hero-stage{height:420px}
@@ -117,8 +111,8 @@ footer{background:#102a37;color:#fbf5e9}
  .campaign-image{min-height:360px;height:360px}
  .people-image{height:350px}
 }
-body.desktop-mode .view-mode-toggle{display:flex!important;right:18px;bottom:18px}
-body.desktop-mode .view-mode-toggle{background:#c66f4e}
+
+
 
 
 /* TYPOGRAPHIE SIGNATURE — Bodoni Moda + Manrope */
