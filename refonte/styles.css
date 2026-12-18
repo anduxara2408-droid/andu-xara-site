@@ -399,3 +399,78 @@ p{text-wrap:pretty}
  .campaign h2{font-size:clamp(46px,12vw,60px)}
 }
 @media(prefers-reduced-motion:reduce){.campaign-image img{animation:none}}
+
+
+/* MANIFESTO — editorial luxury treatment */
+.manifesto{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:#0b0b09;
+  color:#f1e8d8;
+  padding:clamp(76px,9vw,132px) 10vw clamp(82px,9vw,124px);
+}
+.manifesto::after{
+  content:"AX";
+  position:absolute;
+  z-index:-1;
+  right:5vw;
+  bottom:-.22em;
+  color:rgba(241,232,216,.035);
+  font:italic 500 clamp(230px,35vw,520px)/.8 var(--serif);
+  letter-spacing:-.1em;
+  pointer-events:none;
+}
+.manifesto-top{
+  position:relative;
+  border-color:rgba(241,232,216,.22);
+  color:#c6bdaE;
+  padding-bottom:20px;
+}
+.manifesto-top .eyebrow{color:#d0aa70}
+.manifesto-top span{color:#a79b87}
+.manifesto h2{
+  position:relative;
+  color:#f1e8d8;
+  max-width:1100px;
+  font-size:clamp(66px,9.5vw,138px);
+  line-height:.9;
+  letter-spacing:-.065em;
+  padding:clamp(62px,8vw,112px) 0 clamp(48px,6vw,78px);
+}
+.manifesto h2 em{
+  color:#d0aa70;
+  font-style:italic;
+}
+.manifesto-bottom{
+  position:relative;
+  border-color:rgba(241,232,216,.22);
+  padding-top:28px;
+  align-items:start;
+}
+.manifesto-bottom>p{
+  color:#c6bdae;
+  max-width:410px;
+  font-size:13px;
+  line-height:2;
+  margin:0;
+}
+.value-list{gap:clamp(24px,4vw,58px);padding-top:5px}
+.value-list div{min-width:90px;gap:15px}
+.value-list b{color:#d0aa70;font-size:9px;letter-spacing:.16em}
+.value-list span{
+  color:#f1e8d8;
+  font:500 clamp(17px,1.8vw,22px) var(--serif);
+  white-space:nowrap;
+}
+@media(max-width:680px){
+  .manifesto{padding:66px 7vw 72px}
+  .manifesto::after{right:-5vw;bottom:-.12em;font-size:58vw}
+  .manifesto-top{padding-bottom:16px}
+  .manifesto h2{font-size:clamp(55px,13.5vw,76px);line-height:.94;padding:54px 0 42px}
+  .manifesto-bottom{padding-top:20px}
+  .manifesto-bottom>p{font-size:13px;line-height:1.9;max-width:100%}
+  .value-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:30px}
+  .value-list div{min-width:0;gap:10px}
+  .value-list span{font-size:clamp(14px,4vw,18px);white-space:normal}
+}
