@@ -123,7 +123,7 @@
         x.alts.forEach(function (a) {
           var s = 0;
           if (a.join(' ') === qKey) s = 100;
-          else if (subset(qt, a) && qt.join('').length >= 3) s = 85 - 5 * (a.length - qt.length);
+          else if (qt.length >= 2 && subset(qt, a) && qt.join('').length >= 3) s = 85 - 5 * (a.length - qt.length);
           else if (a.length >= 2 && subset(a, qt)) s = 66;
           else {
             var common = a.filter(function (w) { return qt.indexOf(w) >= 0; }).length;
@@ -204,7 +204,7 @@
 
     var DIALOGUES = { // échanges documentés dans les leçons P.DOT
       'salaamu aleykum': ['Aleykum salaam'],
-      'an moxo': ['Ma jam', 'Ka-dunko n moxo?'],
+      'an moxo': ['Ma jam'],
       'ka dunko n moxo': ['I wa jam'],
       'golle n moxo': ['Jam duuro'],
       'leminu n moxo': ['I wa jam'],
@@ -298,17 +298,11 @@
       return converse(q.trim(), ctx);
     }
 
-    // Aucune correspondance : XA IA continue la conversation en soninké (phrases vérifiées).
-    var STARTERS = ['Xori an wa jam', 'An moxo', 'Leminu n moxo', 'Ka-dunko n moxo', 'Golle n moxo', 'An wa Soninke n mukku', 'An toxo', 'An wa telle minna', 'Saxan na minna', 'Mani ni', 'Kaadunkon moxo', 'An faaba do an ma xa', 'An faten moxo', 'Xori toora ma wuyi'];
+    // Repli local : ne jamais inventer une réponse ni détourner la question.
     function converse(q, ctx) {
-      var h = 0, k = norm(q);
-      for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 9973;
-      var n = (ctx && typeof ctx.n === 'number') ? ctx.n : 0, it = null, tries = 0;
-      while (!it && tries < STARTERS.length) { it = pick(STARTERS[(h + n + tries) % STARTERS.length]); tries++; }
-      if (!it) it = pick('An moxo');
-      var intro = ctx && ctx.first === false ? 'Continuons en soninké :' :
-        'Je suis XA IA, une IA conçue pour parler et enseigner le soninké. Je peux faire des erreurs. Continuons en soninké :';
-      return { type: 'converse', query: q, text: intro, items: it ? [it] : [], chips: defaultChips() };
+      return { type: 'unknown', query: q,
+        text: 'Je veux te répondre correctement, mais je n’ai pas compris cette question. Peux-tu la reformuler ? ',
+        items: [], chips: [] };
     }
 
     function otherChips(not) {
