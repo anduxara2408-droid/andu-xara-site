@@ -22,9 +22,27 @@ Modèle de départ : https://huggingface.co/basaltedr/wav2vec2-soninke
 ## Fichiers
 
 - prepare_dataset.py : contrôle le consentement, convertit les audios en WAV 16 kHz mono et construit les CSV train/validation/test.
+- build_text_dataset.py : transforme les entrées existantes de xa-ia/corpus.json en exemples d'instruction soninké↔français traçables aux sources, sans fabriquer de phrases.
 - train_asr.py : affine le modèle CTC Soninké et évalue le WER.
 - requirements.txt : dépendances isolées.
 - manifest.example.csv : structure attendue.
+
+
+## Construire la première base de travail textuelle
+
+Le corpus écrit existant contient des entrées issues de sources identifiées. Pour construire des exemples d'apprentissage contrôlés :
+
+~~~bash
+python build_text_dataset.py \
+  --corpus /chemin/vers/andu-xara-site/xa-ia/corpus.json \
+  --output /chemin/soninke-data/text-prepared
+~~~
+
+Le script produit train.jsonl, validation.jsonl, test.jsonl et dataset-summary.json. Il crée deux tâches par paire exacte (soninké vers français et français vers soninké). Les deux directions restent dans la même partition. Il ne réécrit pas les formes et ne fabrique pas de phrases spontanées.
+
+Statut de ces exemples : « fondés sur une source, non encore validés par des locuteurs natifs ». Ils peuvent entraîner la correspondance lexicale et la traduction contrôlée, mais ne suffisent pas à apprendre une conversation naturelle, la grammaire productive ou la compréhension libre. Pour cela, il faut collecter des dialogues spontanés, contextes et corrections de locuteurs.
+
+Ne pas inclure automatiquement le petit fichier soninke_dataset.csv ni les enregistrements de référence personnels. Ces éléments restent séparés jusqu'à vérification de la source, du sens et du consentement d'entraînement.
 
 ## Préparation des données sur Debian / Linux
 
