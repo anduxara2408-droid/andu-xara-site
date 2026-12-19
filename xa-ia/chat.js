@@ -78,18 +78,12 @@
     GUARD = g;
   }
   function validSon(line) {
-    if (!GUARD) return true;
+    if (!GUARD) return false;
     var t = gtok(line); if (!t.length) return true;
-    // Les mots écrits par l'utilisateur ne deviennent jamais des formes validées.
-    for (var i = 0; i < t.length; i++) if (!GUARD.vocab[t[i]]) return false;
-    if (t.length === 1 || GUARD.exact[t.join(' ')]) return true;
-    for (var j = 0; j < t.length - 1; j++) {
-      var a = t[j], b = t[j + 1];
-      if (GUARD.big[a + ' ' + b]) continue;
-      if ((PRON[a] && GUARD.vocab[b]) || (PRON[b] && GUARD.vocab[a])) continue;
-      return false;
-    }
-    return true;
+    // Seules les phrases exactes du corpus sont des références. Le contrôle
+    // lexical ne peut pas certifier la grammaire d'une phrase nouvellement composée.
+    if (t.length === 1) return !!GUARD.vocab[t[0]];
+    return !!GUARD.exact[t.join(' ')];
   }
   var BOLD = /^\s*\*\*(.+?)\*\*\s*$/;
   var guardHasUnverifiedSoninke = false;
@@ -113,7 +107,7 @@
   }
   function addLanguageCaution(bubble) {
     if (!guardHasUnverifiedSoninke || !bubble) return;
-    bubble.appendChild(h('p', 'disc', 'Proposition en soninké non encore validée par un locuteur. Elle n’a pas été ajoutée au vocabulaire confirmé.'));
+    bubble.appendChild(h('p', 'disc', 'Phrase soninkée composée : elle ne correspond pas à une phrase de référence exacte. Sa grammaire et son naturel doivent encore être confirmés par un locuteur.'));
   }
   var DEBUG_ON = /[?&]debug\b/.test(location.search);
 
