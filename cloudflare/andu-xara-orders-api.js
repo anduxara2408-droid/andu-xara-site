@@ -34,7 +34,7 @@ export default {async fetch(request,env){
   let body;try{body=await request.json();}catch{return json({error:"Données invalides."},400,headers);}
   const name=clean(body.name,100),phone=clean(body.phone,40),address=clean(body.address,300);
   if(!name||!phone||!address||!Array.isArray(body.items)||body.items.length<1||body.items.length>20)return json({error:"Coordonnées ou articles incomplets."},400,headers);
-  const items=[];let total=0;
+  const items=[];const managedItems=[];let total=0;
   for(const raw of body.items){const nom=clean(raw.nom,100),taille=clean(raw.taille,24),prix=Number(raw.prix),quantite=Number(raw.quantite);
    if(!nom||!Number.isInteger(prix)||prix<0||prix>10000000||!Number.isInteger(quantite)||quantite<1||quantite>20)return json({error:"Un article contient des informations non valides."},400,headers);
    const managed=await env.DB.prepare("SELECT price_mru,stock,active FROM catalog WHERE name=? LIMIT 1").bind(nom).first();
@@ -42,12 +42,20 @@ export default {async fetch(request,env){
     if(!managed.active)return json({error:"Cet article n’est plus disponible."},409,headers);
     if(Number(managed.price_mru)!==prix)return json({error:"Le prix de "+nom+" a changé. Actualisez votre panier."},409,headers);
     if(Number(managed.stock)<quantite)return json({error:"Stock insuffisant pour "+nom+". Contactez-nous sur WhatsApp."},409,headers);
+    const product=await env.DB.prepare("SELECT id FROM catalog WHERE name=? LIMIT 1").bind(nom).first();
+    managedItems.push({id:Number(product.id),quantity:quantite,name:nom});
    }else if(![400,600].includes(prix))return json({error:"Article non reconnu. Actualisez la collection."},409,headers);
    items.push({nom,taille,prix,quantite});total+=prix*quantite;
   }
   const reference="AX-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+crypto.randomUUID().slice(0,6).toUpperCase();
-  try{await env.DB.prepare("INSERT INTO orders(reference,customer_name,phone,address,items_json,total_mru) VALUES(?,?,?,?,?,?)").bind(reference,name,phone,address,JSON.stringify(items),total).run();}
-  catch{return json({error:"Enregistrement impossible pour le moment. Réessayez."},503,headers);}
+  try{
+   const statements=[env.DB.prepare("INSERT INTO orders(reference,customer_name,phone,address,items_json,total_mru) VALUES(?,?,?,?,?,?)").bind(reference,name,phone,address,JSON.stringify(items),total)];
+   for(const item of managedItems){
+    statements.push(env.DB.prepare("UPDATE catalog SET stock=stock-?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(item.quantity,item.id));
+    statements.push(env.DB.prepare("INSERT INTO stock_movements(product_id,delta,reason) VALUES(?,?,?)").bind(item.id,-item.quantity,"Commande "+reference));
+   }
+   await env.DB.batch(statements);
+  }catch(error){return json({error:"Commande non enregistrée : stock modifié ou indisponible. Actualisez le panier."},409,headers);}
   return json({ok:true,reference,total,status:"pending"},201,headers);
  }
  if(path==="/api/admin/login"&&request.method==="POST"){
