@@ -694,12 +694,19 @@ async function chat(request, env, ctx, cors) {
   });
 }
 
+const PUBLIC_AI_RELEASED = false; // Réactivation uniquement après validation qualité et sécurité.
+
 export default {
   async fetch(request, env, ctx) {
     const allowed = (env.ALLOWED_ORIGINS ? String(env.ALLOWED_ORIGINS).split(',').map((s) => s.trim()).filter(Boolean) : DEFAULT_ORIGINS);
     const origin = request.headers.get('Origin') || '';
     const cors = corsHeaders(origin, allowed);
     const path = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
+
+    // Les routes publiques XA·IA restent fermées pendant le développement privé.
+    if (!PUBLIC_AI_RELEASED && !path.startsWith('/admin/') && path !== '/internal/voice-diagnostic') {
+      return json({ error: 'not_available' }, 404, cors);
+    }
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (origin && !allowed.includes(origin)) return json({ error: 'origin' }, 403, cors);
