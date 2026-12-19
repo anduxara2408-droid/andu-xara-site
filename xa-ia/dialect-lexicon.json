@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0",
+  "language": "snk",
+  "title": "XA IA — lexique comparatif des variantes soninké",
+  "policy": {
+    "country_is_not_dialect": true,
+    "preserve_attested_surface_forms": true,
+    "do_not_infer_unattested_variants": true,
+    "require_source_or_native_validation": true,
+    "confidence_levels": ["documented", "native_validated", "provisional"]
+  },
+  "dialect_groups": [
+    {
+      "id": "west",
+      "label": "Soninké de l’Ouest",
+      "description": "Groupe dialectal occidental, comprenant notamment le Gadyaga et le Guidimakha."
+    },
+    {
+      "id": "east",
+      "label": "Soninké de l’Est",
+      "description": "Groupe dialectal oriental, comprenant notamment le Khanyaga et le parler de Kaédi."
+    }
+  ],
+  "localities": [
+    {"id": "gadyaga", "label": "Gadyaga", "countries": ["Mali", "Sénégal"], "group": "west"},
+    {"id": "guidimakha", "label": "Guidimakha", "countries": ["Mali", "Mauritanie"], "group": "west"},
+    {"id": "khanyaga", "label": "Khanyaga", "countries": ["Mali"], "group": "east"},
+    {"id": "kaedi", "label": "Kaédi", "countries": ["Mauritanie"], "group": "east", "note": "Parler de l’Est avec particularités liées au contact avec l’Ouest."}
+  ],
+  "sources": [
+    {
+      "id": "galtier-2013",
+      "citation": "Galtier, Gérard (2013), Les nouveaux sites Internet de la communauté soninké et la standardisation de la langue, Mandenkan 50, DOI: 10.4000/mandenkan.231",
+      "url": "https://doi.org/10.4000/mandenkan.231",
+      "pages": [49, 50],
+      "type": "publication_linguistique"
+    }
+  ],
+  "entries": [
+    {
+      "id": "galtier-001",
+      "meaning_fr": "son père",
+      "variants": [
+        {"form": "a faaba", "locality": "gadyaga", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "a faaba", "locality": "guidimakha", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "a haaba", "locality": "khanyaga", "group": "east", "source": "galtier-2013", "confidence": "documented"}
+      ]
+    },
+    {
+      "id": "galtier-002",
+      "meaning_fr": "ton père",
+      "variants": [
+        {"form": "an paaba", "locality": "gadyaga", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "an faaba", "locality": "guidimakha", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "an paaba", "locality": "khanyaga", "group": "east", "source": "galtier-2013", "confidence": "documented"}
+      ]
+    },
+    {
+      "id": "galtier-003",
+      "meaning_fr": "beau",
+      "variants": [
+        {"form": "faranpare", "locality": "gadyaga", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "faranfare", "locality": "guidimakha", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "haranpare", "locality": "khanyaga", "group": "east", "source": "galtier-2013", "confidence": "documented"}
+      ]
+    },
+    {
+      "id": "galtier-004",
+      "meaning_fr": "sa part / le sien",
+      "variants": [
+        {"form": "a xalle", "locality": "gadyaga", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "a xalle", "locality": "guidimakha", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "a qalle", "locality": "khanyaga", "group": "east", "source": "galtier-2013", "confidence": "documented"}
+      ]
+    },
+    {
+      "id": "galtier-005",
+      "meaning_fr": "ta part / le tien",
+      "variants": [
+        {"form": "an qalle", "locality": "gadyaga", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "an xalle", "locality": "guidimakha", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "an qalle", "locality": "khanyaga", "group": "east", "source": "galtier-2013", "confidence": "documented"}
+      ]
+    },
+    {
+      "id": "galtier-006",
+      "meaning_fr": "descendre",
+      "variants": [
+        {"form": "yanqa", "locality": "gadyaga", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "yanxa", "locality": "guidimakha", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "yanqa", "locality": "khanyaga", "group": "east", "source": "galtier-2013", "confidence": "documented"}
+      ]
+    },
+    {
+      "id": "galtier-007",
+      "meaning_fr": "des moutons",
+      "variants": [
+        {"form": "jaxo", "locality": "gadyaga", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "jaxu", "locality": "khanyaga", "group": "east", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "jaxo", "locality": "kaedi", "group": "east", "source": "galtier-2013", "confidence": "documented"}
+      ]
+    },
+    {
+      "id": "galtier-008",
+      "meaning_fr": "des marabouts",
+      "variants": [
+        {"form": "moodini", "locality": "gadyaga", "group": "west", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "moodinu", "locality": "khanyaga", "group": "east", "source": "galtier-2013", "confidence": "documented"},
+        {"form": "moodinu", "locality": "kaedi", "group": "east", "source": "galtier-2013", "confidence": "documented"}
+      ]
+    }
+  ],
+  "contribution_template": {
+    "meaning_fr": "",
+    "variants": [
+      {
+        "form": "",
+        "locality": "",
+        "group": "",
+        "source": "",
+        "confidence": "provisional",
+        "speaker_validation": {
+          "status": "not_checked",
+          "speaker_count": 0,
+          "recording_id": null,
+          "validated_at": null
+        },
+        "notes": ""
+      }
+    ]
+  }
+}
