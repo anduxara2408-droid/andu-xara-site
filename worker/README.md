@@ -19,6 +19,25 @@ Tout se fait depuis le navigateur, sans terminal.
 
 Ne mets jamais une clé dans le code ni dans GitHub.
 
+
+## 4. Activer la reconnaissance et la synthèse vocales soninké
+
+Le Worker comporte maintenant deux routes vocales :
+- `POST /transcribe` : audio vers texte (Sonex Labs Valmiki).
+- `POST /speech` : texte vers audio (Sonex Labs Pāṇini).
+
+Dans les secrets du Worker, ajouter :
+- `SONEX_API_KEY` : clé API Sonex Labs (à créer dans Configurations → Developer → API Keys).
+- `SONEX_VOICE_ID` : identifiant d'une voix testée et validée par des locuteurs soninkés.
+
+La clé API reste côté serveur. Ne jamais la mettre dans `config.js`, le HTML, le JavaScript client ou GitHub.
+
+Le micro Soninké de la page de discussion enregistre localement puis envoie le fichier au Worker pour transcription. Le bouton « Écouter la réponse » appelle la route de synthèse. Le endpoint de santé indique `transcription: true` et `speech: true` lorsque les secrets sont présents.
+
+**Important :** les capacités multilingues annoncées par Sonex ne prouvent pas que le soninké est correctement reconnu ou prononcé. Avant de choisir une voix, il faut l'essayer avec des locuteurs natifs de Mauritanie, du Mali et du Sénégal. Le Worker bloque le repli silencieux sur une voix par défaut si le fournisseur signale un remplacement (`X-Voice-Fallback: true`). Ne déploie pas ces routes en production avant d'avoir vérifié la voix et fixé un budget : les requêtes peuvent être facturées.
+
+Références : https://docs.sonexlabs.com/quickstart et https://docs.sonexlabs.com/scalar-raw
+
 ## 3. Stockage des mots proposés
 
 Le stockage `xa-ia` existe déjà dans ton compte Cloudflare (créé depuis Claude). Dans le worker : « Settings », « Bindings », « Add », « KV namespace », nom de variable `XA_KV`, namespace `xa-ia`. Enregistre.
