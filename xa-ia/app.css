@@ -230,3 +230,7 @@ footer .fb { font-family: var(--serif); font-size: 1.5rem; color: #fff; }
 .soninke-speak { display:inline-flex; align-items:center; margin-top:5px; padding:5px 10px; border:1px solid rgba(138,111,31,.5); border-radius:999px; background:#fff; color:var(--night); font:600 .72rem var(--sans); cursor:pointer; }
 .soninke-speak:hover { background:var(--gold-2); }
 @media(max-width:420px) { .voice-language { max-width:100px; padding:0 6px; font-size:.68rem; } }
+
+/* Fonction vocale en préparation : le chat écrit reste pleinement disponible. */
+.voice-coming-soon { color: var(--muted); font: 600 .68rem var(--sans); white-space: nowrap; }
+.bar .mic:disabled { opacity: .42; cursor: not-allowed; }
