@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://andu-xara.store/xa-ia-v2/soninke-data/schema.json",
+  "title": "XA·IA Soninke sentence record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "son",
+    "fr",
+    "source",
+    "source_type",
+    "license",
+    "status",
+    "dialect",
+    "locality",
+    "consent",
+    "reviewers"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "son": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fr": {
+      "type": "string",
+      "minLength": 1
+    },
+    "literal_fr": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_type": {
+      "enum": [
+        "published_source",
+        "community_contribution",
+        "locutor_correction",
+        "model_candidate"
+      ]
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "documented",
+        "candidate",
+        "reviewed",
+        "validated"
+      ]
+    },
+    "dialect": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "locality": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "speaker_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "grammatical_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "consent": {
+      "type": "object",
+      "required": [
+        "store",
+        "train"
+      ],
+      "properties": {
+        "store": {
+          "type": "boolean"
+        },
+        "train": {
+          "type": "boolean"
+        },
+        "audio": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "reviewers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "reviewer_id",
+          "decision",
+          "reviewed_at"
+        ],
+        "properties": {
+          "reviewer_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "decision": {
+            "enum": [
+              "approved",
+              "rejected",
+              "needs_revision"
+            ]
+          },
+          "reviewed_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
