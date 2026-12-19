@@ -1,6 +1,6 @@
 # Relier XA IA à son serveur
 
-Le serveur apporte à XA IA : les réponses complètes en soninké sur tous les sujets, la recherche sur le web, la recherche approfondie, la lecture d'image et la réception des mots proposés par la communauté.
+Le serveur apporte à XA IA : une génération conversationnelle assistée par modèle, un accès au corpus documentaire soninké, la recherche sur le web, la recherche approfondie, la lecture d'image et la réception des mots proposés par la communauté. Il ne garantit pas encore une maîtrise native du soninké ; les phrases nouvellement composées restent à valider par des locuteurs.
 Sans lui, XA IA répond seulement avec sa base locale (dictionnaire, thèmes, quiz).
 
 Tout se fait depuis le navigateur, sans terminal.
@@ -57,3 +57,17 @@ Le Worker est déployé, mais ses secrets de modèle et de voix ne sont pas enco
 ## Mettre à jour la base de soninké du serveur
 
 La base vérifiée est copiée dans `xa-ia-worker.js`. Après tout changement de `xa-ia/corpus.json`, relance `python3 worker/build.py`, puis recolle le nouveau fichier dans Cloudflare.
+
+
+## Qualité linguistique écrite — priorité actuelle
+
+Le corpus de 507 entrées est documentaire : ses sources sont identifiées, mais les entrées ne sont pas toutes validées individuellement par un locuteur natif. Le Worker l'indique explicitement au modèle au lieu de le présenter comme une liste entièrement confirmée.
+
+Le chat distingue désormais :
+- les phrases exactes retrouvées dans le corpus documentaire ;
+- les mots issus du lexique ;
+- les phrases nouvelles composées par le modèle.
+
+Une phrase nouvelle n'est jamais certifiée par le simple fait que ses mots existent dans le dictionnaire. Son naturel et sa grammaire restent à confirmer. Le cadre de validation et le schéma du futur corpus de phrases sont dans `xa-ia-v2/soninke-data/` et `xa-ia-v2/soninke-quality-roadmap.md`.
+
+La voix est temporairement désactivée dans l'interface publique et annoncée « bientôt disponible » jusqu'à la validation linguistique.
