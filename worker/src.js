@@ -369,6 +369,45 @@ async function transcribeAudio(request, env, cors) {
   return json({ text: data.text, duration_seconds: data.duration_seconds || null, request_id: data.request_id || null }, 200, cors);
 }
 
+
+async function transcribeWhisper(request, env, cors) {
+  if (!env.AI) return json({ error: 'whisper_not_configured' }, 503, cors);
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  if (limiter(voiceHits, RATE_VOICE, ip)) return json({ error: 'rate' }, 429, cors);
+  const type = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (!AUDIO_TYPES.has(type)) return json({ error: 'audio_type' }, 415, cors);
+  const declared = Number(request.headers.get('Content-Length') || 0);
+  if (declared > 10 * 1024 * 1024) return json({ error: 'audio_size' }, 413, cors);
+  const audio = new Uint8Array(await request.arrayBuffer());
+  if (!audio.byteLength || audio.byteLength > 10 * 1024 * 1024) return json({ error: 'audio_size' }, 413, cors);
+  let binary = '';
+  for (let i = 0; i < audio.length; i += 0x8000) {
+    binary += String.fromCharCode(...audio.subarray(i, Math.min(i + 0x8000, audio.length)));
+  }
+  const audioBase64 = btoa(binary);
+  try {
+    const result = await env.AI.run('@cf/openai/whisper-large-v3-turbo', {
+      audio: audioBase64,
+      task: 'transcribe',
+      initial_prompt: 'Soninké (Sooninkanxanne), langue mandé d’Afrique de l’Ouest. Conserver les mots soninké et leurs graphies, ne pas traduire.',
+      condition_on_previous_text: false,
+      vad_filter: false
+    });
+    const text = result && typeof result.text === 'string' ? result.text : '';
+    if (!text) return json({ error: 'whisper_empty' }, 502, cors);
+    return json({
+      engine: 'cloudflare-whisper-large-v3-turbo',
+      text,
+      detected_language: result.transcription_info && result.transcription_info.language || null,
+      duration_seconds: result.transcription_info && result.transcription_info.duration || null,
+      word_count: result.word_count || null
+    }, 200, cors);
+  } catch (e) {
+    console.warn('[XA Whisper] inference failed');
+    return json({ error: 'whisper_failed' }, 502, cors);
+  }
+}
+
 async function synthesizeSpeech(request, env, cors) {
   if (!env.SONEX_API_KEY) return json({ error: 'voice_not_configured', message: 'Ajoute SONEX_API_KEY dans les secrets Cloudflare.' }, 503, cors);
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
@@ -658,6 +697,7 @@ export default {
     }
     if (path === '/contribute' && request.method === 'POST') return contribute(request, env, cors);
     if (path === '/transcribe' && request.method === 'POST') return transcribeAudio(request, env, cors);
+    if (path === '/transcribe/whisper' && request.method === 'POST') return transcribeWhisper(request, env, cors);
     if (path === '/internal/voice-diagnostic' && request.method === 'GET') return voiceDiagnostic(request, env, cors);
     if (path === '/speech' && request.method === 'POST') return synthesizeSpeech(request, env, cors);
     if (path.startsWith('/admin/')) return admin(request, env, cors, path);
