@@ -20,7 +20,8 @@ from transformers import (
 
 def words(text: str) -> list[str]:
     text = unicodedata.normalize("NFC", (text or "").casefold())
-    text = re.sub(r"[^\wɲŋñ]+", " ", text, flags=re.UNICODE)
+    text = text.replace("ñ", "ɲ")
+    text = re.sub(r"[^\wɲŋ]+", " ", text, flags=re.UNICODE)
     return text.split()
 
 
