@@ -28,9 +28,23 @@
       notice('La lecture vocale n’est pas disponible sur cet appareil.');
       return;
     }
+    // Priorité à la voix serveur XA IA : elle ne dépend pas des voix installées sur le téléphone.
+    if (endpoint) {
+      fetch(endpoint + '/speech', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:clean}) })
+        .then(function(res){ if(!res.ok) return res.json().catch(function(){return {};}).then(function(d){throw new Error(d.error||'speech_'+res.status);}); return res.blob(); })
+        .then(function(blob){
+          if(currentAudio) currentAudio.pause();
+          if(currentUrl) URL.revokeObjectURL(currentUrl);
+          currentUrl=URL.createObjectURL(blob); currentAudio=new Audio(currentUrl);
+          currentAudio.onended=function(){ if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null;} };
+          return currentAudio.play();
+        })
+        .catch(function(){ notice('La voix soninké du serveur n’est pas encore disponible. XA IA n’utilisera pas une voix française ou anglaise à sa place.'); });
+      return;
+    }
     var voice = soninkeVoice();
     if (!voice) {
-      notice('Aucune voix soninké native n’est installée sur cet appareil. XA IA n’utilisera pas une voix française ou anglaise en prétendant parler soninké. Des enregistrements de locuteurs soninkés seront nécessaires pour activer une vraie voix.');
+      notice('Aucune voix soninké native n’est installée sur cet appareil et le service vocal serveur n’est pas configuré.');
       return;
     }
     window.speechSynthesis.cancel();
