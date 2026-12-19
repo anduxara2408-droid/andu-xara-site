@@ -1,4 +1,4 @@
-const PRODUCTS=[
+let PRODUCTS=[
 {id:"azawad-bleu",name:"Azawad Bleu",category:"ensembles",price:600,description:"La pièce bleue signature. Une silhouette confortable et affirmée, relevée par le caractère de sa couleur.",images:["../images/produits/pull-bleu-01.jpg","../images/produits/pull-bleu-02.jpg","../images/produits/pull-bleu-03.jpg","../images/accueil/Bleu-broderie.JPEG"]},
 {id:"sahel-beige",name:"Sahel Beige",category:"ensembles",price:600,description:"Une nuance naturelle et une allure intemporelle, inspirées par les tons du Sahel.",images:["../images/produits/pull-beige-01.jpg","../images/produits/pull-beige-02.jpg","../images/second/beige-tshirt.jpeg"]},
 {id:"tagant-gris",name:"Tagant Gris",category:"ensembles",price:600,description:"Un essentiel gris, sobre et polyvalent, pensé pour accompagner le quotidien.",images:["../images/produits/pull-gris-01.jpg","../images/produits/pull-gris-02.jpg","../images/second/Tagant--noir.jpeg"]},
@@ -6,10 +6,28 @@ const PRODUCTS=[
 {id:"ouadane-noir",name:"Ouadane Noir",category:"tshirts",price:400,description:"Le t-shirt noir essentiel : une pièce simple, expressive et facile à porter.",images:["../images/second/Ouadane-Noir-1.jpeg","../images/second/Ouadane-Noir-2.jpeg","../images/second/Ouadane-Noir-3.jpeg","../images/produits/tshirt-noir-01.png"]}
 ];
 const money=n=>new Intl.NumberFormat("fr-FR").format(n)+" MRU";
+async function syncCatalog(){
+ try{
+  const response=await fetch("https://andu-xara-orders-api.anduxara2408.workers.dev/api/catalog");
+  if(!response.ok)return;
+  const data=await response.json(),rows=Array.isArray(data.products)?data.products:[];
+  if(!rows.length)return;
+  const slug=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const fallbackImage="../images/produits/pull-gris-01.jpg";
+  PRODUCTS=rows.map(row=>{
+   const old=PRODUCTS.find(p=>p.name.toLowerCase()===String(row.name||"").toLowerCase());
+   const category=old?.category||(/t-?shirt|tee/i.test(row.name)?"tshirts":"ensembles");
+   return {id:old?.id||("catalog-"+row.id),name:row.name,category,price:Number(row.price_mru),description:row.description||old?.description||"",images:old?.images||[fallbackImage],stock:Number(row.stock)||0};
+  });
+  const active=document.querySelector(".filter.active")?.dataset.filter||"all";
+  renderProducts(active);
+ }catch(error){console.warn("Catalogue distant indisponible, affichage du catalogue local.",error)}
+}
+
 const grid=document.querySelector("#product-grid"),cartCount=document.querySelector("#cart-count");let activeProduct=null;
 const readCart=()=>{try{return JSON.parse(localStorage.getItem("panier")||"[]")}catch{return[]}};
 const saveCart=cart=>{localStorage.setItem("panier",JSON.stringify(cart));renderCart()};
-let visibleProducts=[],photoTimer=null;function stopPhotoRotation(){if(photoTimer){clearInterval(photoTimer);photoTimer=null}}function startPhotoRotation(){stopPhotoRotation();photoTimer=setInterval(()=>{if(document.hidden||document.body.classList.contains("modal-open"))return;grid.querySelectorAll(".product-image[data-product]").forEach(box=>{const p=PRODUCTS.find(item=>item.id===box.dataset.product),img=box.querySelector("img");if(!p||!img||p.images.length<2)return;const next=((Number(box.dataset.photoIndex)||0)+1)%p.images.length;img.classList.add("photo-changing");window.setTimeout(()=>{img.src=p.images[next];img.onload=()=>img.classList.remove("photo-changing");},180);box.dataset.photoIndex=String(next)})},4000)}function renderProducts(filter="all"){visibleProducts=filter==="all"?PRODUCTS:PRODUCTS.filter(p=>p.category===filter);grid.innerHTML=visibleProducts.map(p=>`<article class="product-card"><div class="product-image" data-product="${p.id}" data-photo-index="0"><img src="${p.images[0]}" alt="${p.name}" loading="lazy"><span class="product-tag">${p.category==="tshirts"?"T-SHIRT":"ENSEMBLE"}</span></div><div class="product-meta"><div><h3>${p.name}</h3><p>TAILLES S · M · L · XL</p></div><span class="product-price">${money(p.price)}</span></div><div class="product-actions"><button data-product="${p.id}">Découvrir la pièce ↗</button><button data-add="${p.id}">Ajouter +</button></div></article>`).join("");initScrollReveal();startPhotoRotation()}
+let visibleProducts=[],photoTimer=null;function stopPhotoRotation(){if(photoTimer){clearInterval(photoTimer);photoTimer=null}}function startPhotoRotation(){stopPhotoRotation();photoTimer=setInterval(()=>{if(document.hidden||document.body.classList.contains("modal-open"))return;grid.querySelectorAll(".product-image[data-product]").forEach(box=>{const p=PRODUCTS.find(item=>item.id===box.dataset.product),img=box.querySelector("img");if(!p||!img||p.images.length<2)return;const next=((Number(box.dataset.photoIndex)||0)+1)%p.images.length;img.classList.add("photo-changing");window.setTimeout(()=>{img.src=p.images[next];img.onload=()=>img.classList.remove("photo-changing");},180);box.dataset.photoIndex=String(next)})},4000)}function renderProducts(filter="all"){visibleProducts=filter==="all"?PRODUCTS:PRODUCTS.filter(p=>p.category===filter);grid.innerHTML=visibleProducts.map(p=>`<article class="product-card"><div class="product-image" data-product="${p.id}" data-photo-index="0"><img src="${p.images[0]}" alt="${p.name}" loading="lazy"><span class="product-tag">${p.category==="tshirts"?"T-SHIRT":"ENSEMBLE"}</span></div><div class="product-meta"><div><h3>${p.name}</h3><p>TAILLES S · M · L · XL</p></div><span class="product-price">${money(p.price)}</span></div><div class="product-actions"><button data-product="${p.id}">Découvrir la pièce ↗</button><button data-add="${p.id}" ${Number.isFinite(p.stock)&&p.stock<=0?"disabled":""}>${Number.isFinite(p.stock)&&p.stock<=0?"Indisponible":"Ajouter +"}</button></div></article>`).join("");initScrollReveal();startPhotoRotation()}
 function openProduct(id){activeProduct=PRODUCTS.find(p=>p.id===id);if(!activeProduct)return;stopPhotoRotation();const image=document.querySelector("#modal-image"),thumbs=document.querySelector("#modal-thumbs");image.src=activeProduct.images[0];image.alt=activeProduct.name;thumbs.innerHTML=activeProduct.images.map((src,i)=>`<button type="button" class="modal-thumb${i===0?" active":""}" data-image-index="${i}" aria-label="Voir la photo ${i+1} de ${activeProduct.name}"><img src="${src}" alt=""></button>`).join("");document.querySelector("#modal-title").textContent=activeProduct.name;document.querySelector("#modal-description").textContent=activeProduct.description;document.querySelector("#modal-price").textContent=money(activeProduct.price);document.body.classList.add("modal-open");document.querySelector("#product-modal").setAttribute("aria-hidden","false")}
 function addProduct(p,size="M"){if(!p)return;const cart=readCart(),item=cart.find(i=>i.id===p.id&&i.taille===size);if(item)item.quantite=(item.quantite||1)+1;else cart.push({id:p.id,nom:p.name,prix:p.price,taille:size,quantite:1,image:p.images[0]});saveCart(cart)}
 function renderCart(){const cart=readCart();cartCount.textContent=cart.reduce((s,i)=>s+(Number(i.quantite)||1),0);const target=document.querySelector("#cart-items");if(!cart.length)target.innerHTML='<p class="empty-cart">Votre panier est encore vide.</p>';else target.innerHTML=cart.map((i,index)=>`<div class="cart-line"><img src="${i.image}" alt=""><div class="cart-line-info"><strong>${i.nom}</strong><small>Taille : ${i.taille||"—"}</small><div class="cart-quantity"><button type="button" data-cart-action="minus" data-index="${index}" aria-label="Diminuer la quantité">−</button><span>${i.quantite||1}</span><button type="button" data-cart-action="plus" data-index="${index}" aria-label="Augmenter la quantité">＋</button></div><small class="cart-line-price">${money(i.prix*(i.quantite||1))}</small></div><button type="button" class="cart-remove" data-cart-action="remove" data-index="${index}" aria-label="Retirer ${i.nom} du panier">Retirer ×</button></div>`).join("");document.querySelector("#cart-total").textContent=money(cart.reduce((s,i)=>s+i.prix*(i.quantite||1),0))}
@@ -47,5 +65,5 @@ function initScrollReveal(){
   });
 }
 
-document.querySelector("#year").textContent=new Date().getFullYear();renderProducts();renderCart();
+document.querySelector("#year").textContent=new Date().getFullYear();renderProducts();renderCart();syncCatalog();
 
