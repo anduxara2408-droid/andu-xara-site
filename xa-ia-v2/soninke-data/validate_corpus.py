@@ -11,6 +11,11 @@ from collections import Counter
 
 STATUSES = {"documented", "candidate", "reviewed", "validated"}
 APPROVED = {"approved", "approve", "validé", "valide", "oui", "yes"}
+TRAINING_LICENSES = {
+    "cc0", "cc0-1.0", "cc-by-3.0", "cc-by-4.0",
+    "public domain", "public-domain", "mit", "apache-2.0",
+    "explicit_consent",
+}
 
 
 def validate(path: pathlib.Path) -> int:
@@ -81,8 +86,13 @@ def validate(path: pathlib.Path) -> int:
         if status == "validated" and len(approved_ids) < 2:
             errors.append(f"ligne {line_no}: status=validated exige deux réviseurs indépendants")
 
-        if status == "validated" and consent.get("train") is True and license_name.lower() not in {"unknown", "inconnue", "none", "non précisée"}:
-            eligible += 1
+        if status == "validated" and consent.get("train") is True:
+            if license_name.casefold() not in TRAINING_LICENSES:
+                errors.append(
+                    f"ligne {line_no}: licence non autorisée pour l'entraînement: {license_name}"
+                )
+            else:
+                eligible += 1
         counts[status] += 1
 
     print(json.dumps({
