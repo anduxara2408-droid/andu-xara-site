@@ -80,12 +80,6 @@ function levenshtein(a,b){
   }
   return prev[y.length];
 }
-function score(reference,hypothesis){
-  const r=cleanText(reference).split(' ').filter(Boolean),h=cleanText(hypothesis).split(' ').filter(Boolean);
-  const wordErrors=levenshtein(r,h);
-  const charErrors=levenshtein(Array.from(cleanText(reference).replace(/ /g,'')),Array.from(cleanText(hypothesis).replace(/ /g,'')));
-  return {reference_words:r.length,word_errors:wordErrors,wer:r.length?Math.round(wordErrors/r.length*1000)/10:null,reference_chars:Array.from(cleanText(reference).replace(/ /g,'')).length,char_errors:charErrors,cer?null:null};
-}
 function metrics(reference,hypothesis){
   const r=cleanText(reference).split(' ').filter(Boolean),h=cleanText(hypothesis).split(' ').filter(Boolean);
   const rc=Array.from(cleanText(reference).replace(/ /g,'')),hc=Array.from(cleanText(hypothesis).replace(/ /g,''));
