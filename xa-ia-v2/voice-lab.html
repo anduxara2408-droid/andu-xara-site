@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XA·IA V2 — Laboratoire vocal privé</title>
+<style>
+:root{color-scheme:dark;--bg:#142A4F;--panel:#1C3A6B;--gold:#C9A84C;--cream:#FAF5E8;--muted:#c4ccda}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#142A4F,#1C3A6B);color:var(--cream);font:16px system-ui,sans-serif;min-height:100vh;padding:24px}
+main{max-width:680px;margin:8vh auto;background:rgba(20,42,79,.9);border:1px solid rgba(201,168,76,.45);border-radius:22px;padding:clamp(22px,5vw,42px);box-shadow:0 24px 70px #08172b66}
+h1{font-size:clamp(25px,5vw,36px);margin:0 0 8px}p{line-height:1.6;color:var(--muted)}label{display:block;margin:24px 0 10px;font-weight:650}
+input{display:block;width:100%;padding:14px;border:1px solid #9aabca;border-radius:12px;background:#0f2445;color:var(--cream)}
+button{margin-top:16px;padding:14px 20px;border:0;border-radius:12px;background:var(--gold);color:#142A4F;font-weight:750;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}.status{margin-top:18px;padding:13px;border-radius:12px;background:#1C3A6B;color:var(--cream)}
+.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f2445;border:1px solid #45618b;border-radius:12px;padding:16px;margin-top:12px;min-height:75px}
+small{display:block;color:var(--muted);margin-top:18px}
+</style></head>
+<body><main>
+<p style="color:#F0D080;font-weight:700;letter-spacing:.16em">ANDU-XARA · XA·IA V2</p>
+<h1>Laboratoire de reconnaissance vocale</h1>
+<p>Test privé Sonex. Charge le même enregistrement soninké pour comparer la transcription brute. Le texte affiché ici sert uniquement au diagnostic et n'apparaît pas dans la conversation normale.</p>
+<label for="audio">Enregistrement audio (.opus, .ogg, .webm, .mp3, .wav, .m4a)</label>
+<input id="audio" type="file" accept="audio/*,.opus">
+<button id="run">Tester la reconnaissance Sonex</button>
+<div id="status" class="status" role="status">En attente du fichier audio.</div>
+<h2 style="font-size:18px;margin-top:24px">Transcription brute</h2>
+<div id="result" class="result">Aucun test effectué.</div>
+<small>Ne partage pas ce lien publiquement : la transcription peut contenir des paroles personnelles. Le fichier est envoyé au Worker XA·IA existant pour la reconnaissance, sans être ajouté au dépôt.</small>
+</main>
+<script>
+const endpoint='https://xa-ia.anduxara2408.workers.dev/transcribe';
+const file=document.getElementById('audio'),run=document.getElementById('run'),status=document.getElementById('status'),result=document.getElementById('result');
+run.addEventListener('click',async()=>{
+ const f=file.files&&file.files[0];if(!f){status.textContent='Choisis d’abord ton enregistrement.';return}
+ if(f.size>10*1024*1024){status.textContent='Fichier trop volumineux : maximum 10 Mo.';return}
+ const mime=f.type||(/\.opus$/i.test(f.name)?'audio/ogg':'application/octet-stream');
+ run.disabled=true;status.textContent='Envoi et reconnaissance en cours…';result.textContent='';
+ try{
+  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':mime},body:f});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.provider_message||data.error||('Erreur HTTP '+response.status));
+  result.textContent=data.text||'(Aucun texte renvoyé)';
+  status.textContent='Test terminé · '+(data.duration_seconds?data.duration_seconds+' s reconnus':'réponse reçue');
+ }catch(e){status.textContent='Échec du test : '+e.message+'. Vérifie la connexion et réessaie.'}
+ finally{run.disabled=false}
+});
+</script></body></html>
