@@ -21,7 +21,7 @@ const VERIFIED = /*__CORPUS__*/ [];
 const DIALECT_REFERENCE = /*__DIALECT__*/ [];
 
 const DEFAULT_ORIGINS = [
-  'https://andu-xara.com', 'https://www.andu-xara.com', 'https://andu-xara.store', 'https://www.andu-xara.store',
+  'https://andu-xara.com', 'https://www.andu-xara.com', 'https://andu-xara.store', 'https://www.andu-xara.store', 'https://andu-xara-refonte-preview.onrender.com',
 ];
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_IMAGE_B64 = 5_000_000;   // environ 3,7 Mo d'image
