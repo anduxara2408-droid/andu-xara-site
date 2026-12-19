@@ -39,7 +39,7 @@ Le script refuse notamment :
 - le statut `validated` sans deux réviseurs distincts ;
 - les contributions communautaires sans consentement explicite de stockage et d'entraînement.
 
-L'éligibilité à l'entraînement exige le statut `validated` et `consent.train=true`. Les jeux de test doivent rester séparés et ne jamais être envoyés au prompt comme exemples.
+L'éligibilité à l'entraînement exige le statut `validated`, `consent.train=true` et une licence explicitement compatible (`CC0`, `CC-BY-3.0`, `CC-BY-4.0`, domaine public, MIT, Apache-2.0 ou `explicit_consent`). Les autres licences sont refusées par le validateur jusqu'à examen. Les jeux de test doivent rester séparés et ne jamais être envoyés au prompt comme exemples.
 
 ## Important
 
