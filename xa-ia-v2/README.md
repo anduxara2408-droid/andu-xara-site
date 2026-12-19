@@ -19,6 +19,15 @@ Le client enregistre un Blob avec MediaRecorder, l'envoie à `POST /transcribe`,
 
 Le service de transcription Sonex appelé par le Worker est `/v1/transcribe` sans paramètre de langue dans l'intégration actuelle. Il ne faut donc pas prétendre que le soninké est forcé côté fournisseur. Le service TTS actuel envoie aussi `language: auto`. Ces choix doivent être testés et documentés, pas masqués.
 
+
+## Nouvelle priorité : maîtrise écrite du soninké
+
+La priorité produit est désormais la compréhension et la formulation écrites en soninké. La voix est temporairement indiquée « bientôt disponible » dans l'interface. Elle ne sera réactivée qu'après validation de la reconnaissance et de la prononciation.
+
+Le cadre de qualité, les statuts de validation, les variantes et les critères de test sont documentés dans [soninke-quality-roadmap.md](soninke-quality-roadmap.md). Il s'inspire des cinq piliers présentés par FulanIA (assistant, dictionnaire, apprentissage, variantes et bibliothèque culturelle), et de la méthode grammaticale testable documentée par le projet public snk_engine. Ce dernier décrit la variété d'un locuteur de référence : ses données ne doivent pas être fusionnées automatiquement avec le corpus Andu-Xara.
+
+La base actuelle de 507 entrées est un point de départ lexical et documentaire, pas une preuve de fluidité native. Aucun pourcentage de précision ni niveau « natif » ne sera revendiqué avant des évaluations indépendantes par tâche et par variante.
+
 ## Architecture cible
 
 ### Étape A — banc de test vocal privé
