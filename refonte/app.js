@@ -69,5 +69,14 @@ function initScrollReveal(){
   });
 }
 
-document.querySelector("#year").textContent=new Date().getFullYear();renderProducts();renderCart();syncCatalog();
+function openSharedProduct(){
+ const sharedId=new URLSearchParams(location.search).get("produit");
+ if(!sharedId)return;
+ const product=PRODUCTS.find(item=>item.id===sharedId);
+ if(product){
+  openProduct(sharedId);
+  document.querySelector("#collection")?.scrollIntoView({behavior:"auto",block:"start"});
+ }
+}
+document.querySelector("#year").textContent=new Date().getFullYear();renderProducts();renderCart();syncCatalog().finally(openSharedProduct);
 
