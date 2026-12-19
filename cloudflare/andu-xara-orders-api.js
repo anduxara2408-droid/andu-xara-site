@@ -7,6 +7,13 @@ async function sign(value,secret){const key=await crypto.subtle.importKey("raw",
 async function token(secret){const payload=String(Date.now()+8*60*60*1000)+"."+crypto.randomUUID();return payload+"."+b64u(await sign(payload,secret));}
 async function authorized(request,secret){const h=request.headers.get("Authorization")||"";if(!h.startsWith("Bearer "))return false;const parts=h.slice(7).split(".");if(parts.length!==3||Number(parts[0])<Date.now())return false;const payload=parts[0]+"."+parts[1];const expected=await sign(payload,secret);let got;try{got=unb64u(parts[2]);}catch{return false;}if(got.length!==expected.length)return false;let diff=0;for(let i=0;i<got.length;i++)diff|=got[i]^expected[i];return diff===0;}
 function clean(v,n=180){return String(v??"").trim().replace(/[\u0000-\u001f\u007f]/g," ").slice(0,n);}
+async function rateLimit(env, key, limit, windowSeconds){
+ const digest=await crypto.subtle.digest("SHA-256",enc.encode(key));
+ const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+ const now=Math.floor(Date.now()/1000);
+ const row=await env.DB.prepare("INSERT INTO api_rate_limits(bucket_key,window_start,hits) VALUES(?,?,1) ON CONFLICT(bucket_key) DO UPDATE SET hits=CASE WHEN window_start<=?-? THEN 1 ELSE hits+1 END,window_start=CASE WHEN window_start<=?-? THEN excluded.window_start ELSE window_start END RETURNING hits").bind(hash,now,now,windowSeconds,now,windowSeconds).first();
+ return Number(row?.hits||0)<=limit;
+}
 function cors(origin){return {"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET,POST,PATCH,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization","Vary":"Origin"};}
 export default {async fetch(request,env){
  const origin=request.headers.get("Origin")||"";
@@ -16,6 +23,9 @@ export default {async fetch(request,env){
  const path=new URL(request.url).pathname;
  if(path==="/api/health"&&request.method==="GET")return json({ok:true,service:"andu-xara-orders"},200,headers);
  if(path==="/api/orders"&&request.method==="POST"){
+  const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+  if(!await rateLimit(env,"order:"+ip,12,3600))return json({error:"Trop de tentatives. Réessayez dans un moment."},429,{...headers,"Retry-After":"3600"});
+
   const len=Number(request.headers.get("Content-Length")||0);if(len>20000)return json({error:"Commande trop volumineuse."},413,headers);
   let body;try{body=await request.json();}catch{return json({error:"Données invalides."},400,headers);}
   const name=clean(body.name,100),phone=clean(body.phone,40),address=clean(body.address,300);
@@ -31,6 +41,9 @@ export default {async fetch(request,env){
   return json({ok:true,reference,total,status:"pending"},201,headers);
  }
  if(path==="/api/admin/login"&&request.method==="POST"){
+  const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+  if(!await rateLimit(env,"admin-login:"+ip,8,900))return json({error:"Trop de tentatives de connexion. Réessayez dans 15 minutes."},429,{...headers,"Retry-After":"900"});
+
   let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
   const supplied=String(body.password||"");
   const a=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(supplied)));
