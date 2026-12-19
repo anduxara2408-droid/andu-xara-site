@@ -5,11 +5,9 @@ Sans lui, XA IA répond seulement avec sa base locale (dictionnaire, thèmes, qu
 
 Tout se fait depuis le navigateur, sans terminal.
 
-## 1. Créer le serveur sur Cloudflare
+## 1. Serveur déjà créé et déployé
 
-1. Va sur dash.cloudflare.com, « Workers & Pages », « Create », « Create Worker ». Nomme-le `xa-ia`, clique « Deploy », puis « Edit code ».
-2. Efface tout, colle le contenu de `worker/xa-ia-worker.js`, clique « Deploy ».
-3. Note l'adresse du worker (`https://xa-ia.TON-SOUS-DOMAINE.workers.dev`) et écris-la dans `xa-ia/config.js`, à la ligne `XA_IA_ENDPOINT`.
+Le Worker dédié `xa-ia` est créé dans le compte Cloudflare connecté et déployé à l'adresse `https://xa-ia.anduxara2408.workers.dev`. Le fichier `xa-ia/config.js` de la branche `refonte-luxe-andu-xara` pointe déjà vers cette adresse. Le Worker SoniMusic reste séparé et n'a pas été modifié.
 
 ## 2. Ajouter les clés (Settings, Variables and secrets)
 
@@ -40,9 +38,11 @@ Références : https://docs.sonexlabs.com/quickstart et https://docs.sonexlabs.c
 
 ## 3. Stockage des mots proposés
 
-Le stockage `xa-ia` existe déjà dans ton compte Cloudflare (créé depuis Claude). Dans le worker : « Settings », « Bindings », « Add », « KV namespace », nom de variable `XA_KV`, namespace `xa-ia`. Enregistre.
+Le namespace KV `XA-IA-Contributions` a été créé dans le compte Cloudflare et lié au Worker avec le nom de variable `XA_KV`. Les propositions communautaires peuvent ainsi être conservées. Ajoute aussi `ADMIN_TOKEN` avant d'utiliser la page d'administration.
 
-## 4. Vérifier
+## 4. Dernière configuration nécessaire pour le test complet
+
+Le Worker est déployé, mais ses secrets de modèle et de voix ne sont pas encore présents. Tant que `ANTHROPIC_API_KEY` ou `GROQ_API_KEY` n'est pas ajouté, le chat distant ne peut pas générer de réponse. Tant que `SONEX_API_KEY` et `SONEX_VOICE_ID` ne sont pas ajoutés, la transcription et la synthèse audio restent désactivées. Ne colle jamais ces secrets dans GitHub ou dans le chat.
 
 - Ouvre l'adresse du worker dans le navigateur : tu dois voir `{"ok":true,"service":"xa-ia", ...}`.
 - Sur le site, la page Assistant répond en soninké, le menu « + » permet la recherche web, la recherche approfondie et l'import d'image.
