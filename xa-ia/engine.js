@@ -307,11 +307,16 @@
       return converse(q.trim(), ctx);
     }
 
-    // Repli local : ne jamais inventer une réponse ni détourner la question.
+    // Repli local : distinguer une demande de vocabulaire non documentée d'une question incomprise.
     function converse(q, ctx) {
-      return { type: 'unknown', query: q,
-        text: 'Je veux te répondre correctement, mais je n’ai pas compris cette question. Peux-tu la reformuler ? ',
-        items: [], chips: [] };
+      var rawQ = String(q || '').trim();
+      var isSingle = rawQ && rawQ.split(/\\s+/).length === 1;
+      var looksLikeVocabulary = isSingle || /^(?:comment (?:dit|dis|se dit)|comment on dit|traduis(?: moi)?|traduction de|que signifie|c'est quoi)\\b/i.test(String(ctx && ctx.original || ''));
+      return { type: 'unknown', query: rawQ,
+        text: looksLikeVocabulary
+          ? 'Je n’ai pas encore de traduction soninkée documentée pour « ' + rawQ + ' ». Je préfère te le dire plutôt que d’inventer un mot. Ce terme pourra être ajouté après vérification.'
+          : 'Je n’ai pas encore assez d’éléments pour comprendre cette question. Essaie de la reformuler simplement.',
+        items: [], chips: ['Proposer une correction', 'Apprendre le vocabulaire'] };
     }
 
     function otherChips(not) {
