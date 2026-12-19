@@ -1,27 +1,48 @@
 #!/usr/bin/env python3
-"""Génère worker/xa-ia-worker.js : le modèle src.js + la base de soninké vérifiée.
+"""Génère worker/xa-ia-worker.js à partir du corpus général et du lexique dialectal.
 
-Usage (depuis la racine du dépôt) :  python3 worker/build.py
-À relancer chaque fois que xa-ia/corpus.json change.
+Usage (depuis la racine du dépôt) : python3 worker/build.py
+À relancer après toute modification de xa-ia/corpus.json ou xa-ia/dialect-lexicon.json.
 """
-import json, pathlib
+import json
+import pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
 corpus = json.loads((root / "xa-ia" / "corpus.json").read_text(encoding="utf-8"))
+dialect = json.loads((root / "xa-ia" / "dialect-lexicon.json").read_text(encoding="utf-8"))
 
 seen, rows = set(), []
-for e in corpus["entries"]:
-    key = (e["son"].strip().lower(), e["fr"].strip().lower())
+for entry in corpus["entries"]:
+    key = (entry["son"].strip().lower(), entry["fr"].strip().lower())
     if key in seen:
         continue
     seen.add(key)
-    son = e["son"].strip()
-    if e.get("ton") and e["ton"] != e["son"]:
-        son += " [" + e["ton"].strip() + "]"
-    rows.append([son, e["fr"].strip()])
+    son = entry["son"].strip()
+    if entry.get("ton") and entry["ton"] != entry["son"]:
+        son += " [" + entry["ton"].strip() + "]"
+    rows.append([son, entry["fr"].strip()])
+
+dialect_rows = []
+for entry in dialect.get("entries", []):
+    meaning = entry.get("meaning_fr", "").strip()
+    for variant in entry.get("variants", []):
+        form = variant.get("form", "").strip()
+        locality = variant.get("locality", "localité non précisée")
+        group = variant.get("group", "groupe non précisé")
+        source = variant.get("source", "source non précisée")
+        if form and meaning:
+            dialect_rows.append([
+                form,
+                f"{meaning} — {locality} ({group}; source: {source})"
+            ])
 
 src = (root / "worker" / "src.js").read_text(encoding="utf-8")
 assert "/*__CORPUS__*/ []" in src
-out = src.replace("/*__CORPUS__*/ []", json.dumps(rows, ensure_ascii=False, indent=0))
+assert "/*__DIALECT__*/ []" in src
+out = src.replace("/*__CORPUS__*/ []", json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
+out = out.replace("/*__DIALECT__*/ []", json.dumps(dialect_rows, ensure_ascii=False, separators=(",", ":")))
 (root / "worker" / "xa-ia-worker.js").write_text(out, encoding="utf-8")
-print(len(rows), "entrées vérifiées intégrées dans worker/xa-ia-worker.js")
+print(
+    f"{len(rows)} entrées du corpus général et "
+    f"{len(dialect_rows)} formes comparatives intégrées dans worker/xa-ia-worker.js"
+)
