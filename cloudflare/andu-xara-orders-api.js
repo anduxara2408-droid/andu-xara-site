@@ -45,6 +45,36 @@ export default {async fetch(request,env){
    const result=await env.DB.prepare("SELECT id,reference,customer_name,phone,address,items_json,total_mru,status,created_at,updated_at FROM orders ORDER BY id DESC LIMIT 300").all();
    return json({orders:result.results||[]},200,headers);
   }
+  if(path==="/api/admin/catalog"&&request.method==="GET"){
+   const result=await env.DB.prepare("SELECT id,sku,name,description,price_mru,stock,active,created_at,updated_at FROM catalog ORDER BY id DESC").all();
+   return json({products:result.results||[]},200,headers);
+  }
+  if(path==="/api/admin/catalog"&&request.method==="POST"){
+   let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
+   const name=clean(body.name,120),description=clean(body.description,1000),price=Number(body.price),stock=Number(body.stock);
+   if(!name||!Number.isInteger(price)||price<0||price>10000000||!Number.isInteger(stock)||stock<0||stock>100000)return json({error:"Nom, prix ou stock non valide."},400,headers);
+   const sku="AX-"+crypto.randomUUID().slice(0,8).toUpperCase();
+   try{const result=await env.DB.prepare("INSERT INTO catalog(sku,name,description,price_mru,stock,active) VALUES(?,?,?,?,?,1)").bind(sku,name,description,price,stock).run();
+    if(stock>0)await env.DB.prepare("INSERT INTO stock_movements(product_id,delta,reason) VALUES(?,?,?)").bind(result.meta.last_row_id,stock,"Stock initial").run();
+    return json({ok:true,id:result.meta.last_row_id,sku},201,headers);
+   }catch{return json({error:"Impossible d’ajouter ce produit."},503,headers);}
+  }
+  const productMatch=path.match(/^\/api\/admin\/catalog\/(\d+)$/);
+  if(productMatch&&request.method==="PATCH"){
+   let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
+   const id=Number(productMatch[1]),name=clean(body.name,120),description=clean(body.description,1000),price=Number(body.price),stock=Number(body.stock),active=body.active===false?0:1;
+   if(!name||!Number.isInteger(price)||price<0||price>10000000||!Number.isInteger(stock)||stock<0||stock>100000)return json({error:"Nom, prix ou stock non valide."},400,headers);
+   const existing=await env.DB.prepare("SELECT stock FROM catalog WHERE id=?").bind(id).first();
+   if(!existing)return json({error:"Produit introuvable."},404,headers);
+   await env.DB.prepare("UPDATE catalog SET name=?,description=?,price_mru=?,stock=?,active=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(name,description,price,stock,active,id).run();
+   const delta=stock-Number(existing.stock||0);
+   if(delta!==0)await env.DB.prepare("INSERT INTO stock_movements(product_id,delta,reason) VALUES(?,?,?)").bind(id,delta,clean(body.reason||"Ajustement manuel",160)).run();
+   return json({ok:true},200,headers);
+  }
+  if(path==="/api/admin/customers"&&request.method==="GET"){
+   const result=await env.DB.prepare("SELECT customer_name,phone,COUNT(*) AS order_count,SUM(CASE WHEN status!='cancelled' THEN total_mru ELSE 0 END) AS total_mru,MAX(created_at) AS last_order FROM orders GROUP BY phone ORDER BY last_order DESC LIMIT 500").all();
+   return json({customers:result.results||[]},200,headers);
+  }
   const match=path.match(/^\/api\/admin\/orders\/(\d+)$/);
   if(match&&request.method==="PATCH"){
    let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
