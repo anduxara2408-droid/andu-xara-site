@@ -44,3 +44,7 @@ body.ax-dark-theme .ax-feature-kicker{color:#F0D080}
 html{font-size:calc(100% * var(--ax-font-scale,1))}
 @media(max-width:760px){.ax-recent-section{padding:34px 6vw}.ax-recent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-tools{gap:10px;flex-wrap:wrap}.ax-search-wrap{width:100%;justify-content:space-between}.ax-search-wrap input{width:65vw}.ax-announcement{font-size:7px}.ax-accessibility{right:8px;bottom:8px}}
 @media(prefers-reduced-motion:reduce){.ax-welcome,.ax-signature-screen{transition:none}.ax-signature-screen{display:none}}
+
+#modal-image.ax-image-zoomed{transform:scale(1.65);transform-origin:center;cursor:zoom-out;position:relative;z-index:4;transition:transform .2s ease}
+#modal-image{cursor:zoom-in}
+@media(max-width:600px){#modal-image.ax-image-zoomed{transform:scale(1.3)}}
