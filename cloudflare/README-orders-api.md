@@ -1,0 +1,16 @@
+# API de commandes Andu-Xara
+
+Worker Cloudflare : `andu-xara-orders-api`  
+URL : `https://andu-xara-orders-api.anduxara2408.workers.dev`  
+Base D1 : `andu_xara_orders` (juridiction UE).
+
+## Routes
+- `GET /api/health` — contrôle de disponibilité.
+- `POST /api/orders` — enregistre une commande avant le renvoi vers WhatsApp.
+- `POST /api/admin/login` — authentification administrateur.
+- `GET /api/admin/orders` — liste protégée des 300 dernières commandes.
+- `PATCH /api/admin/orders/:id` — mise à jour du statut.
+
+Les secrets `ADMIN_PASSWORD` et `SESSION_SECRET` sont uniquement stockés dans les variables secrètes du Worker Cloudflare. Ne jamais les ajouter au dépôt.
+
+Les commandes restent « en attente » jusqu'à confirmation humaine sur WhatsApp. Aucun paiement en ligne n'est encaissé par cette API.
