@@ -2,52 +2,161 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>XA·IA V2 — Laboratoire vocal privé</title>
+<title>XA·IA V2 — Laboratoire Soninké</title>
 <style>
-:root{color-scheme:dark;--bg:#142A4F;--panel:#1C3A6B;--gold:#C9A84C;--cream:#FAF5E8;--muted:#c4ccda}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#142A4F,#1C3A6B);color:var(--cream);font:16px system-ui,sans-serif;min-height:100vh;padding:24px}
-main{max-width:680px;margin:8vh auto;background:rgba(20,42,79,.9);border:1px solid rgba(201,168,76,.45);border-radius:22px;padding:clamp(22px,5vw,42px);box-shadow:0 24px 70px #08172b66}
-h1{font-size:clamp(25px,5vw,36px);margin:0 0 8px}p{line-height:1.6;color:var(--muted)}label{display:block;margin:24px 0 10px;font-weight:650}
-input{display:block;width:100%;padding:14px;border:1px solid #9aabca;border-radius:12px;background:#0f2445;color:var(--cream)}
-button{margin-top:16px;padding:14px 20px;border:0;border-radius:12px;background:var(--gold);color:#142A4F;font-weight:750;font-size:16px;cursor:pointer}
-button:disabled{opacity:.5;cursor:wait}.status{margin-top:18px;padding:13px;border-radius:12px;background:#1C3A6B;color:var(--cream)}
-.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f2445;border:1px solid #45618b;border-radius:12px;padding:16px;margin-top:12px;min-height:75px}
-small{display:block;color:var(--muted);margin-top:18px}
+:root{color-scheme:dark;--bg:#142A4F;--panel:#1C3A6B;--gold:#C9A84C;--cream:#FAF5E8;--muted:#c4ccda;--line:#45618b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#142A4F,#1C3A6B);color:var(--cream);font:16px system-ui,sans-serif;min-height:100vh;padding:18px}
+main{max-width:860px;margin:4vh auto;background:rgba(20,42,79,.94);border:1px solid rgba(201,168,76,.45);border-radius:22px;padding:clamp(18px,4vw,36px);box-shadow:0 24px 70px #08172b66}
+h1{font-size:clamp(25px,5vw,36px);margin:0 0 8px}h2{font-size:20px;margin:28px 0 8px}p{line-height:1.55;color:var(--muted)}
+.eyebrow{color:#F0D080;font-weight:750;letter-spacing:.15em}.panel{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#102647}
+label{display:block;margin:18px 0 8px;font-weight:650}input,textarea{display:block;width:100%;padding:13px;border:1px solid #9aabca;border-radius:11px;background:#0f2445;color:var(--cream);font:inherit}
+textarea{line-height:1.5;resize:vertical}button{margin:12px 8px 0 0;padding:13px 17px;border:0;border-radius:11px;background:var(--gold);color:#142A4F;font-weight:750;font-size:15px;cursor:pointer}
+button.secondary{background:#d7e0ef;color:#142A4F}button:disabled{opacity:.5;cursor:wait}
+.status{margin-top:12px;padding:12px;border-radius:10px;background:#1C3A6B;color:var(--cream);overflow-wrap:anywhere}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.result{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f2445;border:1px solid var(--line);border-radius:11px;padding:13px;min-height:95px}
+.metric{font-size:14px;color:#f0d080;margin-top:8px}.muted{font-size:13px;color:var(--muted)}audio{width:100%;margin-top:14px}
+@media(max-width:480px){body{padding:8px}main{margin:0 auto;border-radius:14px}.panel{padding:13px}}
 </style></head>
 <body><main>
-<p style="color:#F0D080;font-weight:700;letter-spacing:.16em">ANDU-XARA · XA·IA V2</p>
-<h1>Laboratoire de reconnaissance vocale</h1>
-<p>Test privé Sonex. Charge le même enregistrement soninké pour comparer la transcription brute. Le texte affiché ici sert uniquement au diagnostic et n'apparaît pas dans la conversation normale.</p>
-<label for="audio">Enregistrement audio (.opus, .ogg, .webm, .mp3, .wav, .m4a)</label>
-<input id="audio" type="file" accept="audio/*,.opus">
-<button id="run">Tester la reconnaissance Sonex</button>
-<div id="status" class="status" role="status">En attente du fichier audio.</div>
-<label for="reference">Phrase de référence (ce que tu as réellement dit)</label>
-<textarea id="reference" rows="3" style="display:block;width:100%;padding:14px;border:1px solid #9aabca;border-radius:12px;background:#0f2445;color:var(--cream);font:inherit;line-height:1.5">Salam aleykum xa ia ne toxon ni cheikhou Diabira nga bakka mauritanie ndi an kuuñi lenki nguirin salli ɲa o kaman yirigana</textarea>
-<div id="score" class="status" aria-live="polite">La comparaison apparaîtra après le test.</div>
-<h2 style="font-size:18px;margin-top:24px">Transcription brute</h2>
-<div id="result" class="result">Aucun test effectué.</div>
-<small>Ne partage pas ce lien publiquement : la transcription peut contenir des paroles personnelles. Le fichier est envoyé au Worker XA·IA existant pour la reconnaissance, sans être ajouté au dépôt.</small>
+<p class="eyebrow">ANDU-XARA · XA·IA V2</p>
+<h1>Laboratoire d’apprentissage Soninké</h1>
+<p>Un seul enregistrement est testé par plusieurs moteurs. Les transcriptions brutes sont comparées à une référence corrigée par un locuteur. L’audio n’est pas enregistré par cette page.</p>
+
+<section class="panel">
+<h2>1. Comparer la reconnaissance vocale</h2>
+<label for="audio">Enregistrement soninké (.opus, .ogg, .webm, .mp3, .wav, .m4a)</label>
+<input id="audio" type="file" accept="audio/*,.opus" capture="user">
+<label for="reference">Référence de départ — tes paroles</label>
+<textarea id="reference" rows="3">Salam aleykum XA·IA, nke toxon ni Cheikhou Diabira, nga bakka Mauritanie lenki, nga Allah tigiti gana.</textarea>
+<button id="run">Comparer Sonex et Whisper</button>
+<div id="status" class="status" role="status">En attente d’un enregistrement.</div>
+<div class="results">
+  <div><strong>Sonex</strong><div id="sonex" class="result">Aucun résultat.</div><div id="sonexMetric" class="metric">WER / CER : —</div><div id="sonexStatus" class="muted">Non testé</div></div>
+  <div><strong>Whisper Large V3 Turbo</strong><div id="whisper" class="result">Aucun résultat.</div><div id="whisperMetric" class="metric">WER / CER : —</div><div id="whisperStatus" class="muted">Non testé</div></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>2. Corriger pour enseigner</h2>
+<p>La correction finale vient du locuteur, pas d’un autre moteur. Les lettres soninké comme ñ/ɲ et ŋ sont conservées pendant l’évaluation.</p>
+<label for="corrected">Transcription correcte après écoute</label>
+<textarea id="corrected" rows="3" placeholder="Corrige ici uniquement les mots qui ne correspondent pas à ce qui a été prononcé."></textarea>
+<label for="speaker">Identifiant du locuteur (facultatif)</label>
+<input id="speaker" value="speaker-001" maxlength="40">
+<button id="export" class="secondary">Exporter cette correction (JSONL)</button>
+<div class="muted">L’export est téléchargé sur ton appareil. Aucun texte corrigé ni fichier audio n’est envoyé à un stockage par cette fonction. Garde l’audio original séparément pour pouvoir l’associer à cette référence lors d’un entraînement local.</div>
+</section>
+
+<section class="panel">
+<h2>3. Tester la voix Soninké</h2>
+<p>Le service vocal Sonex annonce une voix Soninké appelée Mamadou. Ce test vérifie la voix réellement configurée pour XA·IA, sans supposer qu’elle fonctionne avant écoute.</p>
+<label for="speechText">Phrase à faire prononcer</label>
+<textarea id="speechText" rows="2">Salam aleykum. An moxo? Ma jam.</textarea>
+<button id="speak">Générer la voix</button>
+<div id="speechStatus" class="status">Prêt à tester la synthèse vocale.</div>
+<audio id="player" controls></audio>
+</section>
+
+<p class="muted">Diagnostic privé XA·IA. Les résultats ne sont pas automatiquement ajoutés au corpus public. Ne charge que des voix dont l’enregistrement et l’usage sont autorisés.</p>
 </main>
 <script>
-const endpoint='https://xa-ia.anduxara2408.workers.dev/transcribe';
-const file=document.getElementById('audio'),run=document.getElementById('run'),status=document.getElementById('status'),result=document.getElementById('result'),reference=document.getElementById('reference'),score=document.getElementById('score');
-function words(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ɲñ]/g,'n').replace(/ŋ/g,'n').replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(/\s+/).filter(Boolean)}
-function compare(a,b){const x=words(a),y=words(b),d=Array.from({length:x.length+1},(_,i)=>{const r=Array(y.length+1).fill(0);r[0]=i;return r});for(let j=0;j<=y.length;j++)d[0][j]=j;for(let i=1;i<=x.length;i++)for(let j=1;j<=y.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(x[i-1]===y[j-1]?0:1));const errors=d[x.length][y.length],rate=x.length?Math.round(errors/x.length*100):null;return {errors,total:x.length,rate}}
-run.addEventListener('click',async()=>{
- const f=file.files&&file.files[0];if(!f){status.textContent='Choisis d’abord ton enregistrement.';return}
- if(f.size>10*1024*1024){status.textContent='Fichier trop volumineux : maximum 10 Mo.';return}
- const mime=f.type||(/\.opus$/i.test(f.name)?'audio/ogg':'application/octet-stream');
- run.disabled=true;status.textContent='Envoi et reconnaissance en cours…';result.textContent='';
- try{
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':mime},body:f});
+const endpoint='https://xa-ia.anduxara2408.workers.dev';
+const $=id=>document.getElementById(id);
+const fileInput=$('audio');
+let lastOutputs={};
+function cleanText(s){
+  return String(s||'').normalize('NFC').toLocaleLowerCase()
+    .replace(/[’‘ʼ`´]/g,"'")
+    .replace(/[ñɲ]/g,'ɲ')
+    .replace(/[^\p{L}\p{N}']+/gu,' ').trim().replace(/\s+/g,' ');
+}
+function levenshtein(a,b){
+  const x=Array.from(a),y=Array.from(b);
+  let prev=Array.from({length:y.length+1},(_,i)=>i);
+  for(let i=1;i<=x.length;i++){
+    const curr=[i];
+    for(let j=1;j<=y.length;j++)curr[j]=Math.min(curr[j-1]+1,prev[j]+1,prev[j-1]+(x[i-1]===y[j-1]?0:1));
+    prev=curr;
+  }
+  return prev[y.length];
+}
+function score(reference,hypothesis){
+  const r=cleanText(reference).split(' ').filter(Boolean),h=cleanText(hypothesis).split(' ').filter(Boolean);
+  const wordErrors=levenshtein(r,h);
+  const charErrors=levenshtein(Array.from(cleanText(reference).replace(/ /g,'')),Array.from(cleanText(hypothesis).replace(/ /g,'')));
+  return {reference_words:r.length,word_errors:wordErrors,wer:r.length?Math.round(wordErrors/r.length*1000)/10:null,reference_chars:Array.from(cleanText(reference).replace(/ /g,'')).length,char_errors:charErrors,cer?null:null};
+}
+function metrics(reference,hypothesis){
+  const r=cleanText(reference).split(' ').filter(Boolean),h=cleanText(hypothesis).split(' ').filter(Boolean);
+  const rc=Array.from(cleanText(reference).replace(/ /g,'')),hc=Array.from(cleanText(hypothesis).replace(/ /g,''));
+  const we=levenshtein(r,h),ce=levenshtein(rc,hc);
+  return {reference_words:r.length,word_errors:we,wer:r.length?Math.round(we/r.length*1000)/10:null,reference_chars:rc.length,char_errors:ce,cer:rc.length?Math.round(ce/rc.length*1000)/10:null};
+}
+async function callAsr(path,blob){
+  const type=blob.type||(/\.opus$/i.test(blob.name||'')?'audio/ogg':'application/octet-stream');
+  const response=await fetch(endpoint+path,{method:'POST',headers:{'Content-Type':type},body:blob});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.provider_message||data.error||('Erreur HTTP '+response.status));
-  result.textContent=data.text||'(Aucun texte renvoyé)';
-  const c=compare(reference.value,data.text||'');
-  score.textContent=c.total?'Comparaison : '+c.errors+' erreurs d’édition sur '+c.total+' mots de référence · taux d’erreur '+c.rate+' %. Plus le taux est bas, mieux c’est. Ce score compare les mots, il ne juge pas le sens.':'Comparaison impossible : la phrase de référence est vide ou n’a pas été lue. Saisis-la puis relance le test.';
-  status.textContent='Test terminé · '+(data.duration_seconds?data.duration_seconds+' s reconnus':'réponse reçue');
- }catch(e){status.textContent='Échec du test : '+e.message+'. Vérifie la connexion et réessaie.'}
- finally{run.disabled=false}
+  if(!response.ok)throw new Error(data.provider_message||data.message||data.error||('HTTP '+response.status));
+  if(typeof data.text!=='string'||!data.text.trim())throw new Error('Réponse sans transcription');
+  return data;
+}
+function showEngine(name,data,reference){
+  $(name).textContent=data.text;
+  const m=metrics(reference,data.text);
+  $(name+'Metric').textContent=(m.wer===null?'WER indisponible':'WER '+m.wer+' %')+' · '+(m.cer===null?'CER indisponible':'CER '+m.cer+' %')+' · '+m.word_errors+'/'+m.reference_words+' erreurs mot';
+  $(name+'Status').textContent='Moteur : '+(data.engine||name)+' · '+(data.detected_language||'langue non déclarée');
+  lastOutputs[name]={...data,metrics:m};
+}
+$('run').addEventListener('click',async()=>{
+  const f=fileInput.files&&fileInput.files[0];
+  if(!f){$('status').textContent='Choisis un enregistrement audio.';return}
+  if(f.size>10*1024*1024){$('status').textContent='Maximum autorisé : 10 Mo.';return}
+  const ref=$('reference').value.trim();$('corrected').value=ref;
+  $('run').disabled=true;$('status').textContent='Test 1/2 : reconnaissance Sonex…';
+  for(const id of ['sonex','whisper']){$(id).textContent='En cours…';$(id+'Metric').textContent='WER / CER : calcul en attente';$(id+'Status').textContent='Test en cours'}
+  lastOutputs={};
+  try{
+    try{const a=await callAsr('/transcribe',f);showEngine('sonex',a,ref)}catch(e){$('sonex').textContent='Échec : '+e.message;$('sonexStatus').textContent='Erreur fournisseur ou réseau'}
+    $('status').textContent='Test 2/2 : reconnaissance Whisper…';
+    try{const b=await callAsr('/transcribe/whisper',f);showEngine('whisper',b,ref)}catch(e){$('whisper').textContent='Échec : '+e.message;$('whisperStatus').textContent='Erreur fournisseur ou réseau'}
+    $('status').textContent=Object.keys(lastOutputs).length===2?'Comparaison terminée. Écoute les transcriptions et corrige la référence.':Object.keys(lastOutputs).length+' moteur(s) ont répondu. Les erreurs sont visibles dans chaque panneau.';
+  }finally{$('run').disabled=false}
+});
+$('export').addEventListener('click',()=>{
+  const corrected=$('corrected').value.trim(),f=fileInput.files&&fileInput.files[0];
+  if(!corrected){$('status').textContent='Ajoute d’abord la transcription corrigée.';return}
+  if(!f){$('status').textContent='Sélectionne l’audio associé à cette transcription.';return}
+  const record={
+    id:'snk-'+Date.now(),
+    language:'snk',
+    audio_filename:f.name,
+    audio_mime_type:f.type||'unknown',
+    audio_size_bytes:f.size,
+    speaker_id:$('speaker').value.trim()||'anonymous',
+    transcript:corrected,
+    transcript_source:'speaker-corrected',
+    translation_fr:null,
+    dialect:null,
+    engine_outputs:lastOutputs,
+    collected_at:new Date().toISOString(),
+    consent_scope:'local-evaluation-export-only'
+  };
+  const blob=new Blob([JSON.stringify(record)+'\n'],{type:'application/x-ndjson;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=record.id+'.jsonl';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('status').textContent='Correction exportée sur cet appareil. Associe le fichier JSONL à l’audio original.';
+});
+$('speak').addEventListener('click',async()=>{
+  const text=$('speechText').value.trim();
+  if(!text){$('speechStatus').textContent='Écris une phrase à prononcer.';return}
+  $('speak').disabled=true;$('speechStatus').textContent='Génération audio en cours…';
+  try{
+    const r=await fetch(endpoint+'/speech',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.message||d.error||'HTTP '+r.status)}
+    const blob=await r.blob(),url=URL.createObjectURL(blob);
+    $('player').src=url;$('speechStatus').textContent='Audio généré. Écoute attentivement la prononciation soninké.';
+    await $('player').play().catch(()=>{});
+  }catch(e){$('speechStatus').textContent='Synthèse impossible : '+e.message}
+  finally{$('speak').disabled=false}
 });
 </script></body></html>
