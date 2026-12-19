@@ -78,7 +78,7 @@ La page `voice-lab.html` envoie le même fichier aux deux routes serveur :
 - `POST /transcribe` — Sonex Valmiki.
 - `POST /transcribe/whisper` — Whisper Large V3 Turbo.
 
-Elle permet de comparer les sorties, de mesurer WER/CER uniquement lorsque la référence couvre la totalité de l'audio, de corriger la transcription et d'exporter localement un exemple JSONL. Le test TTS appelle `POST /speech` et lit la réponse audio.
+Elle permet de comparer les sorties, de mesurer WER/CER uniquement lorsque la référence couvre la totalité de l'audio, de corriger la transcription et d'exporter localement un exemple JSONL. La conversation vocale utilise maintenant Sonex en premier, puis tente automatiquement Whisper si Sonex échoue ou répond dans une écriture non latine. Le test TTS appelle `POST /speech` et lit la réponse audio.
 
 **Accès au laboratoire :** `/xa-ia-v2/voice-lab.html` sur la prévisualisation.
 
