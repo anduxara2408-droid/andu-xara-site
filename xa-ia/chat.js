@@ -438,13 +438,13 @@
     function transcribe(blob) {
       if (!ENDPOINT) { showToast('Le service vocal XA IA n’est pas encore configuré. Tu peux écrire ton message.'); return; }
       showToast('Audio reçu. Reconnaissance vocale en cours…');
-      fetch(ENDPOINT + '/transcribe', { method:'POST', headers:{'Content-Type':blob.type || 'audio/webm'}, body:blob })
-        .then(function(res){ if(!res.ok) throw new Error('transcription '+res.status); return res.json(); })
+      fetch(ENDPOINT + '/transcribe', { method:'POST', headers:{'Accept':'application/json','Content-Type':(blob.type || 'audio/webm').split(';')[0]}, body:blob })
+        .then(function(res){ return res.json().catch(function(){return {};}).then(function(data){ if(!res.ok){ var code=Number(data.provider_status||res.status), msg=''; if(code===401) msg='La clé Sonex est invalide. Vérifie SONEX_API_KEY.'; else if(code===402) msg='Les crédits gratuits de transcription sont épuisés. Vérifie le solde Sonex.'; else if(code===422||code===415) msg='Le format audio ou l’enregistrement est refusé. Réessaie avec un enregistrement de 3 à 8 secondes, dans un endroit calme.'; else if(code===429) msg='Le service vocal reçoit trop de demandes. Réessaie dans une minute.'; else msg='Le service de transcription a répondu avec une erreur ('+code+').'; throw new Error(msg); } return data; }); })
         .then(function(data){
           if (!data.text) throw new Error('transcription vide');
           input.value = base + (base && !/\s$/.test(base) ? ' ' : '') + data.text;
           grow(); input.focus(); showToast('Transcription terminée. Vérifie le texte avant de l’envoyer.');
-        }).catch(function(){ showToast('La reconnaissance vocale distante n’est pas disponible. Tu peux réessayer ou écrire ton message.'); });
+        }).catch(function(err){ showToast(err && err.message ? err.message : 'Connexion à la reconnaissance vocale impossible. Vérifie le réseau puis réessaie.'); });
     }
     function startRemote() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
