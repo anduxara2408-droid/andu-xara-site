@@ -417,7 +417,7 @@ async function voiceDiagnostic(request, env, cors) {
     const names = [v.language].concat(Array.isArray(v.languages) ? v.languages : []).filter(Boolean).join(' ').toLowerCase();
     return names.includes('soninke') || names.includes('snk');
   }).map((v) => ({ id: v.id, name: v.name, language: v.language || null, languages: v.languages || [], type: v.type || null, provider: v.provider || null }));
-  let ttsProbe = { status: 0, ok: false };
+  let ttsProbe = { status: 0, ok: false }, sttProbe = { status: 0, ok: false };
   try {
     const probe = await fetch('https://api.sonexlabs.com/v1/speech', {
       method: 'POST',
@@ -426,9 +426,18 @@ async function voiceDiagnostic(request, env, cors) {
     });
     const fallback = probe.headers.get('X-Voice-Fallback');
     const type = probe.headers.get('Content-Type') || '';
-    const bytes = probe.ok ? (await probe.arrayBuffer()).byteLength : 0;
+    let audio = null;
+    if (probe.ok) audio = await probe.arrayBuffer();
     const errorText = probe.ok ? '' : (await probe.text().catch(() => '')).slice(0, 160);
-    ttsProbe = { status: probe.status, ok: probe.ok, content_type: type, bytes, voice_fallback: fallback, fallback_reason: probe.headers.get('X-Voice-Fallback-Reason') || null, error: errorText || null };
+    ttsProbe = { status: probe.status, ok: probe.ok, content_type: type, bytes: audio ? audio.byteLength : 0, voice_fallback: fallback, fallback_reason: probe.headers.get('X-Voice-Fallback-Reason') || null, error: errorText || null };
+    if (audio && audio.byteLength && fallback !== 'true') {
+      const stt = await fetch('https://api.sonexlabs.com/v1/transcribe', {
+        method: 'POST', headers: { ...headers, 'Content-Type': 'audio/mpeg' }, body: audio
+      });
+      const sttRaw = await stt.text();
+      let sttData = null; try { sttData = JSON.parse(sttRaw); } catch (_) {}
+      sttProbe = { status: stt.status, ok: stt.ok, transcript: stt.ok && sttData && typeof sttData.text === 'string' ? sttData.text.slice(0, 160) : null, error: stt.ok ? null : sttRaw.slice(0, 160) };
+    }
   } catch (e) {
     ttsProbe = { status: 0, ok: false, error: 'network' };
   }
@@ -438,7 +447,8 @@ async function voiceDiagnostic(request, env, cors) {
     balance: { status: balance.status, ok: balance.ok, currency: balance.data && balance.data.wallet && balance.data.wallet.currency || null, wallet_balance: balance.data && balance.data.wallet && balance.data.wallet.balance != null ? balance.data.wallet.balance : null, credits },
     voices: { status: voices.status, ok: voices.ok, total: voiceRows.length, soninke: soninkeVoices },
     voice_id_configured: !!env.SONEX_VOICE_ID,
-    tts_probe: ttsProbe
+    tts_probe: ttsProbe,
+    stt_probe: sttProbe
   }, 200, cors);
 }
 
