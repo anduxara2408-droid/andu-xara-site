@@ -32,3 +32,24 @@ Ne jamais committer la clé, l'ajouter dans le HTML, dans le JavaScript du navig
 ## Références techniques
 - Sonex Labs Quickstart : https://docs.sonexlabs.com/quickstart
 - API Reference : https://docs.sonexlabs.com/scalar-raw
+
+
+## Mise à jour XA·IA V2 — 19 décembre 2026
+
+Le Worker XA·IA comporte aussi `POST /transcribe/whisper`, une seconde piste de reconnaissance basée sur Cloudflare Workers AI et Whisper Large V3 Turbo. Le laboratoire `xa-ia-v2/voice-lab.html` compare les deux sorties sur un même fichier. La présence d'une route ne vaut pas validation linguistique : les sorties doivent être comparées à une référence complète et relue.
+
+Le catalogue officiel Sonex publie actuellement une voix appelée **Mamadou**, décrite comme masculine et Soninké, destinée notamment aux locuteurs du Mali, du Sénégal, de Mauritanie et de la Gambie. Elle constitue une piste concrète pour la synthèse Soninké. Le secret `SONEX_VOICE_ID` déjà présent dans Cloudflare n'est toutefois pas lisible depuis le code et ne doit pas être considéré comme confirmé tant que le test audio n'a pas été écouté.
+
+Le test de voix de `voice-lab.html` appelle `POST /speech`, qui utilise le secret côté serveur et refuse le repli silencieux vers une voix de substitution. La langue envoyée est actuellement auto-détectée par le fournisseur ; le résultat doit donc être évalué en Soninké, notamment sur longueur des voyelles, consonnes, tons et variante régionale.
+
+Le traitement vocal est divisé en trois évaluations séparées :
+1. **Reconnaissance** : l'audio est-il transcrit fidèlement ?
+2. **Compréhension** : XA·IA interprète-t-elle correctement le sens et sait-elle répondre en Soninké ?
+3. **Synthèse** : la réponse est-elle prononcée intelligiblement et naturellement ?
+
+Les premiers enregistrements ne sont utilisés que pour l'évaluation, sauf consentement explicite couvrant l'entraînement. Les références corrigées sont exportées localement en JSONL. La préparation du jeu d'entraînement exige un champ de consentement positif et sépare les locuteurs entre train, validation et test.
+
+Sources fournisseur à revalider au fil du temps :
+- Voix Mamadou : https://www.sonexlabs.com/voices/mamadou
+- API Pāṇini TTS : https://www.sonexlabs.com/developers/text-to-speech
+- Modèle ASR Soninké de départ : https://huggingface.co/basaltedr/wav2vec2-soninke
