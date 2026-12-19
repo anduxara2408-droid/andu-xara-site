@@ -623,12 +623,12 @@ async function chat(request, env, ctx, cors) {
     });
   } catch (e) {
     console.error('fetch failed', e && e.message);
-    const providerStatus = upstream.status;
-    return json({ error: 'upstream', provider_status: providerStatus }, providerStatus === 429 ? 429 : 502, cors);
+    return json({ error: 'upstream_network' }, 502, cors);
   }
   if (!upstream.ok || !upstream.body) {
-    console.error('upstream status', upstream.status, (await upstream.text().catch(() => '')).slice(0, 500));
-    return json({ error: 'upstream' }, 502, cors);
+    const providerStatus = upstream.status;
+    console.error('upstream status', providerStatus, (await upstream.text().catch(() => '')).slice(0, 500));
+    return json({ error: 'upstream', provider_status: providerStatus }, providerStatus === 429 ? 429 : 502, cors);
   }
 
   const { readable, writable } = new TransformStream();
