@@ -38,7 +38,7 @@ def main() -> int:
 
     with manifest.open("r", encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
-        required = {"audio", "transcript", "consent", "speaker_id"}
+        required = {"audio", "transcript", "consent", "speaker_id", "coverage"}
         missing = required.difference(reader.fieldnames or [])
         if missing:
             parser.error("Colonnes obligatoires manquantes : " + ", ".join(sorted(missing)))
@@ -51,10 +51,16 @@ def main() -> int:
     speaker_splits: dict[str, str] = {}
     audio_hashes: dict[str, tuple[str, str]] = {}
     skipped = 0
+    skipped_partial = 0
 
     for line_no, row in enumerate(rows, start=2):
         if (row.get("consent") or "").strip().casefold() not in YES:
             skipped += 1
+            continue
+        coverage = (row.get("coverage") or "").strip().casefold()
+        if coverage != "full":
+            skipped_partial += 1
+            print(f"Attention ligne {line_no}: transcription partielle/inconnue, exclue de l'entraînement ASR.")
             continue
         transcript = (row.get("transcript") or "").strip()
         audio_value = (row.get("audio") or "").strip()
@@ -117,7 +123,7 @@ def main() -> int:
             writer.writerows(prepared.get(split, []))
 
     counts = {split: len(prepared.get(split, [])) for split in SPLITS}
-    print(f"Préparation terminée : {sum(counts.values())} audio(s), {skipped} ignoré(s) sans consentement.")
+    print(f"Préparation terminée : {sum(counts.values())} audio(s), {skipped} ignoré(s) sans consentement, {skipped_partial} exclu(s) car transcription partielle/inconnue.")
     print(" / ".join(f"{key}: {value}" for key, value in counts.items()))
     print(f"Manifeste préparé : {output}")
     if not counts["validation"]:
