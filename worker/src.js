@@ -473,7 +473,7 @@ async function systemParts(p, env) {
   if (near.length) dyn += '\nENTRÉES LES PLUS PROCHES DE LA QUESTION\n' + listBlock(near) + '\n';
   if (p.extracts && p.extracts.length) dyn += '\nEXTRAITS TROUVÉS PAR LE SITE (même statut que la liste vérifiée)\n' + p.extracts.join('\n') + '\n';
   dyn += p.turn === 0 ? POLICY_FIRST : POLICY_NEXT;
-  if (p.language === 'snk') dyn += '\nMODE CONVERSATION VOCALE — SONINKÉ : réponds uniquement en soninké, naturellement et directement. Ne réponds jamais en français, en anglais, en arabe ou dans une autre langue. N’ajoute aucune traduction française. Si la phrase soninké de la personne est ambiguë, demande-lui de répéter en soninké avec une phrase soninké simple. N’invente pas de mots : utilise les formes attestées et reste bref.\n';
+  if (p.language === 'snk') dyn += '\nMODE CONVERSATION VOCALE — SONINKÉ : réponds uniquement en soninké, naturellement et directement. Écris uniquement avec l’alphabet latin soninké ; n’utilise jamais de caractères arabes, ourdous ou d’une autre écriture. Ne réponds jamais en français, en anglais, en arabe ou dans une autre langue. N’ajoute aucune traduction française. Si la phrase soninké de la personne est ambiguë, demande-lui de répéter en soninké avec une phrase soninké simple. N’invente pas de mots : utilise les formes attestées et reste bref.\n';
   if (p.language === 'fr') dyn += '\nMODE CONVERSATION VOCALE — FRANÇAIS : réponds uniquement en français naturel. Ne change pas vers le soninké, sauf si la personne le demande explicitement.\n';
   dyn += p.deep ? MODE_DEEP : p.web ? MODE_WEB : '';
   parts.push({ type: 'text', text: dyn });
@@ -623,7 +623,8 @@ async function chat(request, env, ctx, cors) {
     });
   } catch (e) {
     console.error('fetch failed', e && e.message);
-    return json({ error: 'upstream' }, 502, cors);
+    const providerStatus = upstream.status;
+    return json({ error: 'upstream', provider_status: providerStatus }, providerStatus === 429 ? 429 : 502, cors);
   }
   if (!upstream.ok || !upstream.body) {
     console.error('upstream status', upstream.status, (await upstream.text().catch(() => '')).slice(0, 500));
