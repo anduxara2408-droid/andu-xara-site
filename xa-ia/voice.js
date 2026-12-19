@@ -71,7 +71,13 @@
       btn.className = 'soninke-speak';
       btn.textContent = '▶ Écouter';
       btn.setAttribute('aria-label', 'Écouter cette phrase en soninké');
-      btn.addEventListener('click', function () { speak(node.textContent); });
+      btn.addEventListener('click', function () {
+        speak(node.textContent).catch(function (err) {
+          notice(err && err.message === 'voice_fallback'
+            ? 'La voix demandée n’est pas disponible : aucune voix de remplacement ne sera utilisée.'
+            : 'Lecture vocale indisponible : ' + String(err && err.message || 'erreur serveur'));
+        });
+      });
       node.insertAdjacentElement('afterend', btn);
     });
   }
