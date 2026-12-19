@@ -78,7 +78,7 @@ La page `voice-lab.html` envoie le même fichier aux deux routes serveur :
 - `POST /transcribe` — Sonex Valmiki.
 - `POST /transcribe/whisper` — Whisper Large V3 Turbo.
 
-Elle permet de comparer les sorties, de mesurer WER/CER uniquement lorsque la référence couvre la totalité de l'audio, de corriger la transcription et d'exporter localement un exemple JSONL. La conversation vocale utilise maintenant Sonex en premier, puis tente automatiquement Whisper si Sonex échoue ou répond dans une écriture non latine. Le test TTS appelle `POST /speech` et lit la réponse audio.
+Elle permet de comparer les sorties, de mesurer WER/CER uniquement lorsque la référence couvre la totalité de l'audio, de corriger la transcription et d'exporter localement un exemple JSONL. Les fichiers audio sélectionnés sont transmis aux fournisseurs pour traitement (Sonex et/ou Cloudflare) ; le laboratoire ne les conserve pas dans son propre stockage. La conversation vocale utilise maintenant Sonex en premier, puis tente automatiquement Whisper si Sonex échoue ou répond dans une écriture non latine. Dans le chat, une phrase soninké nouvelle n'est plus effacée : elle est affichée comme proposition non validée et n'entre pas dans le vocabulaire confirmé. Le test TTS appelle `POST /speech` et lit la réponse audio.
 
 **Accès au laboratoire :** `/xa-ia-v2/voice-lab.html` sur la prévisualisation.
 
@@ -90,7 +90,8 @@ Le dossier `soninke-asr-space/training/` contient :
 - préparation locale de fichiers audio en WAV mono 16 kHz ;
 - contrôle obligatoire du consentement et séparation train/validation/test par locuteur ;
 - script d'affinage du modèle `basaltedr/wav2vec2-soninke` ;
-- manifeste CSV d'exemple et règles pour garder les audios/modèles hors de Git.
+- manifeste CSV d'exemple, outil de transcription locale sur CPU/GPU et règles pour garder les audios/modèles hors de Git.
+- contrôle obligatoire `coverage=full` : les transcriptions partielles ou dont la couverture est inconnue sont exclues de l'entraînement acoustique.
 
 Le fine-tuning n'a pas encore été lancé : un manifeste constitué de données consenties et suffisamment nombreuses est nécessaire. L'échantillon de 30,5 secondes est un premier cas d'évaluation, pas un corpus d'entraînement suffisant.
 
