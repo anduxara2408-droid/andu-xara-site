@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head><meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#142A4F">
+  <title>Mon compte — Andu-Xara</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="pages.css">
+  <style>
+    .account-shell{max-width:760px;margin:5rem auto;padding:0 1.25rem 5rem}
+    .account-panel{background:#142A4F;border:1px solid #142A4F;padding:clamp(1.4rem,5vw,3rem);margin-top:2rem}
+    .account-tabs{display:flex;gap:1rem;margin:1.5rem 0;border-bottom:1px solid #5D6679}
+    .account-tabs button{background:none;border:0;color:#5D6679;padding:1rem 0;cursor:pointer;font:inherit}
+    .account-tabs button[aria-selected=true]{color:#F0D080;border-bottom:2px solid #C9A84C}
+    .account-form{display:grid;gap:1rem}
+    .account-form label{display:grid;gap:.45rem;color:#F0D080;font-size:.9rem}
+    .account-form input{width:100%;padding:.9rem;background:#142A4F;border:1px solid #142A4F;color:#FFFEFB;font:inherit}
+    .account-form button{padding:1rem;background:#F0D080;color:#142A4F;border:0;font:inherit;font-weight:700;cursor:pointer}
+    .account-message{min-height:1.5rem;color:#F0D080}.profile-form{display:grid;gap:1rem;margin:1.5rem 0;padding:1.2rem;border:1px solid rgba(201,168,76,.4)}.profile-form label{display:grid;gap:.4rem;color:#F0D080}.profile-form input{width:100%;padding:.85rem;background:#142A4F;border:1px solid #5D6679;color:#FFFEFB;font:inherit}.profile-form button{padding:.85rem 1rem;background:#F0D080;color:#142A4F;border:0;font:inherit;font-weight:700;cursor:pointer}
+    .account-message.error{color:#8A6F1F}
+    .account-state{line-height:1.8;color:#F0D080}
+    .account-state button{margin-top:1rem;padding:.8rem 1rem;background:transparent;border:1px solid #C9A84C;color:#F0D080;cursor:pointer}
+    [hidden]{display:none!important}
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="../js/firebase.js"></script>
+  <script defer src="account.js"></script>
+</head>
+<body id="top">
+  <div class="announcement">ANDU-XARA · CONNAIS-TOI TOI-MÊME</div>
+  <header class="main-header ax-main-header"><div class="container"><div class="header-content"><a class="brand-logo" href="index.html" aria-label="Andu-Xara, accueil"><span class="brand-logo-art"><img src="andu-xara-mark-light.svg" alt=""></span><span class="brand-name">ANDU-XARA<small>STUDIO CRÉATIF</small></span></a><button class="ax-menu-toggle" id="ax-menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="ax-navigation">☰</button><nav class="nav-menu" id="ax-navigation" aria-label="Navigation principale"><a href="index.html#collection">Collection</a><a href="blog.html">Le journal</a><a href="histoire.html">La maison</a><a href="histoire-soninke.html">Culture</a><a href="dictionnaire-soninke.html">Dictionnaire</a><span class="nav-ai-soon" aria-label="XA·IA, bientôt disponible">XA·IA · bientôt disponible</span><a href="contact.html">Contact</a><a href="compte.html">Compte</a><a href="panier.html">Panier</a></nav></div></div></header>
+  <main class="account-shell">
+    <p class="eyebrow">ESPACE CLIENT</p>
+    <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2.5rem,7vw,4rem);color:#F0D080">Votre espace.</h1>
+    <p style="color:#5D6679;max-width:38rem">Connectez-vous pour retrouver votre espace Andu-Xara. Vos identifiants sont gérés par Firebase Authentication.</p>
+    <section class="account-panel" aria-live="polite">
+      <div id="signed-out">
+        <div class="account-tabs" role="tablist">
+          <button id="login-tab" role="tab" aria-selected="true" aria-controls="login-form">Connexion</button>
+          <button id="register-tab" role="tab" aria-selected="false" aria-controls="register-form">Créer un compte</button>
+        </div>
+        <form id="login-form" class="account-form">
+          <label>Adresse e-mail<input id="login-email" type="email" autocomplete="email" required></label>
+          <label>Mot de passe<input id="login-password" type="password" autocomplete="current-password" required></label>
+          <button type="submit">Se connecter</button>
+          <button id="reset-password" type="button" style="background:transparent;border:1px solid #C9A84C;color:#F0D080">Mot de passe oublié ?</button>
+        </form>
+        <form id="register-form" class="account-form" hidden>
+          <label>Nom complet<input id="register-name" type="text" autocomplete="name" maxlength="80" required></label>
+          <label>Adresse e-mail<input id="register-email" type="email" autocomplete="email" required></label>
+          <label>Mot de passe (6 caractères minimum)<input id="register-password" type="password" autocomplete="new-password" minlength="6" required></label>
+          <button type="submit">Créer mon compte</button>
+        </form>
+      </div>
+      <div id="signed-in" class="account-state" hidden>
+        <p class="eyebrow">BIENVENUE</p>
+        <h2 id="account-name" style="font-family:'Playfair Display',serif;color:#F0D080;font-size:2rem"></h2>
+        <p id="account-email"></p>
+        <p>Votre connexion est active.</p><form id="profile-form" class="profile-form"><label>Nom complet<input id="profile-name" type="text" maxlength="80" autocomplete="name" required></label><label>Téléphone<input id="profile-phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+222 …"></label><button type="submit">Enregistrer mon profil</button></form><p><a href="commandes.html" style="color:#F0D080">Consulter mes commandes ↗</a></p>
+        <button id="logout-button" type="button">Se déconnecter</button>
+      </div>
+      <p id="account-message" class="account-message" role="status"></p>
+    </section>
+  </main>
+  <footer class="ax-footer"><div class="container"><div class="ax-footer-grid"><div class="ax-footer-brand"><a class="brand-logo footer-logo" href="index.html"><span class="brand-logo-art"><img src="andu-xara-mark-light.svg" alt=""></span><span class="brand-name">ANDU-XARA<small>STUDIO CRÉATIF</small></span></a><p>Mode · Art · Culture</p><p class="ax-footer-motto">Connais-toi toi-même.</p></div><div><p class="ax-footer-label">EXPLORER</p><a href="index.html">Accueil</a><a href="index.html#collection">Collection</a><a href="blog.html">Le journal & podcasts</a><a href="histoire.html">Notre histoire</a><a href="histoire-soninke.html">Culture soninkée</a></div><div><p class="ax-footer-label">RESSOURCES</p><a href="dictionnaire-soninke.html">Dictionnaire soninké</a><a href="faq.html">FAQ</a><span class="nav-ai-soon" aria-label="XA·IA, bientôt disponible">XA·IA · bientôt disponible</span><a href="compte.html">Mon compte</a><a href="contact.html">Contact</a></div><div><p class="ax-footer-label">CONTACT & INFORMATIONS</p><a href="mailto:contact@andu-xara.com">contact@andu-xara.com</a><a href="tel:+22234196304">Téléphone · +222 34 19 63 04</a><a href="https://wa.me/22249037697" target="_blank" rel="noopener">WhatsApp · +222 49 03 76 97 ↗</a><a href="https://instagram.com/andu_xara" target="_blank" rel="noopener">Instagram ↗</a><a href="mentions-legales.html">Mentions légales</a><a href="cgv.html">Conditions générales</a><a href="confidentialite.html">Confidentialité</a></div></div><div class="ax-footer-bottom"><span>© <span id="year" class="ax-year"></span> ANDU-XARA</span><span>MAURITANIE · DEPUIS 2020</span><a href="#top">RETOUR EN HAUT ↑</a></div></div></footer>
+<script src="inner.js" defer></script></body>
+</html>

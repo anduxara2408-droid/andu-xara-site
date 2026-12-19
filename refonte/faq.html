@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta name="robots" content="noindex,nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ — ANDU-XARA · Mode, culture & commandes</title>
+    <meta name="description" content="Foire aux questions sur Andu-Xara : commandes, livraison, paiements, retours, produits. Tout ce que vous devez savoir sur notre marque et nos créations vestimentaires et culturelles.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #FAF5E8; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        .main-header {
+            padding: 20px 0;
+            background: white;
+            box-shadow: 0 2px 10px rgba(20,42,79,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #C9A84C;
+            text-decoration: none;
+        }
+        .logo span { color: #142A4F; font-weight: 300; }
+        .nav-menu { display: flex; gap: 30px; flex-wrap: wrap; }
+        .nav-link {
+            text-decoration: none;
+            color: #142A4F;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+        .nav-link:hover { color: #C9A84C; }
+        .nav-link-highlight { color: #C9A84C; font-weight: 700; }
+        
+        /* MENU MOBILE */
+        .menu-btn {
+            display: none;
+            background: #C9A84C;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 24px;
+            color: white;
+            align-items: center;
+            justify-content: center;
+        }
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 1000;
+            padding: 80px 20px 20px;
+            overflow-y: auto;
+        }
+        .mobile-menu.show {
+            display: block;
+        }
+        .mobile-menu .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 32px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #142A4F;
+        }
+        .mobile-menu a {
+            display: block;
+            padding: 15px;
+            border-bottom: 1px solid #FAF5E8;
+            text-decoration: none;
+            color: #142A4F;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .mobile-menu-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(20,42,79,0.5);
+            z-index: 999;
+        }
+        .mobile-menu-overlay.show {
+            display: block;
+        }
+        
+        .faq-header {
+            text-align: center;
+            margin: 60px 0 40px;
+        }
+        .faq-header h1 {
+            font-size: 3rem;
+            color: #142A4F;
+            margin-bottom: 15px;
+        }
+        .faq-header h1 span { color: #C9A84C; }
+        .faq-header p {
+            color: #1C3A6B;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .faq-section {
+            max-width: 800px;
+            margin: 0 auto 80px;
+        }
+        .faq-category {
+            margin-bottom: 40px;
+        }
+        .faq-category h2 {
+            font-size: 1.8rem;
+            color: #C9A84C;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #C9A84C;
+        }
+        .faq-item {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(20,42,79,0.05);
+            overflow: hidden;
+        }
+        .faq-question {
+            padding: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #142A4F;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+        .faq-question:hover {
+            background: #FAF5E8;
+        }
+        .faq-question .icon {
+            font-size: 1.3rem;
+            color: #C9A84C;
+            transition: transform 0.3s;
+        }
+        .faq-question.active .icon {
+            transform: rotate(45deg);
+        }
+        .faq-answer {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            color: #1C3A6B;
+            line-height: 1.6;
+        }
+        .faq-answer.active {
+            padding: 0 20px 20px;
+            max-height: 500px;
+        }
+        
+        .footer {
+            background: #142A4F;
+            color: white;
+            padding: 60px 0 30px;
+            margin-top: 60px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-col h4 {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        .footer-col ul {
+            list-style: none;
+        }
+        .footer-col a {
+            color: #EFE5CC;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .footer-col a:hover { color: #C9A84C; }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #142A4F;
+            color: #EFE5CC;
+        }
+        
+        @media (max-width: 768px) {
+            .menu-btn {
+                display: flex;
+            }
+            .nav-menu {
+                display: none;
+            }
+            .faq-header h1 { font-size: 2rem; }
+            .faq-category h2 { font-size: 1.4rem; }
+        }
+    </style>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body id="top">
+
+    <!-- MENU MOBILE -->
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="close-btn" onclick="closeMenu()">&times;</button>
+        <a href="index.html">Accueil</a>
+        <a href="index.html#collection">Collection</a>
+        <a href="blog.html">Blog</a>
+        <a href="histoire-soninke.html">Histoire</a>
+        <a href="contact.html">Contact</a>
+        <a href="compte.html">Mon compte</a>
+        <a href="faq.html">FAQ</a>
+    </div>
+    <div class="mobile-menu-overlay" id="mobileMenuOverlay" onclick="closeMenu()"></div>
+
+    <header class="main-header ax-main-header"><div class="container"><div class="header-content"><a class="brand-logo" href="index.html" aria-label="Andu-Xara, accueil"><span class="brand-logo-art"><img src="andu-xara-mark-light.svg" alt=""></span><span class="brand-name">ANDU-XARA<small>STUDIO CRÉATIF</small></span></a><button class="ax-menu-toggle" id="ax-menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="ax-navigation">☰</button><nav class="nav-menu" id="ax-navigation" aria-label="Navigation principale"><a href="index.html#collection" class="nav-link">Collection</a><a href="blog.html" class="nav-link">Le journal</a><a href="histoire.html" class="nav-link">La maison</a><a href="histoire-soninke.html" class="nav-link">Culture</a><a href="dictionnaire-soninke.html" class="nav-link">Dictionnaire</a><span class="nav-ai-soon" aria-label="XA·IA, bientôt disponible">XA·IA · bientôt disponible</span><a href="contact.html" class="nav-link">Contact</a><a href="compte.html" class="nav-link">Compte</a><a href="panier.html" class="nav-link">Panier</a></nav></div></div></header>
+
+    <div class="container">
+        <div class="faq-header">
+            <h1>Foire Aux <span>Questions</span></h1>
+            <p>Tout ce que vous devez savoir sur Andu-Xara</p>
+        </div>
+
+        <div class="faq-section">
+            <!-- CATÉGORIE : COMMANDES -->
+            <div class="faq-category">
+                <h2>📦 Commandes</h2>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Comment passer commande sur Andu-Xara ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Rien de plus simple :<br>
+                        1. Parcourez notre <a href="index.html#collection">collection</a><br>
+                        2. Choisissez votre produit et votre taille<br>
+                        3. Ajoutez vos articles au panier<br>
+                        4. Envoyez votre demande de commande depuis le panier<br>
+                        5. Notre équipe confirme la disponibilité, le total et les modalités de livraison et de paiement.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Puis-je modifier ou annuler ma commande ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Oui, dans les 2 heures suivant la validation. Contactez-nous par WhatsApp au <strong>+222 49 03 76 97</strong> (Mauritanie) avec votre numéro de commande.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Comment suivre ma commande ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        La confirmation et les informations de livraison vous sont communiquées directement par notre équipe. Le suivi automatique depuis l'espace client n'est pas encore activé.
+                    </div>
+                </div>
+            </div>
+
+            <!-- CATÉGORIE : LIVRAISON -->
+            <div class="faq-category">
+                <h2>🚚 Livraison</h2>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Quels sont les délais et frais de livraison ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Les frais et délais de livraison sont confirmés selon votre ville et votre adresse avant validation de la commande.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Livrez-vous à l'international ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        La livraison hors Mauritanie est étudiée au cas par cas. Contactez-nous pour confirmer la destination, le délai et les frais avant de commander.
+                    </div>
+                </div>
+            </div>
+
+            <!-- CATÉGORIE : PAIEMENT -->
+            <div class="faq-category">
+                <h2>💳 Paiements</h2>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Quels modes de paiement acceptez-vous ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Les modalités disponibles (notamment Bankily ou paiement à la livraison selon la zone) sont confirmées par notre équipe avant validation. Le paiement en ligne intégré par carte n'est pas encore activé.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Le paiement sur votre site est-il sécurisé ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Le paiement intégré sur le site n'est pas encore activé. Ne communiquez jamais votre code PIN, votre mot de passe bancaire ni un code reçu par SMS à qui que ce soit, y compris à notre équipe.
+                    </div>
+                </div>
+            </div>
+
+            <!-- CATÉGORIE : RETOURS ET ÉCHANGES -->
+            <div class="faq-category">
+                <h2>🔄 Retours et échanges</h2>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Puis-je retourner un produit ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Vous disposez de <strong>7 jours</strong> après réception pour retourner un produit. Il doit être neuf, non porté, avec ses étiquettes. Les frais de retour sont à votre charge (sauf produit défectueux).
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Comment procéder à un échange ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Contactez notre service client par WhatsApp (+222 49 03 76 97) avec votre numéro de commande et la taille souhaitée. Nous vous guiderons.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Que faire si je reçois un produit défectueux ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Nous sommes désolés pour la gêne. Envoyez-nous des photos du défaut par WhatsApp. Nous procéderons à un échange ou un remboursement rapide.
+                    </div>
+                </div>
+            </div>
+
+            <!-- CATÉGORIE : PRODUITS -->
+            <div class="faq-category">
+                <h2>👕 Produits</h2>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Que signifie "Andu-Xara" ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        "Andu-Xara" exprime l’idée de « connais-toi toi-même ». Cette philosophie, portée par plusieurs langues et cultures, invite chacun à mieux se connaître et à exprimer librement son identité.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Où sont fabriqués vos vêtements ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Tous nos vêtements sont conçus et fabriqués en Mauritanie, avec des tissus de qualité. Nous travaillons avec des artisans locaux pour un savoir-faire unique.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Comment bien choisir ma taille ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Un guide des tailles est disponible sur chaque fiche produit. Si vous hésitez, prenez la taille au-dessus pour plus de confort. Vous pouvez aussi nous contacter pour des conseils personnalisés.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Comment entretenir mes vêtements Andu-Xara ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Lavez à 30°C maximum, cycle délicat. Pas d’eau de Javel. Séchez à l’ombre (évitez le sèche-linge). Repassez à température moyenne sur l’envers.
+                    </div>
+                </div>
+            </div>
+
+            <!-- CATÉGORIE : COMPTE CLIENT -->
+            <div class="faq-category">
+                <h2>🔐 Compte client</h2>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        Pourquoi créer un compte ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        • Retrouver et modifier les informations de votre profil<br>
+                        • Consulter les commandes associées à votre compte lorsqu’elles sont enregistrées<br>
+                        • Retrouver les informations de votre espace client<br><br>
+                        Les demandes envoyées par WhatsApp ne sont pas encore synchronisées automatiquement avec l’historique.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        J'ai oublié mon mot de passe, que faire ?
+                        <span class="icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        Cliquez sur "Mot de passe oublié" sur la page de connexion. Vous recevrez un email avec un lien de réinitialisation.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="ax-footer"><div class="container"><div class="ax-footer-grid"><div class="ax-footer-brand"><a class="brand-logo footer-logo" href="index.html" aria-label="Andu-Xara, accueil"><span class="brand-logo-art"><img src="andu-xara-mark-light.svg" alt=""></span><span class="brand-name">ANDU-XARA<small>STUDIO CRÉATIF</small></span></a><p>Mode · Art · Culture</p><p class="ax-footer-motto">Connais-toi toi-même.</p></div><div><p class="ax-footer-label">EXPLORER</p><a href="index.html">Accueil</a><a href="index.html#collection">Collection</a><a href="blog.html">Le journal & podcasts</a><a href="histoire.html">Notre histoire</a><a href="histoire-soninke.html">Culture soninkée</a></div><div><p class="ax-footer-label">RESSOURCES</p><a href="dictionnaire-soninke.html">Dictionnaire soninké</a><a href="faq.html">FAQ</a><span class="nav-ai-soon" aria-label="XA·IA, bientôt disponible">XA·IA · bientôt disponible</span><a href="compte.html">Mon compte</a><a href="contact.html">Contact</a></div><div><p class="ax-footer-label">CONTACT & INFORMATIONS</p><a href="mailto:contact@andu-xara.com">contact@andu-xara.com</a><a href="tel:+22234196304">Téléphone · +222 34 19 63 04</a><a href="https://wa.me/22249037697" target="_blank" rel="noopener">WhatsApp · +222 49 03 76 97 ↗</a><a href="https://instagram.com/andu_xara" target="_blank" rel="noopener">Instagram ↗</a><a href="mentions-legales.html">Mentions légales</a><a href="cgv.html">Conditions générales</a><a href="confidentialite.html">Confidentialité</a></div></div><div class="ax-footer-bottom"><span>© <span id="year" class="ax-year"></span> ANDU-XARA</span><span>MAURITANIE · DEPUIS 2020</span><a href="#top">RETOUR EN HAUT ↑</a></div></div></footer>
+
+    <script>
+        function toggleFAQ(element) {
+            const answer = element.nextElementSibling;
+            element.classList.toggle('active');
+            answer.classList.toggle('active');
+        }
+        
+        function openMenu() {
+            document.getElementById('mobileMenu').classList.add('show');
+            document.getElementById('mobileMenuOverlay').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMenu() {
+            document.getElementById('mobileMenu').classList.remove('show');
+            document.getElementById('mobileMenuOverlay').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+    </script>
+<script src="inner.js" defer></script>
+</body>
+</html>
