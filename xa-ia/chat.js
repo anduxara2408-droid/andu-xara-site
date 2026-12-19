@@ -257,7 +257,7 @@
   }
 
   function serverUsable() { return !!ENDPOINT && Date.now() > deadUntil; }
-  function wantsServer(r) { return serverUsable() && r.type !== 'quiz' && r.type !== 'category' && r.type !== 'dialogue' && !(r.type === 'result' && r.items && r.items.length && r.items[0].score >= 100); }
+  function wantsServer(r) { return serverUsable() && r.type !== 'quiz' && r.type !== 'category' && r.type !== 'dialogue' && r.type !== 'greeting' && !(r.type === 'result' && r.items && r.items.length && r.items[0].score >= 100); }
   function noteFail() { if (++failures >= 2) { deadUntil = Date.now() + 60000; failures = 0; } }
 
   function summary(r) {
