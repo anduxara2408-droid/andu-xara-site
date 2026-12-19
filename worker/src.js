@@ -521,7 +521,7 @@ async function systemParts(p, env) {
   const dialectNear = rank(q, DIALECT_REFERENCE, 12);
   let dyn = '';
   if (dialectNear.length) dyn += '\nRÉFÉRENTIEL COMPARATIF DES VARIANTES (exemples publiés et localisés; ne pas généraliser au-delà des localités indiquées)\n' + listBlock(dialectNear) + '\n';
-  if (extra.length && !p.language) dyn += '\nCONTRIBUTIONS ACCEPTÉES PAR L'ÉQUIPE (leur statut linguistique dépend des validations enregistrées)\n' + listBlock(extra.slice(-300)) + '\n';
+  if (extra.length && !p.language) dyn += '\nCONTRIBUTIONS ACCEPTÉES PAR L’ÉQUIPE (leur statut linguistique dépend des validations enregistrées)\n' + listBlock(extra.slice(-300)) + '\n';
   if (near.length) dyn += '\nENTRÉES LES PLUS PROCHES DE LA QUESTION\n' + listBlock(near) + '\n';
   if (p.extracts && p.extracts.length) dyn += '\nEXTRAITS DOCUMENTAIRES TROUVÉS PAR LE SITE (ils ne constituent pas une validation native)\n' + p.extracts.join('\n') + '\n';
   dyn += p.turn === 0 ? POLICY_FIRST : POLICY_NEXT;
