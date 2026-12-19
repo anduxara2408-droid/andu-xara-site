@@ -24,11 +24,7 @@
   function speak(text) {
     var clean = String(text || '').trim();
     if (!clean) return;
-    if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
-      notice('La lecture vocale n’est pas disponible sur cet appareil.');
-      return;
-    }
-    // Priorité à la voix serveur XA IA : elle ne dépend pas des voix installées sur le téléphone.
+    // Priorité à la voix serveur XA IA : elle fonctionne même sans voix locale installée.
     if (endpoint) {
       fetch(endpoint + '/speech', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:clean}) })
         .then(function(res){ if(!res.ok) return res.json().catch(function(){return {};}).then(function(d){throw new Error(d.error||'speech_'+res.status);}); return res.blob(); })
@@ -40,6 +36,10 @@
           return currentAudio.play();
         })
         .catch(function(){ notice('La voix soninké du serveur n’est pas encore disponible. XA IA n’utilisera pas une voix française ou anglaise à sa place.'); });
+      return;
+    }
+    if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
+      notice('La lecture vocale n’est pas disponible sur cet appareil.');
       return;
     }
     var voice = soninkeVoice();
