@@ -311,7 +311,9 @@ async function systemParts(p, env) {
   ];
   const q = p.messages.slice(-2).map((m) => m.content).join(' ');
   const near = rank(q, VERIFIED.concat(extra), 24);
+  const dialectNear = rank(q, DIALECT_REFERENCE, 12);
   let dyn = '';
+  if (dialectNear.length) dyn += '\nRÉFÉRENTIEL COMPARATIF DES VARIANTES (exemples publiés et localisés; ne pas généraliser au-delà des localités indiquées)\n' + listBlock(dialectNear) + '\n';
   if (extra.length) dyn += '\nMOTS ET PHRASES VALIDÉS PAR LA COMMUNAUTÉ (à utiliser comme la liste vérifiée)\n' + listBlock(extra.slice(-300)) + '\n';
   if (near.length) dyn += '\nENTRÉES LES PLUS PROCHES DE LA QUESTION\n' + listBlock(near) + '\n';
   if (p.extracts && p.extracts.length) dyn += '\nEXTRAITS TROUVÉS PAR LE SITE (même statut que la liste vérifiée)\n' + p.extracts.join('\n') + '\n';
