@@ -26,7 +26,7 @@
     if (!clean) return;
     // Priorité à la voix serveur XA IA : elle fonctionne même sans voix locale installée.
     if (endpoint) {
-      fetch(endpoint + '/speech', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:clean}) })
+      fetch(endpoint + '/speech', { method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:JSON.stringify({text:clean}) })
         .then(function(res){ if(!res.ok) return res.json().catch(function(){return {};}).then(function(d){throw new Error(d.error||'speech_'+res.status);}); return res.blob(); })
         .then(function(blob){
           if(currentAudio) currentAudio.pause();
@@ -88,7 +88,7 @@
         var text = String(clone.textContent || '').trim();
         if (!text) return;
         btn.disabled = true; btn.textContent = 'Préparation audio…';
-        fetch(endpoint + '/speech', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:text}) })
+        fetch(endpoint + '/speech', { method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:JSON.stringify({text:text}) })
           .then(function(res){
             if(!res.ok) return res.json().catch(function(){return {};}).then(function(d){throw new Error(d.error||'speech_'+res.status);});
             return res.blob();
