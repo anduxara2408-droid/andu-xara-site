@@ -35,7 +35,7 @@
           currentAudio.onended=function(){ if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null;} };
           return currentAudio.play();
         })
-        .catch(function(){ notice('La voix soninké du serveur n’est pas encore disponible. XA IA n’utilisera pas une voix française ou anglaise à sa place.'); });
+        .catch(function(err){ notice(err && err.message ? 'Voix indisponible : ' + err.message : 'La voix soninké du serveur n’est pas encore disponible.'); });
       return;
     }
     if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
@@ -101,7 +101,7 @@
             currentAudio.onerror=function(){btn.textContent='▶ Écouter la réponse';btn.disabled=false;notice('Impossible de lire cet audio.');};
             return currentAudio.play();
           }).catch(function(err){
-            btn.textContent='▶ Écouter la réponse';notice(err&&err.message==='voice_fallback'?'La voix demandée n’est pas disponible : aucune voix de remplacement ne sera utilisée.':'La synthèse vocale XA IA n’est pas encore disponible. Vérifie la configuration du serveur.');
+            btn.textContent='▶ Écouter la réponse';notice(err&&err.message==='voice_fallback'?'La voix demandée n’est pas disponible : aucune voix de remplacement ne sera utilisée.':(err&&err.message==='voice_not_configured'?'Ajoute la clé Sonex dans les secrets Cloudflare.':'Synthèse vocale indisponible : '+String(err&&err.message||'erreur serveur')));
           }).finally(function(){btn.disabled=false;});
       });
       bubble.appendChild(btn);
