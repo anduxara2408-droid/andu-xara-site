@@ -3,5 +3,12 @@ Allow: /
 
 Disallow: /admin/
 Disallow: /qrcodes/
+Disallow: /xa-ia-
+Disallow: /xa-ia/
+Disallow: /xa-ia-v2/
+Disallow: /refonte/administration.html
+Disallow: /refonte/compte.html
+Disallow: /refonte/commandes.html
+Disallow: /refonte/panier.html
 
 Sitemap: https://andu-xara.com/sitemap.xml
