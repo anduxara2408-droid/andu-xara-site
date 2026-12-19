@@ -23,6 +23,7 @@ for entry in corpus["entries"]:
     rows.append([son, entry["fr"].strip()])
 
 dialect_rows = []
+localities = {item["id"]: item for item in dialect.get("localities", [])}
 for entry in dialect.get("entries", []):
     meaning = entry.get("meaning_fr", "").strip()
     for variant in entry.get("variants", []):
@@ -30,10 +31,12 @@ for entry in dialect.get("entries", []):
         locality = variant.get("locality", "localité non précisée")
         group = variant.get("group", "groupe non précisé")
         source = variant.get("source", "source non précisée")
+        countries = ", ".join(localities.get(locality, {}).get("countries", []))
+        country_label = f"; pays: {countries}" if countries else ""
         if form and meaning:
             dialect_rows.append([
                 form,
-                f"{meaning} — {locality} ({group}; source: {source})"
+                f"{meaning} — {locality} ({group}{country_label}; source: {source})"
             ])
 
 src = (root / "worker" / "src.js").read_text(encoding="utf-8")
