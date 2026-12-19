@@ -514,7 +514,8 @@
         }
         return;
       }
-      voiceLang = ($('voice-language') && $('voice-language').value) || 'snk';
+      var selectedVoiceLanguage = ($('voice-language') && $('voice-language').value) || 'snk';
+      voiceLang = /^fr(?:-|$)/i.test(selectedVoiceLanguage) ? 'fr' : 'snk';
       voiceSession = true; state(false,'Arrêter la conversation vocale');
       showToast('XA IA se présente…');
       if (!window.XAVoice || typeof window.XAVoice.speak !== 'function') {
