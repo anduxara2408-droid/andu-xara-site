@@ -67,6 +67,29 @@
     }
   });
 
+  $("#profile-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const user = auth.currentUser;
+    if (!user) return showMessage("Reconnectez-vous pour modifier votre profil.", true);
+    const displayName = $("#profile-name").value.trim();
+    const phone = $("#profile-phone").value.trim();
+    if (!displayName) return showMessage("Veuillez saisir votre nom.", true);
+    showMessage("Mise à jour du profil…");
+    try {
+      await user.updateProfile({ displayName });
+      await db.collection("users").doc(user.uid).set({
+        displayName,
+        email: user.email || "",
+        phone,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      $("#account-name").textContent = displayName;
+      showMessage("Votre profil a été mis à jour.");
+    } catch (error) {
+      showMessage("Impossible d’enregistrer le profil. Vérifiez les règles de sécurité du compte et réessayez.", true);
+    }
+  });
+
   $("#logout-button").addEventListener("click", async () => {
     try { await auth.signOut(); showMessage("Vous êtes déconnecté."); }
     catch (error) { showMessage(error.message || "Déconnexion impossible.", true); }
@@ -81,7 +104,7 @@
     try {
       const snapshot = await db.collection("users").doc(user.uid).get();
       const profile = snapshot.exists ? snapshot.data() : null;
-      if (profile && profile.displayName) $("#account-name").textContent = profile.displayName;
+      if (profile && profile.displayName) { $("#account-name").textContent = profile.displayName; $("#profile-name").value = profile.displayName; }\n      $("#profile-phone").value = profile && profile.phone ? profile.phone : "";
     } catch (_) {
       showMessage("Compte connecté. Le profil détaillé n'a pas pu être chargé.", true);
     }
