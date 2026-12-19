@@ -37,6 +37,49 @@ def split_for(key: str) -> str:
     return "test"
 
 
+def grouped_splits(rows: list[dict]) -> dict[tuple[str, str], tuple[str, int, str]]:
+    """Keep shared Soninke or French forms in one split to prevent lexical leakage."""
+    parent = list(range(len(rows)))
+
+    def find(index: int) -> int:
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    def union(left: int, right: int) -> None:
+        a, b = find(left), find(right)
+        if a != b:
+            parent[b] = a
+
+    owner: dict[tuple[str, str], int] = {}
+    for index, row in enumerate(rows):
+        for side, value in (("son", norm(row["son"])), ("fr", norm(row["fr"]))):
+            term = (side, value)
+            if term in owner:
+                union(index, owner[term])
+            else:
+                owner[term] = index
+
+    components: dict[int, list[int]] = {}
+    for index in range(len(rows)):
+        components.setdefault(find(index), []).append(index)
+
+    result: dict[tuple[str, str], tuple[str, int, str]] = {}
+    for indices in components.values():
+        component_keys = sorted(
+            norm(rows[index]["son"]) + "\\u241f" + norm(rows[index]["fr"])
+            for index in indices
+        )
+        group_key = "\\n".join(component_keys)
+        split = split_for(group_key)
+        group_id = hashlib.sha256(group_key.encode("utf-8")).hexdigest()[:16]
+        for index in indices:
+            row = rows[index]
+            result[(norm(row["son"]), norm(row["fr"]))] = (split, len(indices), group_id)
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", required=True, type=pathlib.Path)
@@ -76,6 +119,7 @@ def main() -> int:
             if value and value not in row[target]:
                 row[target].append(value)
 
+    split_assignments = grouped_splits(list(unique.values()))
     output_dir.mkdir(parents=True, exist_ok=True)
     records: dict[str, list[dict]] = {
         "train": [],
@@ -115,7 +159,8 @@ def main() -> int:
                     "direction": "soninke-to-french" if direction == 0 else "french-to-soninke",
                     "soninke_reference": row["son"],
                     "french_reference": row["fr"],
-                    "split_key": hashlib.sha256(pair_key.encode("utf-8")).hexdigest()[:16],
+                    "split_key": split_group_id,
+                    "split_group_size": split_group_size,
                 },
             })
 
@@ -131,7 +176,7 @@ def main() -> int:
         "source_corpus": str(corpus_path),
         "unique_pairs": len(unique),
         "examples": dict(counts),
-        "split_method": "stable hash of exact source pair; both directions stay together",
+        "split_method": "connected components of shared normalized Soninke/French terms; no exact lexical term crosses train/validation/test",
         "uses_synthetic_sentences": False,
         "evidence_status": "source-backed-not-native-speaker-verified",
         "excluded_files": [
