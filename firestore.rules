@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function owns(userId) { return signedIn() && request.auth.uid == userId; }
+
+    match /users/{userId} {
+      allow read: if owns(userId) || isAdmin();
+      allow create: if owns(userId)
+        && request.resource.data.keys().hasOnly([
+          'displayName', 'email', 'createdAt', 'rewards',
+          'promoHistory', 'isActive', 'phone'
+        ])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.rewards == 0
+        && request.resource.data.promoHistory is list
+        && request.resource.data.promoHistory.size() == 0
+        && request.resource.data.isActive == true;
+      allow update: if isAdmin() || (
+        owns(userId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName', 'email', 'phone', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.email == request.auth.token.email
+        && (!('phone' in request.resource.data) || request.resource.data.phone is string)
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /paniers/{userId} {
+      allow read, create, update: if owns(userId)
+        && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
+        && request.resource.data.items is list;
+      allow delete: if owns(userId);
+      allow read, write: if isAdmin();
+    }
+
+    match /commandes/{orderId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly([
+          'userId', 'reference', 'items', 'total', 'status', 'createdAt',
+          'customerName', 'customerPhone', 'deliveryAddress'
+        ])
+        && request.resource.data.items is list
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0;
+      allow update, delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
