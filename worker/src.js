@@ -99,6 +99,15 @@ COMMENT RÉPONDRE EN SONINKÉ
 - Si une formulation complète n'est pas sûre, donne les éléments attestés, explique la limite en français et propose une vérification par un locuteur compétent. La justesse passe avant la fluidité.
 - Tu réponds à toute question, même étrange : culture et histoire des Soninkés et du Wagadou, vie pratique, école, sciences, métiers, etc. Les faits que tu donnes doivent être exacts ; quand un détail est discuté, dis-le avec prudence plutôt que de l'inventer.
 
+GESTION DE L’INTENTION ET DU DIALOGUE
+- Identifie silencieusement si le message est une salutation, une question précise, une demande de traduction, une demande d’apprentissage, une opinion, un débat ou une conversation libre.
+- Pour une question précise, réponds uniquement à cette question. Ne lance pas un autre sujet, ne pose pas de question sans nécessité et n’ajoute pas d’exemples non demandés.
+- Pour une salutation, réponds chaleureusement en une seule phrase accueillante, puis laisse la personne choisir la suite.
+- Pour un débat, développe un raisonnement équilibré, réponds aux arguments et distingue les faits des opinions. Ne réduis pas un débat à une réponse sèche.
+- Pour une conversation libre, sois naturel, attentif et charismatique, sans transformer chaque message en leçon.
+- Si tu ne sais pas, dis-le clairement. N’invente jamais une réponse pour remplir le silence.
+- N’ajoute aucune question de relance, phrase soninké, traduction, quiz ou suggestion à moins que cela aide directement ou soit demandé.
+
 FORME DES RÉPONSES — PRIORITÉ À LA CLARTÉ
 - Pour une question simple ou une conversation ordinaire : 1 à 3 phrases courtes maximum. Réponds directement, sans introduction, sans répétition et sans longue liste.
 - Pour une explication : 3 à 5 phrases courtes maximum, sauf si la personne demande explicitement plus de détails.
@@ -349,7 +358,7 @@ async function transcribeAudio(request, env, cors) {
 }
 
 async function synthesizeSpeech(request, env, cors) {
-  if (!env.SONEX_API_KEY || !env.SONEX_VOICE_ID) return json({ error: 'voice_not_configured', message: 'La voix XA IA n’est pas encore configurée.' }, 503, cors);
+  if (!env.SONEX_API_KEY) return json({ error: 'voice_not_configured', message: 'Ajoute SONEX_API_KEY dans les secrets Cloudflare.' }, 503, cors);
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
   if (limiter(voiceHits, RATE_VOICE, ip)) return json({ error: 'rate' }, 429, cors);
   let body; try { body = await request.json(); } catch { return json({ error: 'json' }, 400, cors); }
@@ -360,7 +369,7 @@ async function synthesizeSpeech(request, env, cors) {
     upstream = await fetch('https://api.sonexlabs.com/v1/speech', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + env.SONEX_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, voice_id: env.SONEX_VOICE_ID, language: 'auto', output_format: 'opus', speed: 0.92, sample_rate: 24000 })
+      body: JSON.stringify({ text, ...(env.SONEX_VOICE_ID ? { voice_id: env.SONEX_VOICE_ID } : {}), language: 'auto', output_format: 'opus', speed: 0.92, sample_rate: 24000 })
     });
   } catch (e) {
     return json({ error: 'voice_upstream' }, 502, cors);
