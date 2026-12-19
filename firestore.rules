@@ -32,11 +32,11 @@ service cloud.firestore {
     }
 
     match /paniers/{userId} {
-      allow read, create, update: if owns(userId)
+      allow read: if owns(userId) || isAdmin();
+      allow create, update: if owns(userId)
         && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
         && request.resource.data.items is list;
-      allow delete: if owns(userId);
-      allow read, write: if isAdmin();
+      allow delete: if owns(userId) || isAdmin();
     }
 
     match /commandes/{orderId} {
