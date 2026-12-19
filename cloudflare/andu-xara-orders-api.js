@@ -22,6 +22,10 @@ export default {async fetch(request,env){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
  const path=new URL(request.url).pathname;
  if(path==="/api/health"&&request.method==="GET")return json({ok:true,service:"andu-xara-orders"},200,headers);
+ if(path==="/api/catalog"&&request.method==="GET"){
+  const result=await env.DB.prepare("SELECT id,sku,name,description,price_mru,stock,active FROM catalog WHERE active=1 ORDER BY id ASC").all();
+  return json({products:result.results||[]},200,headers);
+ }
  if(path==="/api/orders"&&request.method==="POST"){
   const ip=request.headers.get("CF-Connecting-IP")||"unknown";
   if(!await rateLimit(env,"order:"+ip,12,3600))return json({error:"Trop de tentatives. Réessayez dans un moment."},429,{...headers,"Retry-After":"3600"});
@@ -32,7 +36,7 @@ export default {async fetch(request,env){
   if(!name||!phone||!address||!Array.isArray(body.items)||body.items.length<1||body.items.length>20)return json({error:"Coordonnées ou articles incomplets."},400,headers);
   const items=[];let total=0;
   for(const raw of body.items){const nom=clean(raw.nom,100),taille=clean(raw.taille,24),prix=Number(raw.prix),quantite=Number(raw.quantite);
-   if(!nom||![400,600].includes(prix)||!Number.isInteger(quantite)||quantite<1||quantite>20)return json({error:"Un article contient des informations non valides."},400,headers);
+   if(!nom||!Number.isInteger(prix)||prix<0||prix>10000000||!Number.isInteger(quantite)||quantite<1||quantite>20)return json({error:"Un article contient des informations non valides."},400,headers);
    items.push({nom,taille,prix,quantite});total+=prix*quantite;
   }
   const reference="AX-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+crypto.randomUUID().slice(0,6).toUpperCase();
