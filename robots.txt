@@ -2,11 +2,13 @@ User-agent: *
 Allow: /
 
 Disallow: /admin/
+Disallow: /qrcodes/
 Disallow: /xa-ia-
 Disallow: /xa-ia/
 Disallow: /xa-ia-v2/
-Disallow: /qrcodes/
-Disallow: /images/accueil/
-Disallow: /images/produits/
+Disallow: /refonte/administration.html
+Disallow: /refonte/compte.html
+Disallow: /refonte/commandes.html
+Disallow: /refonte/panier.html
 
-Sitemap: https://anduxara2408-droid.github.io/andu-xara-site/sitemap.xml
+Sitemap: https://andu-xara.com/sitemap.xml
