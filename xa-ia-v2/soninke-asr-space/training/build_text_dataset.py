@@ -68,10 +68,10 @@ def grouped_splits(rows: list[dict]) -> dict[tuple[str, str], tuple[str, int, st
     result: dict[tuple[str, str], tuple[str, int, str]] = {}
     for indices in components.values():
         component_keys = sorted(
-            norm(rows[index]["son"]) + "\\u241f" + norm(rows[index]["fr"])
+            norm(rows[index]["son"]) + "\u241f" + norm(rows[index]["fr"])
             for index in indices
         )
-        group_key = "\\n".join(component_keys)
+        group_key = "\n".join(component_keys)
         split = split_for(group_key)
         group_id = hashlib.sha256(group_key.encode("utf-8")).hexdigest()[:16]
         for index in indices:
@@ -127,8 +127,9 @@ def main() -> int:
         "test": [],
     }
     for row in unique.values():
-        pair_key = row["son"] + "\u241f" + row["fr"]
-        split = split_for(pair_key)
+        split, split_group_size, split_group_id = split_assignments[
+            (norm(row["son"]), norm(row["fr"]))
+        ]
         base_meta = {
             "source_ids": row["ids"],
             "sources": row["sources"],
