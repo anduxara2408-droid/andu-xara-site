@@ -1,5 +1,6 @@
 (() => {
  const message=document.querySelector("#orders-message"),list=document.querySelector("#orders-list");
+ const labels={pending:"En attente de confirmation",confirmed:"Confirmée",preparing:"En préparation",shipped:"Expédiée",delivered:"Livrée",cancelled:"Annulée"};
  const safe=(value)=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=n=>new Intl.NumberFormat("fr-FR").format(Number(n)||0)+" MRU";
  const date=value=>{try{const d=value&&typeof value.toDate==="function"?value.toDate():new Date(value);return Number.isNaN(d.getTime())?"Date non précisée":d.toLocaleDateString("fr-FR")}catch{return"Date non précisée"}};
@@ -23,7 +24,7 @@
     const items=document.createElement("p");items.className="order-items";
     items.textContent=(Array.isArray(order.items)?order.items:[]).map(item=>(item.nom||item.name||"Article")+" × "+(Number(item.quantite)||1)+(item.taille?" · "+item.taille:"")).join(" | ")||"Détail des articles indisponible";
     left.append(ref,meta,items);
-    const status=document.createElement("span");status.className="order-status";status.textContent=order.status||"Statut non renseigné";
+    const status=document.createElement("span");status.className="order-status";status.textContent=labels[order.status]||"Statut non renseigné";
     card.append(left,status);list.append(card);
    });
   }catch(error){
