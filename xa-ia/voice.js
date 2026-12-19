@@ -1,4 +1,4 @@
-/* XA IA — lecture vocale prudente : n'utilise une voix que si le navigateur en annonce une pour le soninké. */
+/* XA IA — lecture et conversation vocale en soninké / français. */
 (function () {
   'use strict';
   var LANG = 'snk';
@@ -88,7 +88,7 @@
     if (nativeLines.length) return nativeLines.join('. ');
     var clone = bubble.cloneNode(true);
     clone.querySelectorAll('button,audio,details,.disc,.status,.entry .fr,.entry .ton').forEach(function (n) { n.remove(); });
-    return String(clone.textContent || '').replace(/\\s+/g, ' ').trim();
+    return String(clone.textContent || '').replace(/\s+/g, ' ').trim();
   }
   function addReplyButtons(root) {
     (root || document).querySelectorAll('.msg.bot .bubble').forEach(function (bubble) {
