@@ -21,40 +21,47 @@
       return l === 'snk' || l.indexOf('snk-') === 0;
     }) || null;
   }
-  function speak(text) {
+  function speak(text, language) {
     var clean = String(text || '').trim();
-    if (!clean) return;
-    // Priorité à la voix serveur XA IA : elle fonctionne même sans voix locale installée.
-    if (endpoint) {
-      fetch(endpoint + '/speech', { method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:JSON.stringify({text:clean}) })
-        .then(function(res){ if(!res.ok) return res.json().catch(function(){return {};}).then(function(d){throw new Error(d.error||'speech_'+res.status);}); return res.blob(); })
-        .then(function(blob){
-          if(currentAudio) currentAudio.pause();
-          if(currentUrl) URL.revokeObjectURL(currentUrl);
-          currentUrl=URL.createObjectURL(blob); currentAudio=new Audio(currentUrl);
-          currentAudio.onended=function(){ if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null;} };
-          return currentAudio.play();
-        })
-        .catch(function(err){ notice(err && err.message ? 'Voix indisponible : ' + err.message : 'La voix soninké du serveur n’est pas encore disponible.'); });
-      return;
+    if (!clean) return Promise.resolve(false);
+    language = language || 'snk';
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = null; }
+    if (language === 'fr') {
+      if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
+        notice('La lecture vocale française n’est pas disponible sur cet appareil.');
+        return Promise.reject(new Error('French speech unavailable'));
+      }
+      window.speechSynthesis.cancel();
+      var utterance = new SpeechSynthesisUtterance(clean);
+      var french = (window.speechSynthesis.getVoices() || []).find(function(v){ return /^fr([_-]|$)/i.test(v.lang || ''); });
+      if (french) utterance.voice = french;
+      utterance.lang = french ? french.lang : 'fr-FR';
+      utterance.rate = 0.96;
+      return new Promise(function(resolve,reject){
+        utterance.onend = function(){resolve(true);};
+        utterance.onerror = function(){reject(new Error('French speech failed'));};
+        window.speechSynthesis.speak(utterance);
+      });
     }
-    if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) {
-      notice('La lecture vocale n’est pas disponible sur cet appareil.');
-      return;
-    }
-    var voice = soninkeVoice();
-    if (!voice) {
-      notice('Aucune voix soninké native n’est installée sur cet appareil et le service vocal serveur n’est pas configuré.');
-      return;
-    }
-    window.speechSynthesis.cancel();
-    var utterance = new SpeechSynthesisUtterance(clean);
-    utterance.voice = voice;
-    utterance.lang = voice.lang || LANG;
-    utterance.rate = 0.88;
-    utterance.pitch = 1;
-    window.speechSynthesis.speak(utterance);
+    if (!endpoint) return Promise.reject(new Error('Soninke voice service unavailable'));
+    return fetch(endpoint + '/speech', { method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:JSON.stringify({text:clean}) })
+      .then(function(res){ if(!res.ok) return res.json().catch(function(){return {};}).then(function(d){throw new Error(d.error||'speech_'+res.status);}); return res.blob(); })
+      .then(function(blob){
+        currentUrl=URL.createObjectURL(blob); currentAudio=new Audio(currentUrl);
+        return new Promise(function(resolve,reject){
+          currentAudio.onended=function(){ if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null;} currentAudio=null; resolve(true); };
+          currentAudio.onerror=function(){reject(new Error('Audio playback failed'));};
+          currentAudio.play().catch(reject);
+        });
+      });
   }
+  function stop() {
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = null; }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+  window.XAVoice = { speak: speak, stop: stop };
   function addButtons(root) {
     (root || document).querySelectorAll('.entry .son').forEach(function (node) {
       if (node.dataset.voiceReady) return;
