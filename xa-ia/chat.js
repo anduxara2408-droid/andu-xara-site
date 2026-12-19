@@ -77,18 +77,20 @@
     Object.keys(PRON).forEach(function (w) { g.vocab[w] = 1; });
     GUARD = g;
   }
-  function validSon(line) {
-    if (!GUARD) return false;
-    var t = gtok(line); if (!t.length) return true;
-    // Seules les phrases exactes du corpus sont des références. Le contrôle
-    // lexical ne peut pas certifier la grammaire d'une phrase nouvellement composée.
-    if (t.length === 1) return !!GUARD.vocab[t[0]];
-    return !!GUARD.exact[t.join(' ')];
+  function sonEvidence(line) {
+    if (!GUARD) return 'composed';
+    var t = gtok(line); if (!t.length) return 'none';
+    if (t.length === 1) return GUARD.vocab[t[0]] ? 'lexical' : 'composed';
+    return GUARD.exact[t.join(' ')] ? 'documented' : 'composed';
   }
   var BOLD = /^\s*\*\*(.+?)\*\*\s*$/;
   var guardHasUnverifiedSoninke = false;
+  var guardHasDocumentedSoninke = false;
+  var guardHasLexicalSoninke = false;
   function guard(text, final) {
     guardHasUnverifiedSoninke = false;
+    guardHasDocumentedSoninke = false;
+    guardHasLexicalSoninke = false;
     if (!GUARD) return final ? text : text.replace(/(^|\n)\s*\*\*[^\n]*$/, '$1');
     var lines = String(text).replace(/\r/g, '').split('\n'), out = [], i = 0;
     while (i < lines.length) {
@@ -99,15 +101,20 @@
       if (j >= lines.length && !final) break; // bloc encore en cours d'écriture
       // A novel form is provisional, not automatically false: keep it visible
       // and mark it for speaker review instead of silently deleting it.
-      if (!validSon(m[1])) guardHasUnverifiedSoninke = true;
+      var evidence = sonEvidence(m[1]);
+      if (evidence === 'composed') guardHasUnverifiedSoninke = true;
+      else if (evidence === 'documented') guardHasDocumentedSoninke = true;
+      else if (evidence === 'lexical') guardHasLexicalSoninke = true;
       out.push.apply(out, lines.slice(i, j));
       i = j;
     }
     return out.join('\n').replace(/\n{3,}/g, '\n\n');
   }
   function addLanguageCaution(bubble) {
-    if (!guardHasUnverifiedSoninke || !bubble) return;
-    bubble.appendChild(h('p', 'disc', 'Phrase soninkée composée : elle ne correspond pas à une phrase de référence exacte. Sa grammaire et son naturel doivent encore être confirmés par un locuteur.'));
+    if (!bubble) return;
+    if (guardHasDocumentedSoninke) bubble.appendChild(h('p', 'disc', 'Phrase retrouvée dans une source documentaire : sa variante locale et son naturel restent à confirmer par un locuteur.'));
+    if (guardHasLexicalSoninke) bubble.appendChild(h('p', 'disc', 'Mot issu du lexique documentaire : son usage dans cette situation doit être confirmé.'));
+    if (guardHasUnverifiedSoninke) bubble.appendChild(h('p', 'disc', 'Phrase composée par XA·IA : sa grammaire et son naturel doivent encore être confirmés par un locuteur.'));
   }
   var DEBUG_ON = /[?&]debug\b/.test(location.search);
 
