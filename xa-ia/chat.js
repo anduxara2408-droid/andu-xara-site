@@ -491,7 +491,7 @@
         });
       });
     }
-    function whisperFallback() {
+    function whisperFallback(blob) {
       showToast('Deuxième moteur de reconnaissance…');
       return transcribeWith('/transcribe/whisper', blob).then(function(data){
         if(!latinTranscript(data.text)) throw new Error('Les moteurs n’ont pas reconnu une phrase en alphabet soninké. Répète lentement, s’il te plaît.');
@@ -505,7 +505,7 @@
       showToast('Je t’écoute…');
       transcribeWith('/transcribe', blob).then(function(data){
         if (latinTranscript(data.text)) return data;
-        return whisperFallback();
+        return whisperFallback(blob);
       }, function(){
         return whisperFallback();
       }).then(function(data){
