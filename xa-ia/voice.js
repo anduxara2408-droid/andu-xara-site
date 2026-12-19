@@ -75,6 +75,14 @@
   /* ---------- Lecture audio serveur : voix configurée côté Worker ---------- */
   var endpoint = String(window.XA_IA_ENDPOINT || '').trim().replace(/\/+$/, '');
   var currentAudio = null, currentUrl = null;
+  function replySpeechText(bubble) {
+    var nativeLines = Array.prototype.slice.call(bubble.querySelectorAll('.entry .son, .so'))
+      .map(function (n) { return String(n.textContent || '').trim(); }).filter(Boolean);
+    if (nativeLines.length) return nativeLines.join('. ');
+    var clone = bubble.cloneNode(true);
+    clone.querySelectorAll('button,audio,details,.disc,.status,.entry .fr,.entry .ton').forEach(function (n) { n.remove(); });
+    return String(clone.textContent || '').replace(/\\s+/g, ' ').trim();
+  }
   function addReplyButtons(root) {
     (root || document).querySelectorAll('.msg.bot .bubble').forEach(function (bubble) {
       if (bubble.dataset.replyVoiceReady) return;
@@ -83,9 +91,7 @@
       btn.type = 'button'; btn.className = 'soninke-speak'; btn.textContent = '▶ Écouter la réponse';
       btn.addEventListener('click', function () {
         if (!endpoint) { notice('La voix XA IA n’est pas encore configurée sur le serveur.'); return; }
-        var clone = bubble.cloneNode(true);
-        clone.querySelectorAll('button,audio').forEach(function(n){n.remove();});
-        var text = String(clone.textContent || '').trim();
+        var text = replySpeechText(bubble);
         if (!text) return;
         btn.disabled = true; btn.textContent = 'Préparation audio…';
         fetch(endpoint + '/speech', { method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:JSON.stringify({text:text}) })
