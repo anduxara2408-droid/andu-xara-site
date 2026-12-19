@@ -507,7 +507,7 @@
         if (latinTranscript(data.text)) return data;
         return whisperFallback(blob);
       }, function(){
-        return whisperFallback();
+        return whisperFallback(blob);
       }).then(function(data){
         if(!voiceSession) return;
         return send(data.text,{voice:true,language:voiceLang}).then(function(reply){
