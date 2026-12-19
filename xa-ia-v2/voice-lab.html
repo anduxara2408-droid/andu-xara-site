@@ -32,8 +32,8 @@ small{display:block;color:var(--muted);margin-top:18px}
 <script>
 const endpoint='https://xa-ia.anduxara2408.workers.dev/transcribe';
 const file=document.getElementById('audio'),run=document.getElementById('run'),status=document.getElementById('status'),result=document.getElementById('result'),reference=document.getElementById('reference'),score=document.getElementById('score');
-function words(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[ɲñ]/g,'n').replace(/ŋ/g,'n').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().split(/\\s+/).filter(Boolean)}
-function compare(a,b){const x=words(a),y=words(b),d=Array.from({length:x.length+1},(_,i)=>{const r=Array(y.length+1).fill(0);r[0]=i;return r});for(let j=0;j<=y.length;j++)d[0][j]=j;for(let i=1;i<=x.length;i++)for(let j=1;j<=y.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(x[i-1]===y[j-1]?0:1));const errors=d[x.length][y.length],rate=x.length?Math.round(errors/x.length*100):100;return {errors,total:x.length,rate}}
+function words(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ɲñ]/g,'n').replace(/ŋ/g,'n').replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(/\\s+/).filter(Boolean)}
+function compare(a,b){const x=words(a),y=words(b),d=Array.from({length:x.length+1},(_,i)=>{const r=Array(y.length+1).fill(0);r[0]=i;return r});for(let j=0;j<=y.length;j++)d[0][j]=j;for(let i=1;i<=x.length;i++)for(let j=1;j<=y.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(x[i-1]===y[j-1]?0:1));const errors=d[x.length][y.length],rate=x.length?Math.round(errors/x.length*100):null;return {errors,total:x.length,rate}}
 run.addEventListener('click',async()=>{
  const f=file.files&&file.files[0];if(!f){status.textContent='Choisis d’abord ton enregistrement.';return}
  if(f.size>10*1024*1024){status.textContent='Fichier trop volumineux : maximum 10 Mo.';return}
@@ -45,7 +45,7 @@ run.addEventListener('click',async()=>{
   if(!response.ok)throw new Error(data.provider_message||data.error||('Erreur HTTP '+response.status));
   result.textContent=data.text||'(Aucun texte renvoyé)';
   const c=compare(reference.value,data.text||'');
-  score.textContent='Comparaison : '+c.errors+' erreurs d’édition sur '+c.total+' mots de référence · taux d’erreur '+c.rate+' %. Plus le taux est bas, mieux c’est. Ce score compare les mots, il ne juge pas le sens.';
+  score.textContent=c.total?'Comparaison : '+c.errors+' erreurs d’édition sur '+c.total+' mots de référence · taux d’erreur '+c.rate+' %. Plus le taux est bas, mieux c’est. Ce score compare les mots, il ne juge pas le sens.':'Comparaison impossible : la phrase de référence est vide ou n’a pas été lue. Saisis-la puis relance le test.';
   status.textContent='Test terminé · '+(data.duration_seconds?data.duration_seconds+' s reconnus':'réponse reçue');
  }catch(e){status.textContent='Échec du test : '+e.message+'. Vérifie la connexion et réessaie.'}
  finally{run.disabled=false}
