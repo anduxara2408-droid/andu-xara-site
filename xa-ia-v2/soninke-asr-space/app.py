@@ -24,10 +24,10 @@ model.eval()
 
 
 def normalize_words(text: str) -> list[str]:
-    text = unicodedata.normalize("NFD", (text or "").casefold())
-    text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
-    text = text.replace("ɲ", "n").replace("ñ", "n").replace("ŋ", "n")
-    text = re.sub(r"[^\w]+", " ", text, flags=re.UNICODE)
+    # Keep Soninke-specific letters distinct (ɲ, ŋ, etc.) when scoring.
+    # Only normalize Unicode composition, case and punctuation/spacing.
+    text = unicodedata.normalize("NFC", (text or "").casefold())
+    text = re.sub(r"[^\wɲŋñ]+", " ", text, flags=re.UNICODE)
     return text.split()
 
 
@@ -114,8 +114,8 @@ with gr.Blocks(title="XA·IA — Reconnaissance soninké") as demo:
         label="Phrase de référence (ce que tu as réellement dit)",
         lines=3,
         value=(
-            "Salam aleykum xa ia ne toxon ni cheikhou Diabira nga bakka "
-            "mauritanie ndi an kuuñi lenki nguirin salli ɲa o kaman yirigana"
+            "Salam aleykum XA·IA, nke toxon ni Cheikhou Diabira, "
+            "nga bakka Mauritanie lenki, nga Allah tigiti gana."
         ),
     )
     run_button = gr.Button("Tester le modèle soninké", variant="primary")
