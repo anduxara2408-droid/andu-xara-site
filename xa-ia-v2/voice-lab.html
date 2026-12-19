@@ -22,13 +22,18 @@ small{display:block;color:var(--muted);margin-top:18px}
 <input id="audio" type="file" accept="audio/*,.opus">
 <button id="run">Tester la reconnaissance Sonex</button>
 <div id="status" class="status" role="status">En attente du fichier audio.</div>
+<label for="reference">Phrase de référence (ce que tu as réellement dit)</label>
+<textarea id="reference" rows="3" style="display:block;width:100%;padding:14px;border:1px solid #9aabca;border-radius:12px;background:#0f2445;color:var(--cream);font:inherit;line-height:1.5">Salam aleykum xa ia ne toxon ni cheikhou Diabira nga bakka mauritanie ndi an kuuñi lenki nguirin salli ɲa o kaman yirigana</textarea>
+<div id="score" class="status" aria-live="polite">La comparaison apparaîtra après le test.</div>
 <h2 style="font-size:18px;margin-top:24px">Transcription brute</h2>
 <div id="result" class="result">Aucun test effectué.</div>
 <small>Ne partage pas ce lien publiquement : la transcription peut contenir des paroles personnelles. Le fichier est envoyé au Worker XA·IA existant pour la reconnaissance, sans être ajouté au dépôt.</small>
 </main>
 <script>
 const endpoint='https://xa-ia.anduxara2408.workers.dev/transcribe';
-const file=document.getElementById('audio'),run=document.getElementById('run'),status=document.getElementById('status'),result=document.getElementById('result');
+const file=document.getElementById('audio'),run=document.getElementById('run'),status=document.getElementById('status'),result=document.getElementById('result'),reference=document.getElementById('reference'),score=document.getElementById('score');
+function words(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[ɲñ]/g,'n').replace(/ŋ/g,'n').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().split(/\\s+/).filter(Boolean)}
+function compare(a,b){const x=words(a),y=words(b),d=Array.from({length:x.length+1},(_,i)=>{const r=Array(y.length+1).fill(0);r[0]=i;return r});for(let j=0;j<=y.length;j++)d[0][j]=j;for(let i=1;i<=x.length;i++)for(let j=1;j<=y.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(x[i-1]===y[j-1]?0:1));const errors=d[x.length][y.length],rate=x.length?Math.round(errors/x.length*100):100;return {errors,total:x.length,rate}}
 run.addEventListener('click',async()=>{
  const f=file.files&&file.files[0];if(!f){status.textContent='Choisis d’abord ton enregistrement.';return}
  if(f.size>10*1024*1024){status.textContent='Fichier trop volumineux : maximum 10 Mo.';return}
@@ -39,6 +44,8 @@ run.addEventListener('click',async()=>{
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.provider_message||data.error||('Erreur HTTP '+response.status));
   result.textContent=data.text||'(Aucun texte renvoyé)';
+  const c=compare(reference.value,data.text||'');
+  score.textContent='Comparaison : '+c.errors+' erreurs d’édition sur '+c.total+' mots de référence · taux d’erreur '+c.rate+' %. Plus le taux est bas, mieux c’est. Ce score compare les mots, il ne juge pas le sens.';
   status.textContent='Test terminé · '+(data.duration_seconds?data.duration_seconds+' s reconnus':'réponse reçue');
  }catch(e){status.textContent='Échec du test : '+e.message+'. Vérifie la connexion et réessaie.'}
  finally{run.disabled=false}
