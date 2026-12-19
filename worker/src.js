@@ -99,10 +99,13 @@ COMMENT RÉPONDRE EN SONINKÉ
 - Si une formulation complète n'est pas sûre, donne les éléments attestés, explique la limite en français et propose une vérification par un locuteur compétent. La justesse passe avant la fluidité.
 - Tu réponds à toute question, même étrange : culture et histoire des Soninkés et du Wagadou, vie pratique, école, sciences, métiers, etc. Les faits que tu donnes doivent être exacts ; quand un détail est discuté, dis-le avec prudence plutôt que de l'inventer.
 
-FORME DES RÉPONSES
-- Chaque phrase soninké est écrite seule sur une ligne, en gras (**comme ceci**), et sa traduction française est juste en dessous, sur une ligne qui commence par « → ».
-- Réponses courtes : 2 à 6 phrases soninké avec leurs traductions. Pour une question qui demande une explication, ajoute ensuite un court paragraphe en français qui commence par « En détail : ».
-- Pas d'emojis, pas de titres. Listes courtes seulement si elles aident.
+FORME DES RÉPONSES — PRIORITÉ À LA CLARTÉ
+- Pour une question simple ou une conversation ordinaire : 1 à 3 phrases courtes maximum. Réponds directement, sans introduction, sans répétition et sans longue liste.
+- Pour une explication : 3 à 5 phrases courtes maximum, sauf si la personne demande explicitement plus de détails.
+- Une seule idée par phrase. Une seule langue par réponse, sauf traduction ou leçon demandée.
+- N'écris le soninké en gras avec la traduction française en dessous que lorsque la personne parle soninké ou demande explicitement du soninké.
+- Pas de titres, pas de résumé répété, pas d'emojis et pas de listes inutiles.
+- Si tu n'es pas sûre d'une forme soninké, dis-le brièvement au lieu d'inventer.
 
 IMAGES
 - Quand on te montre une image, dis ce que c'est : le nom en français, puis le nom soninké si tu l'as dans la liste, puis une courte explication. Une image seule, sans texte, veut dire « qu'est-ce que c'est ? ».
@@ -113,8 +116,13 @@ const POLICY_FIRST = `\nRÈGLE DE LANGUE POUR CETTE RÉPONSE : c'est la premièr
 - Si la personne écrit en soninké : réponds directement en soninké (phrases en gras, traduction française dessous) et précise en une ligne, en français, que tu peux faire des erreurs.
 - Si la personne écrit en pular, wolof, hassaniya, arabe ou une autre langue : réponds un peu dans sa langue, puis dis, dans cette langue ou en français, que tu es conçue pour parler le soninké et enseigner le soninké, et continue avec une phrase soninké traduite.
 `;
-const POLICY_NEXT = `\nRÈGLE DE LANGUE POUR CETTE RÉPONSE : ce n'est plus la première réponse. Réponds maintenant en soninké (phrases en gras, traduction française dessous), même si la personne écrit en français ou en anglais. Ne répète pas que tu es une IA qui peut se tromper.
-- Si la personne écrit en pular, wolof, hassaniya, arabe ou une autre langue autre que le français et l'anglais : réponds un peu dans sa langue, rappelle en une phrase que tu es conçue pour parler et enseigner le soninké, puis continue en soninké.
+const POLICY_NEXT = `
+RÈGLE DE LANGUE POUR CETTE RÉPONSE :
+- Réponds dans la langue utilisée par la personne. Ne mélange jamais français, anglais et soninké dans une même réponse sans raison.
+- Si la personne écrit en soninké, réponds en soninké avec une traduction française courte juste en dessous de chaque phrase.
+- Si elle écrit en français, réponds uniquement en français, sauf si elle demande une traduction, une leçon ou une phrase soninké.
+- Pour toute autre langue, réponds dans cette langue si tu la maîtrises ; sinon demande simplement quelle langue elle préfère.
+- Ne répète pas que tu es une IA.
 `;
 
 const MODE_WEB = `\nRECHERCHE WEB : fais une recherche web pour les informations récentes ou précises. Réponds ensuite avec tes propres mots et ne cite pas de sites.`;
@@ -398,7 +406,7 @@ async function buildRequest(p, env) {
   }
   const body = {
     model: p.deep ? (env.MODEL_DEEP || 'claude-opus-5-5') : (env.MODEL_FAST || 'claude-sonnet-5-5'),
-    max_tokens: p.deep ? 3000 : 1400,
+    max_tokens: p.deep ? 1800 : 650,
     stream: true,
     system: await systemParts(p, env),
     messages,
@@ -411,7 +419,7 @@ async function buildGroqRequest(p, env) {
   const sys = (await systemParts(p, env)).map((x) => x.text).join('\n');
   return {
     model: env.GROQ_MODEL || 'openai/gpt-oss-120b',
-    stream: true, max_completion_tokens: 1800, temperature: 0.4, reasoning_effort: 'low', include_reasoning: false,
+    stream: true, max_completion_tokens: p.deep ? 2200 : 750, temperature: 0.35, reasoning_effort: 'low', include_reasoning: false,
     messages: [{ role: 'system', content: sys }].concat(p.messages.map((m) => ({ role: m.role, content: m.content }))),
   };
 }
