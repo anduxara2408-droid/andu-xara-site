@@ -219,6 +219,15 @@
 
       if (!qn) return { type: 'help', text: helpText(), items: [], chips: defaultChips() };
 
+      // Expressions courantes : une seule réponse vérifiée, sans transformer l'échange en leçon.
+      if (/^(ca va|ca va bien|tout va bien)$/.test(qn)) {
+        var everyday = pick('Jam duuro') || pick('Ma jamu.');
+        return { type: 'result', text: 'En soninké :', items: everyday ? [everyday] : [], chips: [] };
+      }
+      if (/^(comment ca va|comment vas tu|comment allez vous)$/.test(qn)) {
+        var greetingReply = pick('An moxo?');
+        return { type: 'result', text: 'En soninké :', items: greetingReply ? [greetingReply] : [], chips: [] };
+      }
       // Merci
       if (/^(merci|merci beaucoup|un grand merci|je te remercie)$/.test(qn)) {
         var its = [pick('Nawaari'), pick('Anba'), pick('Yawuri')].filter(Boolean);
