@@ -59,7 +59,7 @@
     window.speechSynthesis.onvoiceschanged = loadVoices;
   }
   /* ---------- Lecture audio serveur : voix configurée côté Worker ---------- */
-  var endpoint = String(window.XA_IA_ENDPOINT || '').trim().replace(/\\/+$/, '');
+  var endpoint = String(window.XA_IA_ENDPOINT || '').trim().replace(/\/+$/, '');
   var currentAudio = null, currentUrl = null;
   function addReplyButtons(root) {
     (root || document).querySelectorAll('.msg.bot .bubble').forEach(function (bubble) {
