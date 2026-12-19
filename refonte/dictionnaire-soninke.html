@@ -19,8 +19,8 @@
             --gold: #C9A84C;
             --border: #EFE5CC;
             --background: #FFFEFB;
-            --muted: #4a5b66;
-            --card-bg: #ffffff;
+            --muted: #142A4F;
+            --card-bg: #FFFEFB;
         }
         body {
             font-family: 'Inter', sans-serif;
@@ -34,7 +34,7 @@
         .main-header {
             background: white;
             padding: 16px 0;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 10px rgba(20,42,79,0.05);
             position: sticky;
             top: 0;
             z-index: 100;
@@ -50,11 +50,11 @@
             color: var(--primary);
             text-decoration: none;
         }
-        .logo span { color: #333; font-weight: 300; }
+        .logo span { color: #142A4F; font-weight: 300; }
         .nav-menu { display: flex; gap: 32px; }
         .nav-link {
             text-decoration: none;
-            color: #333;
+            color: #142A4F;
             font-weight: 500;
             transition: color 0.3s;
         }
@@ -62,7 +62,7 @@
         
         /* HERO */
         .hero-dict {
-            background: linear-gradient(135deg, var(--deep-blue) 0%, #0f2c3a 100%);
+            background: linear-gradient(135deg, var(--deep-blue) 0%, #142A4F 100%);
             color: white;
             padding: 80px 0 60px;
             text-align: center;
@@ -123,7 +123,7 @@
         }
         .search-box input:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(230,126,34,0.2);
+            box-shadow: 0 0 0 3px rgba(201,168,76,0.2);
         }
         .search-box button {
             position: absolute;
@@ -219,7 +219,7 @@
         }
         .dict-card:hover {
             transform: translateY(-3px);
-            box-shadow: 0 12px 24px -12px rgba(0,0,0,0.1);
+            box-shadow: 0 12px 24px -12px rgba(20,42,79,0.1);
             border-color: var(--primary-light);
         }
         .dict-soninke {
@@ -250,10 +250,10 @@
         /* FOOTER */
         .footer {
             background: var(--deep-blue);
-            color: #ccc;
+            color: #EFE5CC;
             padding: 60px 0 30px;
         }
-        .footer a { color: #ccc; text-decoration: none; transition: 0.2s; }
+        .footer a { color: #EFE5CC; text-decoration: none; transition: 0.2s; }
         .footer a:hover { color: var(--gold); }
         .footer-grid {
             display: grid;
