@@ -422,31 +422,62 @@
   });
   if ($('file')) $('file').addEventListener('change', function (e) { setImage(e.target.files && e.target.files[0]); });
 
-  /* ---------- Micro : dictée gratuite du navigateur (Web Speech API, français) ---------- */
+  /* ---------- Micro : dictée navigateur + transcription serveur facultative ---------- */
   (function () {
-    var mic = $('mic'), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var mic = $('mic');
     if (!mic) return;
-    if (!SR) { mic.hidden = true; return; }
-    var rec = null, on = false, base = '';
-    function stop() { on = false; mic.classList.remove('rec'); mic.setAttribute('aria-pressed', 'false'); mic.setAttribute('aria-label', 'Dicter ton message'); }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var rec = null, recorder = null, stream = null, chunks = [], on = false, base = '';
+    var useRemote = false;
+    function state(active, label) {
+      on = active; mic.classList.toggle('rec', active);
+      mic.setAttribute('aria-pressed', active ? 'true' : 'false');
+      mic.setAttribute('aria-label', label || (active ? 'Arrêter la dictée' : 'Dicter ton message'));
+    }
+    function release() { if (stream) stream.getTracks().forEach(function(t){t.stop();}); stream=null; }
+    function transcribe(blob) {
+      if (!ENDPOINT) { showToast('Le service vocal XA IA n’est pas encore configuré. Tu peux écrire ton message.'); return; }
+      showToast('Audio reçu. Reconnaissance vocale en cours…');
+      fetch(ENDPOINT + '/transcribe', { method:'POST', headers:{'Content-Type':blob.type || 'audio/webm'}, body:blob })
+        .then(function(res){ if(!res.ok) throw new Error('transcription '+res.status); return res.json(); })
+        .then(function(data){
+          if (!data.text) throw new Error('transcription vide');
+          input.value = base + (base && !/\\s$/.test(base) ? ' ' : '') + data.text;
+          grow(); input.focus(); showToast('Transcription terminée. Vérifie le texte avant de l’envoyer.');
+        }).catch(function(){ showToast('La reconnaissance vocale distante n’est pas disponible. Tu peux réessayer ou écrire ton message.'); });
+    }
+    function startRemote() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        showToast('Enregistrement audio non pris en charge sur ce navigateur.'); return;
+      }
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+        stream=s; chunks=[]; base=input.value ? input.value.replace(/\\s+$/,'') : '';
+        var types=['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+        var mime=types.find(function(t){return MediaRecorder.isTypeSupported(t);}) || '';
+        recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+        recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+        recorder.onstop=function(){var blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});release();state(false);if(blob.size)transcribe(blob);};
+        recorder.start();state(true,'Arrêter l’enregistrement');showToast('Je t’écoute. Appuie de nouveau sur le micro pour terminer.');
+      }).catch(function(){release();state(false);showToast('Autorise le microphone dans les paramètres du navigateur.');});
+    }
     mic.addEventListener('click', function () {
-      if (on && rec) { try { rec.stop(); } catch (e) {} return; }
+      if (on) {
+        if (useRemote && recorder && recorder.state!=='inactive') recorder.stop();
+        else if (rec) { try { rec.stop(); } catch(e) {} }
+        return;
+      }
+      var lang=($('voice-language') && $('voice-language').value)||'snk';
+      useRemote = lang === 'snk';
+      if (useRemote) { startRemote(); return; }
+      if (!SR) { showToast('La dictée française n’est pas disponible sur ce navigateur.'); return; }
       try {
-        rec = new SR(); rec.lang = ($('voice-language') && $('voice-language').value) || 'snk'; rec.interimResults = true; rec.continuous = false;
-        base = input.value ? input.value.replace(/\s+$/, '') + ' ' : '';
-        rec.onresult = function (e) {
-          var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
-          input.value = base + t; grow();
-        };
-        rec.onerror = function (e) {
-          stop();
-          if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) showToast('Autorise le micro dans ton navigateur pour dicter.');
-          else if (e && e.error === 'no-speech') showToast('Je n’ai rien entendu. Réessaie.');
-          else if (e && (e.error === 'language-not-supported' || e.error === 'service-not-allowed')) showToast('La reconnaissance vocale soninké n’est pas prise en charge par ce navigateur. Choisis Français ou utilise le clavier.');
-        };
-        rec.onend = function () { stop(); input.focus(); };
-        rec.start(); on = true; mic.classList.add('rec'); mic.setAttribute('aria-pressed', 'true'); mic.setAttribute('aria-label', 'Arrêter la dictée');
-      } catch (e) { stop(); showToast('La dictée n’est pas disponible sur ce navigateur.'); }
+        rec=new SR();rec.lang=lang;rec.interimResults=true;rec.continuous=false;
+        base=input.value?input.value.replace(/\\s+$/,'')+' ':'';
+        rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;input.value=base+t;grow();};
+        rec.onerror=function(e){state(false);if(e&&e.error==='not-allowed')showToast('Autorise le micro dans ton navigateur.');else showToast('Dictée indisponible. Réessaie ou utilise le clavier.');};
+        rec.onend=function(){state(false);input.focus();};
+        rec.start();state(true);
+      }catch(e){state(false);showToast('La dictée française est indisponible.');}
     });
   })();
 
