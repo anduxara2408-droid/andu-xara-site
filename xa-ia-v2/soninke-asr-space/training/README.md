@@ -49,7 +49,7 @@ Le résultat de ce modèle spécialisé doit être comparé aux sorties Sonex et
 
 ## Construire la première base de travail textuelle
 
-Le corpus écrit existant contient des entrées issues de sources identifiées. Pour construire des exemples d'apprentissage contrôlés :
+Le corpus écrit existant contient des entrées issues de sources identifiées. Le générateur garde les graphies originales, les deux sens de traduction dans la même partition et regroupe les formes soninkées/françaises partagées pour éviter qu'un même mot exact apparaisse à la fois dans train et test. Les exemples restent « sourcés, non encore validés individuellement par un locuteur natif ». Pour construire des exemples d'apprentissage contrôlés :
 
 ~~~bash
 python build_text_dataset.py \
@@ -122,6 +122,6 @@ Au début, ne lance pas d'entraînement si tu n'as que quelques secondes de voix
 - Niveau 2 — lexique phonétique : confusions fréquentes, variantes orthographiques et dialectales conservées avec leur provenance.
 - Niveau 3 — adaptation acoustique : fine-tuning du wav2vec2 Soninké avec les corrections humaines.
 - Niveau 4 — compréhension : associer transcription, traduction/contextes et variantes; répondre seulement si le sens est suffisamment étayé.
-- Niveau 5 — voix XA·IA : tester la voix Soninké Mamadou déjà annoncée par Sonex. Si elle est insuffisante, préparer un corpus TTS séparé avec consentement explicite et entraîner une voix VITS/équivalente. L'ASR et le TTS sont deux modèles distincts et ne s'entraînent pas avec les mêmes étiquettes.
+- Niveau 5 — voix XA·IA : Sonex documente le Soninké parmi les langues prises en charge par Pāṇini TTS, mais précise que les voix natives de la plateforme ne couvrent que certaines langues. Pour un accent soninké local, la piste la plus crédible est un clonage ou un entraînement TTS à partir de voix de locuteurs natifs, avec consentement explicite. L'ASR et le TTS sont deux modèles distincts et ne s'entraînent pas avec les mêmes étiquettes.
 
 Ne jamais prétendre qu'une transcription est « comprise » parce qu'elle contient quelques mots du dictionnaire. La qualité se mesure sur des enregistrements tenus à l'écart et vérifiés par des locuteurs.
