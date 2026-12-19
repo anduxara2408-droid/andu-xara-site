@@ -2,6 +2,9 @@ User-agent: *
 Allow: /
 
 Disallow: /admin/
+Disallow: /xa-ia-
+Disallow: /xa-ia/
+Disallow: /xa-ia-v2/
 Disallow: /qrcodes/
 Disallow: /images/accueil/
 Disallow: /images/produits/
