@@ -265,8 +265,8 @@
       if (DIALOGUES[qn]) {
         var rs = DIALOGUES[qn].map(pick).filter(Boolean);
         var me = pick(raw);
-        return { type: 'dialogue', text: 'Voici la suite de l’échange, comme dans les leçons :',
-                 items: (me ? [me] : []).concat(rs), chips: ['Salutations', 'Faire un quiz'] };
+        return { type: 'dialogue', text: '',
+                 items: rs.slice(0, 1), chips: [] };
       }
 
       // Recherche (dans les deux sens)
