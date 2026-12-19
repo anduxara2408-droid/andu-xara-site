@@ -86,7 +86,7 @@ soninke-data/
     phrase-0002.wav
 ~~~
 
-Le manifeste doit contenir les colonnes audio, transcript, consent, speaker_id, split, dialect et locality. consent doit valoir yes pour qu'un fichier entre dans le jeu de données. split accepte train, validation ou test. En l'absence de split, les lignes vont uniquement dans train : le script ne mélange pas arbitrairement les voix pour fabriquer un faux test.
+Le manifeste doit contenir les colonnes audio, transcript, consent, coverage, speaker_id, split, dialect et locality. consent doit valoir yes et coverage doit valoir full pour qu'un fichier entre dans le jeu de données ASR. Les lignes où coverage vaut partial ou unknown sont automatiquement exclues : ne jamais entraîner l'audio complet avec une transcription qui ne couvre que le début. Pour utiliser un segment, découpe d'abord le fichier audio à la même fenêtre que le texte, puis marque coverage=full pour ce nouveau clip. split accepte train, validation ou test. En l'absence de split, les lignes vont uniquement dans train : le script ne mélange pas arbitrairement les voix pour fabriquer un faux test.
 
 ~~~bash
 python prepare_dataset.py \
@@ -97,8 +97,8 @@ python prepare_dataset.py \
 Exemple de ligne (avec un faux nom de fichier) :
 
 ~~~csv
-audio,transcript,consent,speaker_id,split,dialect,locality
-audio/phrase-0001.opus,"Salam aleykum, nke toxon ni ...",yes,locuteur-001,train,guidimakha,Ajar
+audio,transcript,consent,coverage,speaker_id,split,dialect,locality
+audio/phrase-0001.opus,"Salam aleykum, nke toxon ni ...",yes,full,locuteur-001,train,guidimakha,Ajar
 ~~~
 
 Ne mets jamais un nom civil, un numéro de téléphone ou l'audio d'une personne dans GitHub. Utilise un identifiant de locuteur non nominatif. Le consentement doit couvrir l'entraînement du modèle, pas seulement le test dans le laboratoire. Respecte toute demande de retrait.
