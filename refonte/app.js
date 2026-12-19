@@ -1,0 +1,51 @@
+const PRODUCTS=[
+{id:"azawad-bleu",name:"Azawad Bleu",category:"ensembles",price:600,description:"La pièce bleue signature. Une silhouette confortable et affirmée, relevée par le caractère de sa couleur.",images:["../images/produits/pull-bleu-01.jpg","../images/produits/pull-bleu-02.jpg","../images/produits/pull-bleu-03.jpg","../images/accueil/Bleu-broderie.JPEG"]},
+{id:"sahel-beige",name:"Sahel Beige",category:"ensembles",price:600,description:"Une nuance naturelle et une allure intemporelle, inspirées par les tons du Sahel.",images:["../images/produits/pull-beige-01.jpg","../images/produits/pull-beige-02.jpg","../images/second/beige-tshirt.jpeg"]},
+{id:"tagant-gris",name:"Tagant Gris",category:"ensembles",price:600,description:"Un essentiel gris, sobre et polyvalent, pensé pour accompagner le quotidien.",images:["../images/produits/pull-gris-01.jpg","../images/produits/pull-gris-02.jpg","../images/second/Tagant--noir.jpeg"]},
+{id:"tichitt-noir",name:"Tichitt Noir",category:"ensembles",price:600,description:"Le noir intemporel revisité dans une pièce au caractère affirmé.",images:["../images/produits/pull-noir-01.jpg","../images/produits/pull-noir-02.jpg","../images/produits/pull-noir-03.jpg","../images/second/Tichitt-Noir.jpeg"]},
+{id:"ouadane-noir",name:"Ouadane Noir",category:"tshirts",price:400,description:"Le t-shirt noir essentiel : une pièce simple, expressive et facile à porter.",images:["../images/second/Ouadane-Noir-1.jpeg","../images/second/Ouadane-Noir-2.jpeg","../images/second/Ouadane-Noir-3.jpeg","../images/produits/tshirt-noir-01.png"]}
+];
+const money=n=>new Intl.NumberFormat("fr-FR").format(n)+" MRU";
+const grid=document.querySelector("#product-grid"),cartCount=document.querySelector("#cart-count");let activeProduct=null;
+const readCart=()=>{try{return JSON.parse(localStorage.getItem("panier")||"[]")}catch{return[]}};
+const saveCart=cart=>{localStorage.setItem("panier",JSON.stringify(cart));renderCart()};
+let visibleProducts=[],photoTimer=null;function stopPhotoRotation(){if(photoTimer){clearInterval(photoTimer);photoTimer=null}}function startPhotoRotation(){stopPhotoRotation();photoTimer=setInterval(()=>{if(document.hidden||document.body.classList.contains("modal-open"))return;grid.querySelectorAll(".product-image[data-product]").forEach(box=>{const p=PRODUCTS.find(item=>item.id===box.dataset.product),img=box.querySelector("img");if(!p||!img||p.images.length<2)return;const next=((Number(box.dataset.photoIndex)||0)+1)%p.images.length;img.classList.add("photo-changing");window.setTimeout(()=>{img.src=p.images[next];img.onload=()=>img.classList.remove("photo-changing");},180);box.dataset.photoIndex=String(next)})},4000)}function renderProducts(filter="all"){visibleProducts=filter==="all"?PRODUCTS:PRODUCTS.filter(p=>p.category===filter);grid.innerHTML=visibleProducts.map(p=>`<article class="product-card"><div class="product-image" data-product="${p.id}" data-photo-index="0"><img src="${p.images[0]}" alt="${p.name}" loading="lazy"><span class="product-tag">${p.category==="tshirts"?"T-SHIRT":"ENSEMBLE"}</span></div><div class="product-meta"><div><h3>${p.name}</h3><p>TAILLES S · M · L · XL</p></div><span class="product-price">${money(p.price)}</span></div><div class="product-actions"><button data-product="${p.id}">Découvrir la pièce ↗</button><button data-add="${p.id}">Ajouter +</button></div></article>`).join("");initScrollReveal();startPhotoRotation()}
+function openProduct(id){activeProduct=PRODUCTS.find(p=>p.id===id);if(!activeProduct)return;stopPhotoRotation();const image=document.querySelector("#modal-image"),thumbs=document.querySelector("#modal-thumbs");image.src=activeProduct.images[0];image.alt=activeProduct.name;thumbs.innerHTML=activeProduct.images.map((src,i)=>`<button type="button" class="modal-thumb${i===0?" active":""}" data-image-index="${i}" aria-label="Voir la photo ${i+1} de ${activeProduct.name}"><img src="${src}" alt=""></button>`).join("");document.querySelector("#modal-title").textContent=activeProduct.name;document.querySelector("#modal-description").textContent=activeProduct.description;document.querySelector("#modal-price").textContent=money(activeProduct.price);document.body.classList.add("modal-open");document.querySelector("#product-modal").setAttribute("aria-hidden","false")}
+function addProduct(p,size="M"){if(!p)return;const cart=readCart(),item=cart.find(i=>i.id===p.id&&i.taille===size);if(item)item.quantite=(item.quantite||1)+1;else cart.push({id:p.id,nom:p.name,prix:p.price,taille:size,quantite:1,image:p.images[0]});saveCart(cart)}
+function renderCart(){const cart=readCart();cartCount.textContent=cart.reduce((s,i)=>s+(Number(i.quantite)||1),0);const target=document.querySelector("#cart-items");if(!cart.length)target.innerHTML='<p class="empty-cart">Votre panier est encore vide.</p>';else target.innerHTML=cart.map((i,index)=>`<div class="cart-line"><img src="${i.image}" alt=""><div class="cart-line-info"><strong>${i.nom}</strong><small>Taille : ${i.taille||"—"}</small><div class="cart-quantity"><button type="button" data-cart-action="minus" data-index="${index}" aria-label="Diminuer la quantité">−</button><span>${i.quantite||1}</span><button type="button" data-cart-action="plus" data-index="${index}" aria-label="Augmenter la quantité">＋</button></div><small class="cart-line-price">${money(i.prix*(i.quantite||1))}</small></div><button type="button" class="cart-remove" data-cart-action="remove" data-index="${index}" aria-label="Retirer ${i.nom} du panier">Retirer ×</button></div>`).join("");document.querySelector("#cart-total").textContent=money(cart.reduce((s,i)=>s+i.prix*(i.quantite||1),0))}
+document.querySelector("#cart-items").addEventListener("click",e=>{const button=e.target.closest("[data-cart-action]");if(!button)return;const index=Number(button.dataset.index),cart=readCart(),item=cart[index];if(!item)return;const action=button.dataset.cartAction;if(action==="remove")cart.splice(index,1);else if(action==="plus")item.quantite=(Number(item.quantite)||1)+1;else if(action==="minus"){item.quantite=(Number(item.quantite)||1)-1;if(item.quantite<=0)cart.splice(index,1)}saveCart(cart)});
+function closeCart(){document.body.classList.remove("cart-open");document.querySelector("#cart-drawer").setAttribute("aria-hidden","true")}
+grid.addEventListener("click",e=>{const add=e.target.closest("[data-add]"),view=e.target.closest("[data-product]");if(add){addProduct(PRODUCTS.find(p=>p.id===add.dataset.add));document.body.classList.add("cart-open");document.querySelector("#cart-drawer").setAttribute("aria-hidden","false")}else if(view)openProduct(view.dataset.product)});
+document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderProducts(b.dataset.filter)}));
+
+document.querySelector("#modal-thumbs").addEventListener("click",e=>{const button=e.target.closest("[data-image-index]");if(!button||!activeProduct)return;const index=Number(button.dataset.imageIndex),image=document.querySelector("#modal-image");image.src=activeProduct.images[index];document.querySelectorAll(".modal-thumb").forEach((b,i)=>b.classList.toggle("active",i===index))});
+document.querySelector("#modal-add").addEventListener("click",()=>{if(activeProduct){addProduct(activeProduct,document.querySelector("#modal-size").value);document.body.classList.remove("modal-open");document.body.classList.add("cart-open");document.querySelector("#cart-drawer").setAttribute("aria-hidden","false")}});
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{document.body.classList.remove("modal-open");startPhotoRotation()}));
+document.querySelector(".cart-trigger").addEventListener("click",()=>{document.body.classList.add("cart-open");document.querySelector("#cart-drawer").setAttribute("aria-hidden","false")});
+document.querySelector("#cart-close").addEventListener("click",closeCart);document.querySelector("#cart-backdrop").addEventListener("click",closeCart);
+const menuButton=document.querySelector(".menu-toggle"),mainNav=document.querySelector(".main-nav");
+function setMenu(open){mainNav.classList.toggle("open",open);menuButton.setAttribute("aria-expanded",String(open));menuButton.setAttribute("aria-label",open?"Fermer le menu":"Ouvrir le menu");}
+menuButton.addEventListener("click",()=>setMenu(menuButton.getAttribute("aria-expanded")!=="true"));
+mainNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setMenu(false)));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){setMenu(false);closeCart();document.body.classList.remove("modal-open");}});
+document.addEventListener("click",e=>{if(!mainNav.contains(e.target)&&!menuButton.contains(e.target))setMenu(false);});
+/* Apparitions progressives : également réactivées après chaque filtre produit. */
+let revealObserver=null;
+function initScrollReveal(){
+  if(!("IntersectionObserver" in window)||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  if(!revealObserver)revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    entry.target.classList.add("is-visible");
+    revealObserver.unobserve(entry.target);
+  }),{threshold:.12,rootMargin:"0px 0px -7% 0px"});
+  const targets=document.querySelectorAll(".hero-shop-copy,.collection-head,.collection-tools,.product-card,.studio-strip-image,.studio-strip-copy,.xa-entry,.footer-main>div,.footer-bottom");
+  targets.forEach((el,index)=>{
+    if(el.classList.contains("scroll-reveal"))return;
+    el.classList.add("scroll-reveal");
+    if(el.classList.contains("product-card"))el.style.setProperty("--reveal-delay",((index%3)*90)+"ms");
+    revealObserver.observe(el);
+  });
+}
+
+document.querySelector("#year").textContent=new Date().getFullYear();renderProducts();renderCart();
+
