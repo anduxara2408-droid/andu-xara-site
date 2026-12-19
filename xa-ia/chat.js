@@ -466,10 +466,15 @@
         showToast('Autorise le microphone dans les paramètres du navigateur.');
       });
     }
-    function processVoice(blob) {
-      if (!voiceSession || !ENDPOINT) return;
-      showToast('Je t’écoute…');
-      fetch(ENDPOINT + '/transcribe', {
+    function latinTranscript(text) {
+      var value = String(text || '').trim();
+      if (!value || !/[A-Za-zÀ-ÖØ-öø-ÿɲŋ]/.test(value)) return false;
+      // Le Soninké de XA·IA s'écrit en alphabet latin. Une sortie en arabe,
+      // ourdou, devanagari ou autre écriture déclenche un second moteur.
+      return !/[^\u0020-\u024F\u0250-\u02AF\u1E00-\u1EFF\u2000-\u206F0-9]/.test(value);
+    }
+    function transcribeWith(route, blob) {
+      return fetch(ENDPOINT + route, {
         method:'POST',
         headers:{'Accept':'application/json','Content-Type':(blob.type || 'audio/webm').split(';')[0]},
         body:blob
@@ -477,14 +482,33 @@
         return res.json().catch(function(){return {};}).then(function(data){
           if(!res.ok) {
             var code=Number(data.provider_status||res.status);
-            if(code===402) throw new Error('Le crédit gratuit de reconnaissance vocale est épuisé.');
-            if(code===401) throw new Error('La clé du service vocal est invalide.');
-            throw new Error('Je n’ai pas pu comprendre cet audio. Réessaie en parlant plus près du micro.');
+            if(code===402) throw new Error('Le crédit gratuit de reconnaissance Sonex est épuisé.');
+            if(code===401) throw new Error('La clé du service Sonex est invalide.');
+            throw new Error(data.message || 'transcription_'+res.status);
           }
+          if(!data.text) throw new Error('Aucune phrase reconnue.');
           return data;
         });
+      });
+    }
+    function whisperFallback() {
+      showToast('Deuxième moteur de reconnaissance…');
+      return transcribeWith('/transcribe/whisper', blob).then(function(data){
+        if(!latinTranscript(data.text)) throw new Error('Les moteurs n’ont pas reconnu une phrase en alphabet soninké. Répète lentement, s’il te plaît.');
+        data.engine = data.engine || 'Whisper — secours';
+        data.used_fallback = true;
+        return data;
+      });
+    }
+    function processVoice(blob) {
+      if (!voiceSession || !ENDPOINT) return;
+      showToast('Je t’écoute…');
+      transcribeWith('/transcribe', blob).then(function(data){
+        if (latinTranscript(data.text)) return data;
+        return whisperFallback();
+      }, function(){
+        return whisperFallback();
       }).then(function(data){
-        if(!data.text) throw new Error('Je n’ai pas entendu de phrase claire. Réessaie.');
         if(!voiceSession) return;
         return send(data.text,{voice:true,language:voiceLang}).then(function(reply){
           if(!voiceSession) return;
