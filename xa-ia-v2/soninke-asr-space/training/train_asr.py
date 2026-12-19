@@ -149,7 +149,7 @@ def main() -> int:
         train_dataset=tokenized["train"],
         eval_dataset=tokenized.get("validation"),
         data_collator=CTCDataCollator(processor),
-        compute_metrics=compute_metrics if has_validation else None,
+        compute_metrics=compute_metrics,
         tokenizer=processor.tokenizer,
     )
 
