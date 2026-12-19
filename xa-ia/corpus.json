@@ -4211,6 +4211,38 @@
       "Présenter les variantes côte à côte lorsqu'elles sont attestées et expliquer les différences d'orthographe ou de prononciation.",
       "En cas d'ambiguïté, demander le pays ou la variante souhaitée au lieu de deviner."
     ],
-    "current_coverage_note": "Les 507 entrées existantes proviennent de trois ressources mais ne portent pas encore d'étiquettes régionales individuelles. Elles constituent une base de départ, pas une couverture validée et équilibrée des trois variantes."
+    "current_coverage_note": "Les 507 entrées existantes proviennent de trois ressources mais ne portent pas encore d'étiquettes régionales individuelles. Elles constituent une base de départ, pas une couverture validée et équilibrée des trois variantes.",
+    "model": {
+      "primary_axis": "groupes dialectaux Est/Ouest et zones locales, pas les frontières nationales",
+      "west_examples": [
+        "Gadyaga (Mali et Sénégal)",
+        "Guidimakha (Mali et Mauritanie)"
+      ],
+      "east_examples": [
+        "Khanyaga (Mali)"
+      ],
+      "special_case": "Kaédi (Mauritanie) est décrit dans la littérature consultée comme une variété de l'Est influencée par l'Ouest; ne pas classer automatiquement par pays.",
+      "orthography": "Documenter ñ/ɲ, ŋ, f/h, x/q et les morphèmes du pluriel; distinguer variation phonétique, variation dialectale et simple choix graphique."
+    },
+    "sources": [
+      {
+        "id": "cnrs-lgidf",
+        "title": "Soninké — Langues et Grammaires du Monde dans l’Espace Francophone",
+        "url": "https://lgidf.cnrs.fr/node/25",
+        "note": "Absence de variété standard; intercompréhension entre variétés; description basée sur le Kingui (Mali)."
+      },
+      {
+        "id": "galtier-2013",
+        "title": "Gérard Galtier, Les nouveaux sites Internet de la communauté soninké et la standardisation de la langue, Mandenkan 50 (2013)",
+        "url": "https://journals.openedition.org/mandenkan/231",
+        "note": "Variantes régionales, orthographes, Gadyaga, Guidimakha, Khanyaga et Kaédi."
+      },
+      {
+        "id": "ogorodnikova-2023",
+        "title": "Darya Ogorodnikova, Soninke Ajami Manuscripts and Islamic Education (2023)",
+        "url": "https://ediss.sub.uni-hamburg.de/bitstream/ediss/10159/1/Ogorodnikova_thesis_March2023.pdf",
+        "note": "Contexte linguistique et géographique du soninké."
+      }
+    ]
   }
 }
