@@ -28,6 +28,8 @@ button.secondary{background:#d7e0ef;color:#142A4F}button:disabled{opacity:.5;cur
 <input id="audio" type="file" accept="audio/*,.opus" capture="user">
 <label for="reference">Référence de départ — tes paroles</label>
 <textarea id="reference" rows="3">Salam aleykum XA·IA, nke toxon ni Cheikhou Diabira, nga bakka Mauritanie lenki, nga Allah tigiti gana.</textarea>
+<label style="display:flex;align-items:center;gap:10px;font-weight:500"><input id="fullReference" type="checkbox" style="width:auto"> Cette référence correspond à la totalité de l'enregistrement</label>
+<p class="muted">Pour ton audio actuel, la référence ne couvre que le début : les transcriptions seront comparées, mais aucun WER/CER trompeur ne sera calculé.</p>
 <button id="run">Comparer Sonex et Whisper</button>
 <div id="status" class="status" role="status">En attente d’un enregistrement.</div>
 <div class="results">
@@ -96,16 +98,18 @@ async function callAsr(path,blob){
 }
 function showEngine(name,data,reference){
   $(name).textContent=data.text;
-  const m=metrics(reference,data.text);
-  $(name+'Metric').textContent=(m.wer===null?'WER indisponible':'WER '+m.wer+' %')+' · '+(m.cer===null?'CER indisponible':'CER '+m.cer+' %')+' · '+m.word_errors+'/'+m.reference_words+' erreurs mot';
+  const m=$('fullReference').checked?metrics(reference,data.text):null;
+  $(name+'Metric').textContent=m
+    ? (m.wer===null?'WER indisponible':'WER '+m.wer+' %')+' · '+(m.cer===null?'CER indisponible':'CER '+m.cer+' %')+' · '+m.word_errors+'/'+m.reference_words+' erreurs mot'
+    : 'WER/CER non calculés : référence possiblement partielle';
   $(name+'Status').textContent='Moteur : '+(data.engine||name)+' · '+(data.detected_language||'langue non déclarée');
-  lastOutputs[name]={...data,metrics:m};
+  lastOutputs[name]={...data,metrics:m,reference_coverage:m?'complete':'partial_or_unknown'};
 }
 $('run').addEventListener('click',async()=>{
   const f=fileInput.files&&fileInput.files[0];
   if(!f){$('status').textContent='Choisis un enregistrement audio.';return}
   if(f.size>10*1024*1024){$('status').textContent='Maximum autorisé : 10 Mo.';return}
-  const ref=$('reference').value.trim();$('corrected').value=ref;
+  const ref=$('reference').value.trim();
   $('run').disabled=true;$('status').textContent='Test 1/2 : reconnaissance Sonex…';
   for(const id of ['sonex','whisper']){$(id).textContent='En cours…';$(id+'Metric').textContent='WER / CER : calcul en attente';$(id+'Status').textContent='Test en cours'}
   lastOutputs={};
