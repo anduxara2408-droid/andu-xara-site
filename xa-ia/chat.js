@@ -500,7 +500,7 @@
     function greeting(language) {
       return language === 'fr'
         ? 'Bonjour, je suis XA IA, l’assistant vocal d’Andu-Xara. Tu peux me parler naturellement. Je t’écoute.'
-        : 'Salaamu aleykum! XA IA. N wa Soninke n mukku fonne. An moxo?';
+        : 'Salaamu aleykum! N toxo XA IA. An moxo?';
     }
     mic.addEventListener('click',function(){
       if (voiceSession) {
