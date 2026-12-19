@@ -349,8 +349,19 @@ async function transcribeAudio(request, env, cors) {
     return json({ error: 'voice_upstream' }, 502, cors);
   }
   if (!upstream.ok) {
-    const status = upstream.status === 402 ? 402 : upstream.status === 429 ? 429 : 502;
-    return json({ error: 'transcription_failed', provider_status: upstream.status }, status, cors);
+    const providerStatus = upstream.status;
+    const rawError = await upstream.text().catch(() => '');
+    let providerMessage = '';
+    try {
+      const parsed = JSON.parse(rawError);
+      const detail = parsed && (parsed.message || parsed.error || parsed.detail || parsed.description);
+      providerMessage = typeof detail === 'string' ? detail.slice(0, 180) : '';
+    } catch (_) {
+      providerMessage = rawError.replace(/\s+/g, ' ').slice(0, 180);
+    }
+    console.warn('[XA voice] transcription provider status:', providerStatus);
+    const status = providerStatus === 429 ? 429 : 502;
+    return json({ error: 'transcription_failed', provider_status: providerStatus, provider_message: providerMessage }, status, cors);
   }
   const data = await upstream.json().catch(() => null);
   if (!data || typeof data.text !== 'string') return json({ error: 'transcription_response' }, 502, cors);
@@ -380,6 +391,55 @@ async function synthesizeSpeech(request, env, cors) {
     status: 200,
     headers: { ...cors, 'Content-Type': upstream.headers.get('Content-Type') || 'audio/mpeg', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* Diagnostic vocal privé : vérifie Sonex sans exposer la clé API       */
+/* ------------------------------------------------------------------ */
+async function voiceDiagnostic(request, env, cors) {
+  const supplied = request.headers.get('X-Voice-Diagnostic') || '';
+  if (!env.VOICE_DIAG_TOKEN || supplied !== env.VOICE_DIAG_TOKEN) return json({ error: 'not_found' }, 404, cors);
+  if (!env.SONEX_API_KEY) return json({ configured: false, error: 'voice_not_configured' }, 200, cors);
+  const headers = { 'Authorization': 'Bearer ' + env.SONEX_API_KEY };
+  async function getJson(path) {
+    try {
+      const response = await fetch('https://api.sonexlabs.com' + path, { headers });
+      const raw = await response.text();
+      let data = null; try { data = JSON.parse(raw); } catch (_) {}
+      return { status: response.status, ok: response.ok, data: data };
+    } catch (e) {
+      return { status: 0, ok: false, error: 'network' };
+    }
+  }
+  const [balance, voices] = await Promise.all([getJson('/v1/balance'), getJson('/v1/voices')]);
+  const voiceRows = Array.isArray(voices.data) ? voices.data : (voices.data && (voices.data.voices || voices.data.data || voices.data.items)) || [];
+  const soninkeVoices = voiceRows.filter((v) => {
+    const names = [v.language].concat(Array.isArray(v.languages) ? v.languages : []).filter(Boolean).join(' ').toLowerCase();
+    return names.includes('soninke') || names.includes('snk');
+  }).map((v) => ({ id: v.id, name: v.name, language: v.language || null, languages: v.languages || [], type: v.type || null, provider: v.provider || null }));
+  let ttsProbe = { status: 0, ok: false };
+  try {
+    const probe = await fetch('https://api.sonexlabs.com/v1/speech', {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'An moxo? Ma jam.', ...(env.SONEX_VOICE_ID ? { voice_id: env.SONEX_VOICE_ID } : {}), language: 'auto', output_format: 'mp3', speed: 0.92, sample_rate: 24000 })
+    });
+    const fallback = probe.headers.get('X-Voice-Fallback');
+    const type = probe.headers.get('Content-Type') || '';
+    const bytes = probe.ok ? (await probe.arrayBuffer()).byteLength : 0;
+    const errorText = probe.ok ? '' : (await probe.text().catch(() => '')).slice(0, 160);
+    ttsProbe = { status: probe.status, ok: probe.ok, content_type: type, bytes, voice_fallback: fallback, fallback_reason: probe.headers.get('X-Voice-Fallback-Reason') || null, error: errorText || null };
+  } catch (e) {
+    ttsProbe = { status: 0, ok: false, error: 'network' };
+  }
+  const credits = balance.data && Array.isArray(balance.data.credits) ? balance.data.credits.map((c) => ({ service: c.service, available: c.available, next_expiry: c.next_expiry || null })) : [];
+  return json({
+    configured: true,
+    balance: { status: balance.status, ok: balance.ok, currency: balance.data && balance.data.wallet && balance.data.wallet.currency || null, wallet_balance: balance.data && balance.data.wallet && balance.data.wallet.balance != null ? balance.data.wallet.balance : null, credits },
+    voices: { status: voices.status, ok: voices.ok, total: voiceRows.length, soninke: soninkeVoices },
+    voice_id_configured: !!env.SONEX_VOICE_ID,
+    tts_probe: ttsProbe
+  }, 200, cors);
 }
 
 /* ------------------------------------------------------------------ */
@@ -584,6 +644,7 @@ export default {
     }
     if (path === '/contribute' && request.method === 'POST') return contribute(request, env, cors);
     if (path === '/transcribe' && request.method === 'POST') return transcribeAudio(request, env, cors);
+    if (path === '/internal/voice-diagnostic' && request.method === 'GET') return voiceDiagnostic(request, env, cors);
     if (path === '/speech' && request.method === 'POST') return synthesizeSpeech(request, env, cors);
     if (path.startsWith('/admin/')) return admin(request, env, cors, path);
     if ((path === '/' || path === '/chat') && request.method === 'POST') return chat(request, env, ctx, cors);
