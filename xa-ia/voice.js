@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var LANG = 'snk';
+  var VOICE_ENABLED = false; // Réactivation après validation native de la reconnaissance et de la synthèse.
   var voices = [];
   var toast = document.getElementById('toast');
   function notice(message) {
@@ -69,8 +70,10 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'soninke-speak';
-      btn.textContent = '▶ Écouter';
-      btn.setAttribute('aria-label', 'Écouter cette phrase en soninké');
+      btn.textContent = 'Voix bientôt disponible';
+      btn.disabled = true;
+      btn.setAttribute('aria-label', 'Voix bientôt disponible : lecture soninké en préparation');
+      if (!VOICE_ENABLED) { node.insertAdjacentElement('afterend', btn); return; }
       btn.addEventListener('click', function () {
         speak(node.textContent).catch(function (err) {
           notice(err && err.message === 'voice_fallback'
@@ -101,7 +104,10 @@
       if (bubble.dataset.replyVoiceReady) return;
       bubble.dataset.replyVoiceReady = '1';
       var btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'soninke-speak'; btn.textContent = '▶ Écouter la réponse';
+      btn.type = 'button'; btn.className = 'soninke-speak'; btn.textContent = 'Voix bientôt disponible';
+      btn.disabled = true;
+      if (!VOICE_ENABLED) { bubble.appendChild(btn); return; }
+      btn.textContent = '▶ Écouter la réponse';
       btn.addEventListener('click', function () {
         if (!endpoint) { notice('La voix XA IA n’est pas encore configurée sur le serveur.'); return; }
         var text = replySpeechText(bubble);
