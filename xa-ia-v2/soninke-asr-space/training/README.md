@@ -28,6 +28,25 @@ Modèle de départ : https://huggingface.co/basaltedr/wav2vec2-soninke
 - manifest.example.csv : structure attendue.
 
 
+
+## Tester immédiatement le modèle Soninké sur l'ordinateur
+
+Ce script permet d'essayer le modèle acoustique Soninké sans Hugging Face Space ni serveur payant. Il télécharge environ 1,26 Go de poids au premier lancement ; un processeur suffit, mais le traitement sera plus lent qu'avec un GPU.
+
+~~~bash
+python local_transcribe.py /chemin/vers/ton-audio.opus --device cpu
+~~~
+
+Avec un GPU NVIDIA configuré :
+
+~~~bash
+python local_transcribe.py /chemin/vers/ton-audio.opus --device cuda
+~~~
+
+N'ajoute `--reference` que si la phrase donnée couvre la totalité de l'enregistrement. Pour un audio dont seul le début est transcrit, garde la référence hors du calcul du WER.
+
+Le résultat de ce modèle spécialisé doit être comparé aux sorties Sonex et Whisper du laboratoire. Son WER annoncé par l'auteur (18,29 %) provient de son propre jeu de validation et ne prédit pas sa précision sur toutes les variantes ni sur les enregistrements d'Andu-Xara.
+
 ## Construire la première base de travail textuelle
 
 Le corpus écrit existant contient des entrées issues de sources identifiées. Pour construire des exemples d'apprentissage contrôlés :
