@@ -19,7 +19,7 @@
  * (xa-ia/corpus.json) et produit worker/xa-ia-worker.js, prêt à coller dans Cloudflare.
  */
 
-const VERIFIED = /*__CORPUS__*/ [];
+const DOCUMENTED = /*__CORPUS__*/ [];
 const DIALECT_REFERENCE = /*__DIALECT__*/ [];
 
 const DEFAULT_ORIGINS = [
@@ -87,7 +87,7 @@ POLITIQUE DES TROIS VARIANTES
 - Raisonne d'abord à partir des groupes et zones linguistiques documentés (parlers de l'Est et de l'Ouest, régions et localités), car des zones soninké traversent les frontières nationales.
 - Repères documentés : Gadyaga (Mali et Sénégal) et Guidimakha (Mali et Mauritanie) sont décrits comme des zones de soninké de l'Ouest; Khanyaga au Mali comme une zone de l'Est. Kaédi en Mauritanie est décrit dans une étude comme une variété de l'Est influencée par l'Ouest. Ne généralise pas ces exemples à tout un pays.
 - Compare les formes lexicales, phonétiques, morphologiques et orthographiques sans les fusionner. Surveille notamment f/h, x/q, ñ/ɲ, ŋ et les marques du pluriel.
-- Les 507 entrées actuelles ne sont pas individuellement étiquetées par région. Ne leur attribue donc aucune provenance régionale sans preuve.
+- Les 507 entrées actuelles proviennent de sources documentaires et ne sont pas toutes validées individuellement par des locuteurs natifs ; elles ne sont pas non plus individuellement étiquetées par région. Ne leur attribue donc aucune provenance régionale ni validation native sans preuve.
 - Lorsqu'une forme est attestée mais que sa région n'est pas documentée, indique « forme attestée, région non confirmée ».
 - Lorsque plusieurs variantes sont documentées, présente-les côte à côte, en précisant les zones uniquement si elles sont établies.
 - Si l'origine d'une forme est importante et ambiguë, demande la localité ou la région de la personne. Respecte ensuite sa forme sans la corriger vers une autre.
@@ -253,7 +253,7 @@ async function contribute(request, env, cors) {
   if (spammy(son) || spammy(fr) || spammy(note)) return json({ error: 'spam' }, 400, cors);
 
   const id = (await sha(normS(son) + '|' + norm(fr))).slice(0, 16);
-  const known = VERIFIED.some((e) => normS(e[0]) === normS(son) && norm(e[1]) === norm(fr));
+  const known = DOCUMENTED.some((e) => normS(e[0]) === normS(son) && norm(e[1]) === norm(fr));
   const approved = await loadApproved(env, true);
   if (known || approved.some((r) => r.id === id || (normS(r.son) === normS(son) && norm(r.fr) === norm(fr)))) return json({ ok: true, status: 'known' }, 200, cors);
   if (await env.XA_KV.get('x:' + id)) return json({ ok: true, status: 'received' }, 200, cors);
@@ -514,16 +514,16 @@ async function systemParts(p, env) {
   const approved = await loadApproved(env);
   const extra = approved.map((r) => [r.son, r.fr]);
   const parts = [
-    { type: 'text', text: SYSTEM + (p.language ? '\nMODE VOCAL : contexte lexical limité aux extraits pertinents ci-dessous. Ne reproduis pas le dictionnaire complet.\n' : '\nLISTE VÉRIFIÉE (soninké = français)\n' + listBlock(VERIFIED)), cache_control: { type: 'ephemeral' } },
+    { type: 'text', text: SYSTEM + (p.language ? '\nMODE VOCAL : contexte lexical limité aux extraits pertinents ci-dessous. Ne reproduis pas le dictionnaire complet.\n' : '\nCORPUS DOCUMENTAIRE (soninké = français ; sources identifiées, sans validation native individuelle systématique)\n' + listBlock(DOCUMENTED)), cache_control: { type: 'ephemeral' } },
   ];
   const q = p.messages.slice(-2).map((m) => m.content).join(' ');
-  const near = rank(q, VERIFIED.concat(extra), 24);
+  const near = rank(q, DOCUMENTED.concat(extra), 24);
   const dialectNear = rank(q, DIALECT_REFERENCE, 12);
   let dyn = '';
   if (dialectNear.length) dyn += '\nRÉFÉRENTIEL COMPARATIF DES VARIANTES (exemples publiés et localisés; ne pas généraliser au-delà des localités indiquées)\n' + listBlock(dialectNear) + '\n';
-  if (extra.length && !p.language) dyn += '\nMOTS ET PHRASES VALIDÉS PAR LA COMMUNAUTÉ (à utiliser comme la liste vérifiée)\n' + listBlock(extra.slice(-300)) + '\n';
+  if (extra.length && !p.language) dyn += '\nCONTRIBUTIONS ACCEPTÉES PAR L'ÉQUIPE (leur statut linguistique dépend des validations enregistrées)\n' + listBlock(extra.slice(-300)) + '\n';
   if (near.length) dyn += '\nENTRÉES LES PLUS PROCHES DE LA QUESTION\n' + listBlock(near) + '\n';
-  if (p.extracts && p.extracts.length) dyn += '\nEXTRAITS TROUVÉS PAR LE SITE (même statut que la liste vérifiée)\n' + p.extracts.join('\n') + '\n';
+  if (p.extracts && p.extracts.length) dyn += '\nEXTRAITS DOCUMENTAIRES TROUVÉS PAR LE SITE (ils ne constituent pas une validation native)\n' + p.extracts.join('\n') + '\n';
   dyn += p.turn === 0 ? POLICY_FIRST : POLICY_NEXT;
   if (p.language === 'snk') dyn += '\nMODE CONVERSATION VOCALE — SONINKÉ : réponds uniquement en soninké, naturellement et directement. Écris uniquement avec l’alphabet latin soninké ; n’utilise jamais de caractères arabes, ourdous, devanagari ou d’une autre écriture. Ne réponds jamais en français, en anglais, en arabe ou dans une autre langue. N’ajoute aucune traduction française. IMPORTANT : le message reçu peut être une transcription automatique erronée de la voix. Avant de répondre, vérifie silencieusement que le texte est réellement compatible avec le soninké et le contexte. Si le texte est manifestement dans une autre langue (par exemple cebuano, hindi, anglais, français) ou dans une écriture étrangère, ne réponds pas à son contenu, ne le traduis pas et ne l’imite pas : demande simplement à la personne de répéter lentement en soninké. Si le texte est trop court ou ambigu pour identifier la langue, demande aussi de répéter au lieu de deviner. Ne prétends jamais avoir compris une transcription douteuse. N’invente pas de mots : utilise les formes attestées et reste bref.\n';
   if (p.language === 'fr') dyn += '\nMODE CONVERSATION VOCALE — FRANÇAIS : réponds uniquement en français naturel. Ne change pas vers le soninké, sauf si la personne le demande explicitement.\n';
