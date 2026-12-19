@@ -228,8 +228,8 @@
       if (/^(bonjour|bonsoir|salut|salam|coucou|hello|hey|bonne journee)( .*)?$/.test(qn) && qt.length <= 4) {
         var g = hour < 12 ? 'An wuyi jam' : hour < 18 ? 'Lella' : 'Sunka';
         var a = pick('Salaamu aleykum'), b = pick(g), c = pick('An moxo?');
-        return { type: 'greeting', text: 'Salaamu aleykum ! Voici comment saluer, selon l’heure de la journée :',
-                 items: [a, b, c].filter(Boolean), chips: ['Ma jam', 'Apprendre les salutations', 'Faire un quiz'] };
+        return { type: 'greeting', text: 'Bonjour ! Comment puis-je t’aider aujourd’hui ?',
+                 items: [], chips: [] };
       }
       // Qui es-tu / aide
       if (/^(qui es tu|tu es qui|que sais tu faire|que peux tu faire|aide|aide moi|help|comment ca marche|a quoi tu sers)$/.test(qn)) {
