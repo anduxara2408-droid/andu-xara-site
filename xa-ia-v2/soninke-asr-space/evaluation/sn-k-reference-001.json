@@ -2,9 +2,8 @@
   "id": "snk-reference-001",
   "language": "snk",
   "language_name": "Soninke",
-  "speaker_label": "Cheikhou Diabira",
   "recording": {
-    "filename": "PTT-20261219-WA0006.opus",
+    "filename": "local-audio-sample-001.opus",
     "duration_seconds": 30.5,
     "recorded_date": "2026-12-19",
     "status": "user-provided-audio"
@@ -20,8 +19,15 @@
   },
   "evaluation": {
     "status": "reference-created-awaiting-asr-output",
-    "compare_engines": ["sonex", "cloudflare-whisper-large-v3-turbo"],
-    "metrics": ["word_error_rate", "character_error_rate"],
+    "compare_engines": [
+      "sonex",
+      "cloudflare-whisper-large-v3-turbo"
+    ],
+    "metrics": [
+      "word_error_rate",
+      "character_error_rate"
+    ],
     "notes": "Do not treat this reference as a model transcription. Preserve the speaker's spelling and wording until reviewed; compare ASR outputs against this speaker-provided reference."
-  }
+  },
+  "speaker_id": "speaker-001"
 }
