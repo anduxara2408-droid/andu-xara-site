@@ -20,7 +20,7 @@ button.secondary{background:#d7e0ef;color:#142A4F}button:disabled{opacity:.5;cur
 <body><main>
 <p class="eyebrow">ANDU-XARA · XA·IA V2</p>
 <h1>Laboratoire d’apprentissage Soninké</h1>
-<p>Un seul enregistrement est testé par plusieurs moteurs. Les transcriptions brutes sont comparées à une référence corrigée par un locuteur. L’audio n’est pas enregistré par cette page.</p>
+<p>Un seul enregistrement est testé par plusieurs moteurs. Les transcriptions sont comparées à une référence corrigée. L’audio est transmis à Sonex et/ou Cloudflare pour traitement ; cette page ne l’ajoute pas à un jeu de données. Évite les paroles confidentielles.</p>
 
 <section class="panel">
 <h2>1. Comparer la reconnaissance vocale</h2>
@@ -43,6 +43,8 @@ button.secondary{background:#d7e0ef;color:#142A4F}button:disabled{opacity:.5;cur
 <p>La correction finale vient du locuteur, pas d’un autre moteur. Les lettres soninké comme ñ/ɲ et ŋ sont conservées pendant l’évaluation.</p>
 <label for="corrected">Transcription correcte après écoute</label>
 <textarea id="corrected" rows="3" placeholder="Corrige ici uniquement les mots qui ne correspondent pas à ce qui a été prononcé."></textarea>
+<label style="display:flex;align-items:center;gap:10px;font-weight:500"><input id="fullTranscript" type="checkbox" style="width:auto"> Cette transcription couvre la totalité du fichier audio</label>
+<p class="muted">Laisse cette case décochée si tu n’as écrit que le début ou une partie. Les transcriptions partielles ne seront pas proposées à l’entraînement du modèle acoustique.</p>
 <label for="speaker">Identifiant du locuteur (facultatif)</label>
 <input id="speaker" value="speaker-001" maxlength="40">
 <button id="export" class="secondary">Exporter cette correction (JSONL)</button>
@@ -133,6 +135,8 @@ $('export').addEventListener('click',()=>{
     speaker_id:$('speaker').value.trim()||'anonymous',
     transcript:corrected,
     transcript_source:'speaker-corrected',
+    transcript_coverage:$('fullTranscript').checked?'full':'partial_or_unknown',
+    training_eligible:$('fullTranscript').checked,
     translation_fr:null,
     dialect:null,
     engine_outputs:lastOutputs,
@@ -142,7 +146,9 @@ $('export').addEventListener('click',()=>{
   const blob=new Blob([JSON.stringify(record)+'\n'],{type:'application/x-ndjson;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download=record.id+'.jsonl';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  $('status').textContent='Correction exportée sur cet appareil. Associe le fichier JSONL à l’audio original.';
+  $('status').textContent=record.training_eligible
+    ? 'Correction complète exportée localement.'
+    : 'Correction partielle exportée localement pour référence seulement, pas pour entraînement ASR.';
 });
 $('speak').addEventListener('click',async()=>{
   const text=$('speechText').value.trim();
