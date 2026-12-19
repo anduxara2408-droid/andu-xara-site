@@ -53,9 +53,10 @@ button.secondary{background:#d7e0ef;color:#142A4F}button:disabled{opacity:.5;cur
 
 <section class="panel">
 <h2>3. Tester la voix Soninké</h2>
-<p>Le service vocal Sonex annonce une voix Soninké appelée Mamadou. Ce test vérifie la voix réellement configurée pour XA·IA, sans supposer qu’elle fonctionne avant écoute.</p>
-<label for="speechText">Phrase à faire prononcer</label>
-<textarea id="speechText" rows="2">Salam aleykum. An moxo? Ma jam.</textarea>
+<p>Sonex documente la prise en charge du Soninké parmi ses langues de synthèse. Le résultat dépend toutefois de la voix réellement configurée et de son accent : ce test vérifie la prononciation sur une phrase fournie par un locuteur, sans présumer qu’elle est correcte.</p>
+<p class="muted">Pour obtenir un accent local plus naturel, Sonex propose aussi le clonage d’une voix à partir d’au moins 10 secondes d’un enregistrement propre. Il faudra l’autorisation explicite de la personne enregistrée avant tout envoi ; aucun clonage n’est déclenché par cette page.</p>
+<label for="speechText">Phrase soninké à faire prononcer</label>
+<textarea id="speechText" rows="3">Salam aleykum XA·IA, nke toxon ni Cheikhou Diabira, nga bakka Mauritanie lenki, ŋa Allah tigiti gana.</textarea>
 <button id="speak">Générer la voix</button>
 <div id="speechStatus" class="status">Prêt à tester la synthèse vocale.</div>
 <audio id="player" controls></audio>
