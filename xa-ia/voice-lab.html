@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XA IA — Studio de collecte des voix soninké</title>
+<meta name="description" content="Outil de collecte locale de phrases soninké avec consentement explicite des locuteurs.">
+<style>
+:root{color-scheme:dark;--bg:#090a0c;--panel:#141619;--line:#2b2e31;--gold:#d6b36a;--cream:#f2ead9;--muted:#a7a39a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20201c 0,#090a0c 58%);color:var(--cream);font:16px/1.55 system-ui,sans-serif;padding:28px 16px 60px}
+main{max-width:760px;margin:auto}.brand{color:var(--gold);letter-spacing:.18em;font-size:.75rem;font-weight:700}.panel{background:rgba(20,22,25,.94);border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:18px;box-shadow:0 18px 55px #0005}
+h1{font:600 clamp(2rem,7vw,3.3rem)/1.05 Georgia,serif;margin:.55em 0}p{color:var(--muted)}label{display:block;margin:16px 0 7px;font-size:.88rem;color:#ddd4c3}input,select,textarea{width:100%;border:1px solid #3b3d3e;background:#0d0f11;color:var(--cream);padding:13px;border-radius:11px;font:inherit}textarea{min-height:90px;resize:vertical}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button{border:1px solid var(--gold);border-radius:999px;padding:12px 19px;background:var(--gold);color:#17130b;font-weight:700;font-size:.92rem}button.secondary{background:transparent;color:var(--cream);border-color:#555}button:disabled{opacity:.35}.status{padding:12px;border-radius:10px;background:#0d0f11;border:1px solid var(--line);margin-top:14px;color:var(--muted)}.consent{display:flex;gap:10px;align-items:flex-start}.consent input{width:auto;margin-top:5px}.consent label{margin:0;color:var(--cream)}small{color:var(--muted)}a{color:var(--gold)}.warn{border-left:3px solid var(--gold);padding:8px 0 8px 14px}
+</style>
+</head>
+<body><main>
+<div class="brand">ANDU-XARA · XA IA</div>
+<h1>Studio de collecte des voix</h1>
+<p>Un outil pour constituer progressivement une base audio soninké commune, en respectant les variantes de Mauritanie, du Mali et du Sénégal.</p>
+<section class="panel">
+<h2>1. Informations linguistiques</h2>
+<label for="phrase">Phrase prononcée en soninké</label>
+<textarea id="phrase" maxlength="500" placeholder="Écris ici la phrase qui sera enregistrée…"></textarea>
+<label for="meaning">Sens en français</label><input id="meaning" maxlength="500" placeholder="Traduction ou explication">
+<label for="country">Pays / espace de pratique</label>
+<select id="country"><option value="">Choisir…</option><option>Mauritanie</option><option>Mali</option><option>Sénégal</option></select>
+<label for="locality">Ville, village ou zone linguistique (facultatif)</label><input id="locality" maxlength="100" placeholder="Ex. Guidimakha, Gadyaga, Kaédi…">
+<label for="variant">Variante connue (facultatif)</label><input id="variant" maxlength="100" placeholder="Ne rien mettre si tu ne sais pas">
+<label for="speaker">Identifiant anonyme du locuteur (facultatif)</label><input id="speaker" maxlength="40" placeholder="Ex. SNK-MR-001 — pas de nom civil">
+</section>
+<section class="panel">
+<h2>2. Consentement et enregistrement</h2>
+<p class="warn">L'enregistrement reste sur cet appareil. Rien n'est envoyé à XA IA ou à un serveur depuis cette page. Le partage se fait uniquement si le locuteur décide ensuite d'envoyer les fichiers à l'équipe.</p>
+<div class="consent"><input id="consent" type="checkbox"><label for="consent">Je confirme que la personne enregistrée comprend l'utilisation proposée et accepte explicitement que cet audio soit transmis à l'équipe XA IA pour recherche, transcription, validation linguistique et éventuel entraînement d'outils vocaux. Le consentement peut être retiré avant publication.</label></div>
+<div class="row"><button id="record" disabled>● Démarrer l'enregistrement</button><button id="stop" class="secondary" disabled>Arrêter</button></div>
+<div id="status" class="status" role="status">En attente du consentement et de l'autorisation du microphone.</div>
+<audio id="preview" controls hidden style="width:100%;margin-top:14px"></audio>
+<div class="row"><button id="audioDownload" disabled>Télécharger l'audio</button><button id="metaDownload" class="secondary" disabled>Télécharger la fiche JSON</button></div>
+<small>Formats audio possibles selon le navigateur : WebM/Opus ou MP4. Conserve l'audio original; ne le compresse pas davantage.</small>
+</section>
+<section class="panel"><h2>3. Conseils pour une bonne prise de son</h2><ul><li>Enregistre une seule phrase à la fois.</li><li>Choisis un endroit calme, sans musique ni télévision.</li><li>Parle naturellement, à vitesse normale.</li><li>Ne donne pas de nom complet, numéro de téléphone ou adresse.</li><li>Fais valider la transcription par au moins deux locuteurs compétents avant de la déclarer vérifiée.</li></ul><p><a href="../xa-ia-chat.html">← Retour à XA IA</a></p></section>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);let stream=null,recorder=null,chunks=[],blob=null,mime='';
+function status(t){$('status').textContent=t}
+function file(name,data,type){const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function slug(s){return (s||'soninke').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'soninke'}
+$('consent').addEventListener('change',()=>{$('record').disabled=!$('consent').checked});
+$('record').addEventListener('click',async()=>{
+if(!$('consent').checked)return;
+if(!$('phrase').value.trim()||!$('meaning').value.trim()||!$('country').value){status('Renseigne la phrase, son sens et le pays avant l’enregistrement.');return}
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){status('Ce navigateur ne permet pas l’enregistrement audio. Essaie un navigateur récent.');return}
+try{
+stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+const types=['audio/webm;codecs=opus','audio/webm','audio/mp4'];mime=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
+recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);chunks=[];
+recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+recorder.onstop=()=>{
+blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});$('preview').src=URL.createObjectURL(blob);$('preview').hidden=false;
+$('audioDownload').disabled=false;$('metaDownload').disabled=false;
+$('record').disabled=false;$('stop').disabled=true;
+stream.getTracks().forEach(t=>t.stop());stream=null;status('Enregistrement terminé. Écoute-le, puis télécharge l’audio et sa fiche de métadonnées.');
+};
+recorder.start();$('record').disabled=true;$('stop').disabled=false;status('Enregistrement en cours… parle naturellement.');
+}catch(e){status('Microphone indisponible ou autorisation refusée. Vérifie les permissions du navigateur.')}
+});
+$('stop').addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive')recorder.stop()});
+$('audioDownload').addEventListener('click',()=>{if(!blob)return;const ext=(blob.type.includes('mp4')?'m4a':'webm');file('xa-ia-'+slug($('country').value)+'-'+Date.now()+'.'+ext,blob,blob.type)});
+$('metaDownload').addEventListener('click',()=>{
+const meta={project:'XA IA',language:'snk',phrase:$('phrase').value.trim(),meaning_fr:$('meaning').value.trim(),country:$('country').value,locality:$('locality').value.trim()||null,variant:$('variant').value.trim()||null,speaker_id:$('speaker').value.trim()||null,consent:true,consent_scope:'XA IA research, transcription, linguistic validation and possible voice-tool training',recorded_at:new Date().toISOString(),audio_mime:blob?blob.type:null,validation_status:'provisional'};
+file('xa-ia-metadata-'+Date.now()+'.json',new Blob([JSON.stringify(meta,null,2)],{type:'application/json'}),'application/json')
+});
+})();
+</script></body></html>
