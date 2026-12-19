@@ -200,7 +200,8 @@ function clean(body) {
   // extraits de la base locale trouvés par le site (facultatif) : lignes courtes « soninké = français »
   const extracts = Array.isArray(body.extracts)
     ? body.extracts.slice(0, 12).map((x) => cleanText(x, 200)).filter((x) => x.length > 2 && !spammy(x)) : [];
-  return { messages: alt, web: !!body.web, deep: !!body.deep, image, turn, extracts };
+  const language = body.language === 'fr' ? 'fr' : body.language === 'snk' ? 'snk' : '';
+  return { messages: alt, web: !!body.web, deep: !!body.deep, image, turn, extracts, language };
 }
 
 /* ------------------------------------------------------------------ */
@@ -472,6 +473,8 @@ async function systemParts(p, env) {
   if (near.length) dyn += '\nENTRÉES LES PLUS PROCHES DE LA QUESTION\n' + listBlock(near) + '\n';
   if (p.extracts && p.extracts.length) dyn += '\nEXTRAITS TROUVÉS PAR LE SITE (même statut que la liste vérifiée)\n' + p.extracts.join('\n') + '\n';
   dyn += p.turn === 0 ? POLICY_FIRST : POLICY_NEXT;
+  if (p.language === 'snk') dyn += '\nMODE CONVERSATION VOCALE — SONINKÉ : réponds uniquement en soninké, naturellement et directement. Ne réponds jamais en français, en anglais, en arabe ou dans une autre langue. N’ajoute aucune traduction française. Si la phrase soninké de la personne est ambiguë, demande-lui de répéter en soninké avec une phrase soninké simple. N’invente pas de mots : utilise les formes attestées et reste bref.\n';
+  if (p.language === 'fr') dyn += '\nMODE CONVERSATION VOCALE — FRANÇAIS : réponds uniquement en français naturel. Ne change pas vers le soninké, sauf si la personne le demande explicitement.\n';
   dyn += p.deep ? MODE_DEEP : p.web ? MODE_WEB : '';
   parts.push({ type: 'text', text: dyn });
   return parts;
