@@ -17,7 +17,8 @@
  * (xa-ia/corpus.json) et produit worker/xa-ia-worker.js, prêt à coller dans Cloudflare.
  */
 
-const VERIFIED = /*__CORPUS__*/ [];\nconst DIALECT_REFERENCE = /*__DIALECT__*/ [];
+const VERIFIED = /*__CORPUS__*/ [];
+const DIALECT_REFERENCE = /*__DIALECT__*/ [];
 
 const DEFAULT_ORIGINS = [
   'https://andu-xara.com', 'https://www.andu-xara.com', 'https://andu-xara.store', 'https://www.andu-xara.store',
