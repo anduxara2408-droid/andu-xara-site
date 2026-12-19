@@ -7,7 +7,7 @@ Cette version est construite à côté de XA·IA actuelle. Aucun fichier de prod
 XA·IA doit être une interlocutrice soninké naturelle, pas un dictionnaire qui récite des paragraphes. Elle doit :
 - comprendre les phrases orales soninké et reconnaître les variantes de prononciation ;
 - répondre dans la langue choisie, sans traductions ni changement spontané de langue ;
-- parler avec la voix Sonex Mamadou pendant la phase de validation ;
+- parler avec la voix Sonex configurée pendant la phase de validation, après vérification de son identité et de sa prononciation ;
 - laisser l'utilisateur interrompre la lecture et reprendre la parole ;
 - garder le texte de transcription invisible dans l'interface normale ;
 - produire des réponses vocales courtes, en général une ou deux phrases, sans titres, listes ni longs blocs ;
@@ -43,7 +43,7 @@ Le service de transcription Sonex appelé par le Worker est `/v1/transcribe` san
 - Garder le contexte conversationnel sans recopier toute l'historique dans chaque tour.
 
 ### Étape D — voix et interaction
-- Garder Mamadou comme voix de référence pendant les tests.
+- Garder la voix Sonex actuellement configurée comme référence initiale ; ne la nommer Mamadou que si l'identifiant du compte est confirmé par `GET /v1/voices`.
 - Mesurer la prononciation et l'intelligibilité sur des phrases de référence validées.
 - Ne pas basculer vers une voix de secours étrangère en silence.
 - Arrêter immédiatement la lecture lorsque l'utilisateur interrompt.
@@ -55,7 +55,7 @@ Le service de transcription Sonex appelé par le Worker est `/v1/transcribe` san
 - Mesure des erreurs de transcription et correction des confusions récurrentes.
 - Aucun cas de réponse en langue étrangère sur les tests soninké.
 - Réponses vocales concises et naturelles.
-- Voix Mamadou compréhensible et stable sur mobile.
+- Voix de référence compréhensible et stable sur mobile, sans fallback silencieux.
 - Tests manuels Android et iPhone.
 - Routes, secrets et limites de débit vérifiés côté serveur.
 
@@ -83,7 +83,7 @@ Elle permet de comparer les sorties, de mesurer WER/CER uniquement lorsque la r�
 **Accès au laboratoire :** `/xa-ia-v2/voice-lab.html` sur la prévisualisation.
 
 ### Voix de sortie
-Le catalogue public Sonex annonce Mamadou comme voix masculine Soninké. C'est une piste sérieuse de voix de sortie, mais elle doit être écoutée et validée par des locuteurs de la variante ciblée. La présence des secrets `SONEX_API_KEY` et `SONEX_VOICE_ID` dans le Worker ne prouve pas à elle seule que l'identifiant configuré pointe sur Mamadou ni que la prononciation est satisfaisante.
+Sonex documente le Soninké parmi les langues de synthèse et recommande la détection automatique. La voix candidate « Mamadou » mentionnée lors des recherches précédentes n'est pas encore confirmée par la liste de voix du compte actif. La présence des secrets `SONEX_API_KEY` et `SONEX_VOICE_ID` dans le Worker ne prouve pas à elle seule que l'identifiant configuré pointe sur Mamadou ni que la prononciation est satisfaisante. Le laboratoire teste donc l'identifiant réellement configuré et refuse tout fallback silencieux. Pour un accent local plus fidèle, Sonex indique qu'une voix native peut être clonée à partir d'au moins 10 secondes d'audio propre, avec le consentement explicite du locuteur.
 
 ### Apprentissage local
 Le dossier `soninke-asr-space/training/` contient :
