@@ -1,35 +1,55 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090909">
-<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142A4F"><meta name="robots" content="noindex,nofollow">
 <title>Administration — Andu-Xara</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <style>
-.admin-shell{max-width:1050px;margin:5rem auto;padding:0 1.2rem 5rem}.admin-warning{margin-top:2rem;padding:1.4rem;border:1px solid #806a47;background:#15120d;color:#e8d9bd;line-height:1.7}.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:2rem}.admin-tile{padding:1.4rem;border:1px solid #393939;background:#111}.admin-tile h2{font-family:'Playfair Display',serif;color:#f5e6c8}.admin-tile p{color:#aaa;line-height:1.6}.admin-back{display:inline-block;margin-top:1.5rem;color:#f5e6c8;text-decoration:underline;text-underline-offset:4px}
+:root{--navy:#142A4F;--gold:#C9A84C;--paper:#FFFEFB;--cream:#FAF5E8;--ink:#142A4F}
+body{background:var(--paper);color:var(--ink);font-family:Montserrat,Arial,sans-serif}
+.admin{width:min(1120px,92%);margin:54px auto 90px}.eyebrow{font-size:10px;letter-spacing:.2em;color:#9A7A2D;font-weight:700}
+h1{font:600 clamp(42px,7vw,68px)/1 'Cormorant Garamond',Georgia,serif;margin:10px 0 12px;color:var(--navy)}
+.muted{font-size:12px;color:#5D6A80;line-height:1.7}.panel{background:#fff;border:1px solid rgba(20,42,79,.14);padding:22px;margin-top:24px;box-shadow:0 12px 35px rgba(20,42,79,.05)}
+input,select,button{font:inherit}input,select{border:1px solid rgba(20,42,79,.22);padding:12px;background:white;color:var(--ink);min-height:44px;max-width:100%}
+button{cursor:pointer}.primary{background:var(--navy);color:var(--cream);border:1px solid var(--navy);padding:13px 18px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.login{max-width:440px;display:grid;gap:12px}.login input{width:100%}.message{font-size:12px;line-height:1.6;margin-top:12px;color:#52627c}.error{color:#a52c2c}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.stat{background:var(--cream);padding:16px}.stat small{display:block;font-size:9px;letter-spacing:.12em;color:#64718a}.stat strong{display:block;font:600 28px 'Cormorant Garamond',serif;margin-top:5px}
+.orders{display:grid;gap:12px;margin-top:18px}.order{border:1px solid rgba(20,42,79,.15);padding:18px;background:#fff}.order-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.ref{font-weight:700;font-size:13px}.order p{font-size:11px;line-height:1.65;margin:8px 0;color:#53627a;overflow-wrap:anywhere}.order .customer{font-size:13px;color:var(--navy);font-weight:600}.order-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid rgba(20,42,79,.1)}.status{min-width:150px}.amount{font-weight:700;font-size:13px}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.secondary{border:1px solid rgba(20,42,79,.2);background:white;color:var(--navy);padding:12px 14px;font-size:10px}.hidden{display:none!important}.empty{padding:30px;text-align:center;color:#66748a;font-size:12px}
+@media(max-width:600px){.admin{margin-top:35px}.panel{padding:15px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.order{padding:14px}}
 </style>
 </head>
 <body>
-<div class="announcement">ANDU-XARA · ADMINISTRATION</div>
-<header class="site-header"><a class="wordmark" href="index.html">ANDU<span>—</span>XARA</a><a class="cart-trigger" href="index.html">Retour boutique</a></header>
-<main class="admin-shell">
-<p class="eyebrow">ESPACE DE GESTION</p>
-<h1 style="font-family:'Playfair Display',serif;color:#f5e6c8;font-size:clamp(2.5rem,7vw,4rem)">Administration</h1>
-<div class="admin-warning"><strong>Accès administratif non activé.</strong><br>La page est publiée, mais les fonctions de gestion restent volontairement verrouillées. Les droits doivent être vérifiés côté serveur et imposés par les règles Firestore avant d’afficher ou de modifier les commandes et les données clients. Un simple mot de passe ou un rôle enregistré dans le navigateur ne serait pas une protection suffisante.</div>
-<div class="admin-grid">
-<article class="admin-tile"><h2>Commandes & livraisons</h2><p>Consultation, confirmation, préparation, suivi et mise à jour des statuts.</p></article>
-<article class="admin-tile"><h2>Catalogue & stocks</h2><p>Produits, variantes, tailles, prix, images, stocks et promotions.</p></article>
-<article class="admin-tile"><h2>Clients & comptes</h2><p>Profils, demandes, assistance et droits des comptes clients.</p></article>
-<article class="admin-tile"><h2>Contenus & journal</h2><p>Articles, pages culturelles, médias et référencement.</p></article>
-<article class="admin-tile"><h2>Statistiques & ventes</h2><p>Commandes, chiffre d’affaires, produits populaires et performances.</p></article>
-<article class="admin-tile"><h2>Paramètres & équipe</h2><p>Rôles administrateurs, coordonnées, notifications et configuration.</p></article>
-</div>
-<a class="admin-back" href="index.html">← Revenir à la boutique</a>
+<header class="main-header ax-main-header"><div class="container"><div class="header-content"><a class="brand-logo" href="index.html" aria-label="Andu-Xara, accueil"><span class="brand-logo-art"><img src="andu-xara-mark-light.svg" alt=""></span><span class="brand-name">ANDU-XARA<small>STUDIO CRÉATIF</small></span></a><a href="index.html" class="secondary">Retour boutique</a></div></div></header>
+<main class="admin">
+<p class="eyebrow">ESPACE PRIVÉ · GESTION DES COMMANDES</p><h1>Administration</h1>
+<p class="muted">Les commandes envoyées depuis le panier sont enregistrées avant l’ouverture de WhatsApp. Les informations clients ne sont visibles qu’après authentification administrateur.</p>
+<section id="login-panel" class="panel"><h2 style="font:600 30px 'Cormorant Garamond',serif;margin:0 0 12px">Connexion sécurisée</h2><form id="login-form" class="login"><label for="admin-password" class="muted">Mot de passe administrateur</label><input id="admin-password" type="password" autocomplete="current-password" required><button class="primary" type="submit">Accéder aux commandes</button></form><p id="login-message" class="message" role="status"></p></section>
+<section id="dashboard" class="hidden">
+<div class="panel"><div class="toolbar"><div><strong>Vue d’ensemble</strong><p class="muted" style="margin:5px 0 0">Données actualisées à la demande.</p></div><div class="actions"><button id="refresh" class="secondary" type="button">Actualiser</button><button id="logout" class="secondary" type="button">Déconnexion</button></div></div>
+<div class="stats"><div class="stat"><small>COMMANDES</small><strong id="stat-count">0</strong></div><div class="stat"><small>EN ATTENTE</small><strong id="stat-pending">0</strong></div><div class="stat"><small>TOTAL ENREGISTRÉ</small><strong id="stat-total">0 MRU</strong></div></div></div>
+<div class="panel"><div class="toolbar"><strong>Commandes clients</strong><div class="actions"><input id="search" type="search" placeholder="Rechercher une référence, un nom…"><select id="filter"><option value="all">Tous les statuts</option><option value="pending">En attente</option><option value="confirmed">Confirmée</option><option value="preparing">En préparation</option><option value="shipped">Expédiée</option><option value="delivered">Livrée</option><option value="cancelled">Annulée</option></select></div></div><div id="orders" class="orders"><div class="empty">Chargement…</div></div><p id="dashboard-message" class="message" role="status"></p></div>
+</section>
+<p class="muted" style="margin-top:24px">La confirmation finale, les frais et le délai de livraison restent à convenir avec le client sur WhatsApp. Le paiement en ligne n’est pas activé.</p>
 </main>
-<footer><div class="footer-bottom"><span>© <span id="year"></span> ANDU-XARA</span><span>MADE WITH CULTURE.</span></div></footer>
-<script>document.querySelector("#year").textContent=new Date().getFullYear();</script>
-</body>
-</html>
+<footer class="ax-footer"><div class="container"><div class="ax-footer-bottom"><span>© <span id="year"></span> ANDU-XARA</span><span>MAURITANIE · DEPUIS 2020</span></div></div></footer>
+<script>
+(()=>{const API="https://andu-xara-orders-api.anduxara2408.workers.dev";const $=s=>document.querySelector(s);let token="",orders=[];
+const money=n=>new Intl.NumberFormat("fr-FR").format(Number(n)||0)+" MRU";
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const labels={pending:"En attente",confirmed:"Confirmée",preparing:"En préparation",shipped:"Expédiée",delivered:"Livrée",cancelled:"Annulée"};
+function msg(id,text,error=false){const e=$(id);e.textContent=text;e.classList.toggle("error",error)}
+async function api(path,options={}){const r=await fetch(API+path,{...options,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(options.headers||{})}});let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.error||"Une erreur est survenue.");return data}
+function showDashboard(on){$("#login-panel").classList.toggle("hidden",on);$("#dashboard").classList.toggle("hidden",!on)}
+async function load(){msg("#dashboard-message","Actualisation…");try{const data=await api("/api/admin/orders");orders=data.orders||[];$("#stat-count").textContent=orders.length;$("#stat-pending").textContent=orders.filter(o=>o.status==="pending").length;$("#stat-total").textContent=money(orders.filter(o=>o.status!=="cancelled").reduce((n,o)=>n+Number(o.total_mru||0),0));render();msg("#dashboard-message",orders.length+" commande(s) chargée(s).")}catch(e){msg("#dashboard-message",e.message,true);if(/Session expirée|accès refusé/i.test(e.message)){token="";showDashboard(false)}}}
+function render(){const q=$("#search").value.trim().toLowerCase(),f=$("#filter").value;const list=orders.filter(o=>(f==="all"||o.status===f)&&[o.reference,o.customer_name,o.phone].join(" ").toLowerCase().includes(q));if(!list.length){$("#orders").innerHTML='<div class="empty">Aucune commande pour ces critères.</div>';return}
+$("#orders").innerHTML=list.map(o=>{let items=[];try{items=JSON.parse(o.items_json||"[]")}catch{};const detail=items.map(i=>safe(i.nom)+" · "+safe(i.taille||"—")+" × "+Number(i.quantite||1)+" — "+money(Number(i.prix||0)*Number(i.quantite||1))).join("<br>");return '<article class="order"><div class="order-head"><span class="ref">'+safe(o.reference)+'</span><span class="muted">'+safe(new Date(o.created_at).toLocaleString("fr-FR"))+'</span></div><p class="customer">'+safe(o.customer_name)+'</p><p><a href="tel:'+encodeURIComponent(o.phone)+'">'+safe(o.phone)+'</a><br>'+safe(o.address)+'</p><p>'+detail+'</p><div class="order-foot"><span class="amount">'+money(o.total_mru)+'</span><div class="actions"><select class="status" data-id="'+o.id+'" aria-label="Statut de la commande '+safe(o.reference)+'">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'" '+(o.status===k?'selected':'')+'>'+v+'</option>').join("")+'</select><a class="secondary" href="https://wa.me/'+safe(o.phone.replace(/\D/g,""))+'" target="_blank" rel="noopener">Contacter</a></div></div></article>'}).join("")}
+$("#login-form").addEventListener("submit",async e=>{e.preventDefault();msg("#login-message","Vérification…");try{const d=await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("#admin-password").value})});token=d.token;$("#admin-password").value="";showDashboard(true);await load()}catch(err){msg("#login-message",err.message,true)}});
+$("#refresh").addEventListener("click",load);$("#logout").addEventListener("click",()=>{token="";orders=[];showDashboard(false);msg("#login-message","Vous êtes déconnecté.")});$("#search").addEventListener("input",render);$("#filter").addEventListener("change",render);
+$("#orders").addEventListener("change",async e=>{const s=e.target.closest("select[data-id]");if(!s)return;const id=s.dataset.id;try{await api("/api/admin/orders/"+id,{method:"PATCH",body:JSON.stringify({status:s.value})});const order=orders.find(o=>String(o.id)===id);if(order)order.status=s.value;msg("#dashboard-message","Statut de la commande mis à jour.");render();}catch(err){msg("#dashboard-message",err.message,true);await load()}});
+$("#year").textContent=new Date().getFullYear();
+})();
+</script>
+</body></html>
