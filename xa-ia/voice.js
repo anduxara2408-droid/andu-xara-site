@@ -58,6 +58,49 @@
     loadVoices();
     window.speechSynthesis.onvoiceschanged = loadVoices;
   }
+  /* ---------- Lecture audio serveur : voix configurée côté Worker ---------- */
+  var endpoint = String(window.XA_IA_ENDPOINT || '').trim().replace(/\\/+$/, '');
+  var currentAudio = null, currentUrl = null;
+  function addReplyButtons(root) {
+    (root || document).querySelectorAll('.msg.bot .bubble').forEach(function (bubble) {
+      if (bubble.dataset.replyVoiceReady) return;
+      bubble.dataset.replyVoiceReady = '1';
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'soninke-speak'; btn.textContent = '▶ Écouter la réponse';
+      btn.addEventListener('click', function () {
+        if (!endpoint) { notice('La voix XA IA n’est pas encore configurée sur le serveur.'); return; }
+        var clone = bubble.cloneNode(true);
+        clone.querySelectorAll('button,audio').forEach(function(n){n.remove();});
+        var text = String(clone.textContent || '').trim();
+        if (!text) return;
+        btn.disabled = true; btn.textContent = 'Préparation audio…';
+        fetch(endpoint + '/speech', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:text}) })
+          .then(function(res){
+            if(!res.ok) return res.json().catch(function(){return {};}).then(function(d){throw new Error(d.error||'speech_'+res.status);});
+            return res.blob();
+          }).then(function(blob){
+            if(currentAudio) currentAudio.pause();
+            if(currentUrl) URL.revokeObjectURL(currentUrl);
+            currentUrl=URL.createObjectURL(blob);currentAudio=new Audio(currentUrl);
+            btn.textContent='Ⅱ Lecture en cours';
+            currentAudio.onended=function(){btn.textContent='▶ Écouter la réponse';btn.disabled=false;};
+            currentAudio.onerror=function(){btn.textContent='▶ Écouter la réponse';btn.disabled=false;notice('Impossible de lire cet audio.');};
+            return currentAudio.play();
+          }).catch(function(err){
+            btn.textContent='▶ Écouter la réponse';notice(err&&err.message==='voice_fallback'?'La voix demandée n’est pas disponible : aucune voix de remplacement ne sera utilisée.':'La synthèse vocale XA IA n’est pas encore disponible. Vérifie la configuration du serveur.');
+          }).finally(function(){btn.disabled=false;});
+      });
+      bubble.appendChild(btn);
+    });
+  }
+  var chatLog = document.getElementById('log');
+  if (chatLog && window.MutationObserver) {
+    new MutationObserver(function(records){
+      records.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1)addReplyButtons(n);});});
+    }).observe(chatLog,{childList:true,subtree:true});
+    addReplyButtons(chatLog);
+  }
+
   var log = document.getElementById('log');
   if (log && window.MutationObserver) {
     new MutationObserver(function (records) {
