@@ -10,6 +10,8 @@
  *   ANTHROPIC_API_KEY  (secret) clé du modèle principal
  *   GROQ_API_KEY       (secret, option) solution de secours, texte seulement
  *   ADMIN_TOKEN        (secret) mot de passe de la page de validation
+ *   SONEX_API_KEY      (secret) accès aux services de transcription et de synthèse
+ *   SONEX_VOICE_ID     (variable) identifiant de la voix à tester/valider
  *   XA_KV              (liaison KV) stockage des contributions
  *   ALLOWED_ORIGINS, MODEL_FAST, MODEL_DEEP, GROQ_MODEL, ANTHROPIC_VERSION  (options)
  *
