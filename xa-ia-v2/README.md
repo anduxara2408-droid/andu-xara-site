@@ -102,3 +102,6 @@ La reconnaissance (audio vers texte), la compréhension (texte vers réponse) et
 
 ### Garde-fous de déploiement
 La branche de prévisualisation reste isolée. Ne remplace pas le Worker ou le site public avant d'avoir comparé plusieurs voix et plusieurs locuteurs, contrôlé les réponses soninké et vérifié les coûts fournisseur.
+
+
+La documentation Sonex consultée le 19 décembre 2026 liste explicitement le Soninké parmi les langues prises en charge en synthèse. Le laboratoire teste la voix réellement configurée ; pour un accent local plus fidèle, le clonage d'une voix propre d'au moins 10 secondes est une option distincte qui exige le consentement explicite du locuteur.
