@@ -74,17 +74,20 @@ def validate(path: pathlib.Path) -> int:
                 errors.append(f"ligne {line_no}: phrase validée mais consent.train n'est pas true")
 
         reviewers = row.get("reviewers") if isinstance(row.get("reviewers"), list) else []
-        approved_ids = {
+        approved_native_ids = {
             str(item.get("reviewer_id", "")).strip()
             for item in reviewers
             if isinstance(item, dict)
             and str(item.get("decision", "")).strip().lower() in APPROVED
+            and str(item.get("reviewer_role", "")).strip().lower() == "native_speaker"
             and str(item.get("reviewer_id", "")).strip()
         }
-        if status == "reviewed" and len(approved_ids) < 1:
-            errors.append(f"ligne {line_no}: status=reviewed exige un réviseur ayant approuvé")
-        if status == "validated" and len(approved_ids) < 2:
-            errors.append(f"ligne {line_no}: status=validated exige deux réviseurs indépendants")
+        if status in {"reviewed", "validated"} and not row.get("dialect"):
+            errors.append(f"ligne {line_no}: une phrase revue doit indiquer sa variante/dialecte")
+        if status == "reviewed" and len(approved_native_ids) < 1:
+            errors.append(f"ligne {line_no}: status=reviewed exige un locuteur natif ayant approuvé")
+        if status == "validated" and len(approved_native_ids) < 2:
+            errors.append(f"ligne {line_no}: status=validated exige deux locuteurs natifs indépendants")
 
         if status == "validated" and consent.get("train") is True:
             if license_name.casefold() not in TRAINING_LICENSES:
