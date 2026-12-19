@@ -92,7 +92,9 @@
     return true;
   }
   var BOLD = /^\s*\*\*(.+?)\*\*\s*$/;
+  var guardHasUnverifiedSoninke = false;
   function guard(text, final) {
+    guardHasUnverifiedSoninke = false;
     if (!GUARD) return final ? text : text.replace(/(^|\n)\s*\*\*[^\n]*$/, '$1');
     var userTok = {}; gtok(lastUser).forEach(function (w) { userTok[w] = 1; });
     var lines = String(text).replace(/\r/g, '').split('\n'), out = [], i = 0;
@@ -102,11 +104,17 @@
       var j = i + 1;
       while (j < lines.length && lines[j].trim() && !BOLD.test(lines[j])) j++;
       if (j >= lines.length && !final) break; // bloc encore en cours d'écriture
-      if (validSon(m[1], userTok)) out.push.apply(out, lines.slice(i, j));
-      else if (DEBUG_ON) { try { console.warn('[XA IA] soninké retiré :', m[1]); } catch (e) {} }
+      // A novel form is provisional, not automatically false: keep it visible
+      // and mark it for speaker review instead of silently deleting it.
+      if (!validSon(m[1], userTok)) guardHasUnverifiedSoninke = true;
+      out.push.apply(out, lines.slice(i, j));
       i = j;
     }
     return out.join('\n').replace(/\n{3,}/g, '\n\n');
+  }
+  function addLanguageCaution(bubble) {
+    if (!guardHasUnverifiedSoninke || !bubble) return;
+    bubble.appendChild(h('p', 'disc', 'Proposition en soninké non encore validée par un locuteur. Elle n’a pas été ajoutée au vocabulaire confirmé.'));
   }
   var DEBUG_ON = /[?&]debug\b/.test(location.search);
 
@@ -313,6 +321,7 @@
       if (!acc.trim()) { why('soninké non vérifié retiré'); throw new Error('guarded'); }
       failures = 0;
       renderRich(bubble, acc);
+      addLanguageCaution(bubble);
       if (sources.length) {
         var d = h('details', 'web'); d.appendChild(h('summary', '', 'Pages consultées sur le web'));
         var seen = {};
@@ -328,7 +337,7 @@
       return acc;
     }).catch(function () {
       if (raf) cancelAnimationFrame(raf);
-      if (acc.trim()) { acc = guard(acc, true); renderRich(bubble, acc); remember(text, acc); done(); return acc; }
+      if (acc.trim()) { acc = guard(acc, true); renderRich(bubble, acc); addLanguageCaution(bubble); remember(text, acc); done(); return acc; }
       if (language) { addMsg('bot', language === 'snk' ? 'N ga seeda. An toxo?' : 'Je n’ai pas réussi à te répondre. Réessaie, je t’écoute.'); done(); return ''; }
       noteFail();
       out.row.remove();
