@@ -62,3 +62,42 @@ Le service de transcription Sonex appelé par le Worker est `/v1/transcribe` san
 ## Règle de déploiement
 
 La V2 reste isolée sur la branche de prévisualisation. Les secrets restent dans Cloudflare. Ne jamais copier une clé dans le dépôt GitHub. Ne jamais remplacer le Worker actif ni le site public tant que les critères de validation ne sont pas atteints.
+
+
+## Avancement technique — 19 décembre 2026
+
+### Ce qui existe déjà et reste conservé
+- Corpus écrit de 507 entrées dans `xa-ia/corpus.json`.
+- Lexique comparatif de variantes avec provenance dans `xa-ia/dialect-lexicon.json`.
+- Moteur local de dictionnaire dans `xa-ia/engine.js`.
+- Protocole de collecte, consentement et validation à deux locuteurs dans `xa-ia/data-collection-guide.md`.
+- Worker Cloudflare `xa-ia` avec Sonex STT/TTS et une route alternative Workers AI Whisper.
+
+### Laboratoire vocal
+La page `voice-lab.html` envoie le même fichier aux deux routes serveur :
+- `POST /transcribe` — Sonex Valmiki.
+- `POST /transcribe/whisper` — Whisper Large V3 Turbo.
+
+Elle permet de comparer les sorties, de mesurer WER/CER uniquement lorsque la référence couvre la totalité de l'audio, de corriger la transcription et d'exporter localement un exemple JSONL. Le test TTS appelle `POST /speech` et lit la réponse audio.
+
+**Accès au laboratoire :** `/xa-ia-v2/voice-lab.html` sur la prévisualisation.
+
+### Voix de sortie
+Le catalogue public Sonex annonce Mamadou comme voix masculine Soninké. C'est une piste sérieuse de voix de sortie, mais elle doit être écoutée et validée par des locuteurs de la variante ciblée. La présence des secrets `SONEX_API_KEY` et `SONEX_VOICE_ID` dans le Worker ne prouve pas à elle seule que l'identifiant configuré pointe sur Mamadou ni que la prononciation est satisfaisante.
+
+### Apprentissage local
+Le dossier `soninke-asr-space/training/` contient :
+- préparation locale de fichiers audio en WAV mono 16 kHz ;
+- contrôle obligatoire du consentement et séparation train/validation/test par locuteur ;
+- script d'affinage du modèle `basaltedr/wav2vec2-soninke` ;
+- manifeste CSV d'exemple et règles pour garder les audios/modèles hors de Git.
+
+Le fine-tuning n'a pas encore été lancé : un manifeste constitué de données consenties et suffisamment nombreuses est nécessaire. L'échantillon de 30,5 secondes est un premier cas d'évaluation, pas un corpus d'entraînement suffisant.
+
+### Méthode d'apprentissage retenue
+Une boucle d'apprentissage humain-dans-la-boucle : modèle de reconnaissance → correction par locuteur → conservation de l'audio et de la référence avec consentement → entraînement → test sur des locuteurs jamais vus. Les variantes dialectales sont stockées séparément et ne sont pas normalisées au point d'effacer leur prononciation.
+
+La reconnaissance (audio vers texte), la compréhension (texte vers réponse) et la synthèse (texte vers audio) sont trois capacités distinctes ; elles auront chacune leurs propres tests. Aucun moteur ne sera déclaré bon sur la seule base d'une phrase ou d'une sortie plausible.
+
+### Garde-fous de déploiement
+La branche de prévisualisation reste isolée. Ne remplace pas le Worker ou le site public avant d'avoir comparé plusieurs voix et plusieurs locuteurs, contrôlé les réponses soninké et vérifié les coûts fournisseur.
