@@ -300,6 +300,67 @@ async function admin(request, env, cors, path) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Voix Sonex Labs : clés conservées exclusivement côté serveur         */
+/* ------------------------------------------------------------------ */
+const voiceHits = new Map();
+const RATE_VOICE = { windowMs: 60 * 1000, max: 8 };
+const AUDIO_TYPES = new Set(['audio/wav','audio/x-wav','audio/mpeg','audio/mp3','audio/flac','audio/ogg','audio/opus','audio/webm','audio/aac','audio/mp4','audio/x-m4a']);
+
+async function transcribeAudio(request, env, cors) {
+  if (!env.SONEX_API_KEY) return json({ error: 'voice_not_configured', message: 'La reconnaissance vocale distante n’est pas encore configurée.' }, 503, cors);
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  if (limiter(voiceHits, RATE_VOICE, ip)) return json({ error: 'rate' }, 429, cors);
+  const type = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (!AUDIO_TYPES.has(type)) return json({ error: 'audio_type' }, 415, cors);
+  const declared = Number(request.headers.get('Content-Length') || 0);
+  if (declared > 10 * 1024 * 1024) return json({ error: 'audio_size' }, 413, cors);
+  const audio = await request.arrayBuffer();
+  if (!audio.byteLength || audio.byteLength > 10 * 1024 * 1024) return json({ error: 'audio_size' }, 413, cors);
+  let upstream;
+  try {
+    upstream = await fetch('https://api.sonexlabs.com/v1/transcribe', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + env.SONEX_API_KEY, 'Content-Type': type },
+      body: audio
+    });
+  } catch (e) {
+    return json({ error: 'voice_upstream' }, 502, cors);
+  }
+  if (!upstream.ok) {
+    const status = upstream.status === 402 ? 402 : upstream.status === 429 ? 429 : 502;
+    return json({ error: 'transcription_failed', provider_status: upstream.status }, status, cors);
+  }
+  const data = await upstream.json().catch(() => null);
+  if (!data || typeof data.text !== 'string') return json({ error: 'transcription_response' }, 502, cors);
+  return json({ text: data.text, duration_seconds: data.duration_seconds || null, request_id: data.request_id || null }, 200, cors);
+}
+
+async function synthesizeSpeech(request, env, cors) {
+  if (!env.SONEX_API_KEY || !env.SONEX_VOICE_ID) return json({ error: 'voice_not_configured', message: 'La voix XA IA n’est pas encore configurée.' }, 503, cors);
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  if (limiter(voiceHits, RATE_VOICE, ip)) return json({ error: 'rate' }, 429, cors);
+  let body; try { body = await request.json(); } catch { return json({ error: 'json' }, 400, cors); }
+  const text = cleanText(body && body.text, 2500);
+  if (text.length < 1 || !LETTERS.test(text)) return json({ error: 'text' }, 400, cors);
+  let upstream;
+  try {
+    upstream = await fetch('https://api.sonexlabs.com/v1/speech', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + env.SONEX_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, voice_id: env.SONEX_VOICE_ID, language: 'auto', output_format: 'opus', speed: 0.92, sample_rate: 24000 })
+    });
+  } catch (e) {
+    return json({ error: 'voice_upstream' }, 502, cors);
+  }
+  if (!upstream.ok) return json({ error: 'synthesis_failed', provider_status: upstream.status }, upstream.status === 402 ? 402 : 502, cors);
+  if (upstream.headers.get('X-Voice-Fallback') === 'true') return json({ error: 'voice_fallback', message: 'Le fournisseur a remplacé la voix demandée. Lecture désactivée pour éviter une voix incorrecte.' }, 424, cors);
+  return new Response(upstream.body, {
+    status: 200,
+    headers: { ...cors, 'Content-Type': upstream.headers.get('Content-Type') || 'audio/ogg', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
+  });
+}
+
+/* ------------------------------------------------------------------ */
 /* Requêtes vers le modèle                                             */
 /* ------------------------------------------------------------------ */
 function lastUserText(p) { return p.messages[p.messages.length - 1].content; }
@@ -500,6 +561,8 @@ export default {
       return json({ items: rows.map((r) => ({ son: r.son, fr: r.fr })) }, 200, { ...cors, 'Cache-Control': 'public, max-age=60' });
     }
     if (path === '/contribute' && request.method === 'POST') return contribute(request, env, cors);
+    if (path === '/transcribe' && request.method === 'POST') return transcribeAudio(request, env, cors);
+    if (path === '/speech' && request.method === 'POST') return synthesizeSpeech(request, env, cors);
     if (path.startsWith('/admin/')) return admin(request, env, cors, path);
     if ((path === '/' || path === '/chat') && request.method === 'POST') return chat(request, env, ctx, cors);
     return json({ error: 'route' }, path === '/' || path === '/chat' ? 405 : 404, cors);
