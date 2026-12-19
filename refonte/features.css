@@ -48,3 +48,16 @@ html{font-size:calc(100% * var(--ax-font-scale,1))}
 #modal-image.ax-image-zoomed{transform:scale(1.65);transform-origin:center;cursor:zoom-out;position:relative;z-index:4;transition:transform .2s ease}
 #modal-image{cursor:zoom-in}
 @media(max-width:600px){#modal-image.ax-image-zoomed{transform:scale(1.3)}}
+
+.ax-stock-badge{position:absolute;right:10px;bottom:10px;z-index:2;padding:6px 9px;background:#142A4F;color:#F5E6C8;font:700 7px Montserrat,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.ax-stock-badge.is-unavailable{background:#6B2632;color:#fff}
+.ax-recommendations{margin-top:38px}
+.ax-recommendations h3{font:600 30px 'Cormorant Garamond',Georgia,serif;margin:8px 0 18px}
+.ax-recommendations h3 em{color:#C9A84C}
+.ax-recommend-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ax-recommend-card{display:grid;gap:7px;text-align:left;padding:0;border:0;background:transparent;color:#142A4F;cursor:pointer}
+.ax-recommend-card img{width:100%;aspect-ratio:4/5;object-fit:contain;background:#EFE5CC}
+.ax-recommend-card span{font:600 18px 'Cormorant Garamond',Georgia,serif}
+.ax-recommend-card small{font:600 9px Montserrat,Arial,sans-serif}
+body.ax-dark-theme .ax-recommend-card{color:#F5E6C8}
+@media(max-width:760px){.ax-recommend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
