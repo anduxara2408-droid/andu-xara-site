@@ -104,7 +104,8 @@
     try {
       const snapshot = await db.collection("users").doc(user.uid).get();
       const profile = snapshot.exists ? snapshot.data() : null;
-      if (profile && profile.displayName) { $("#account-name").textContent = profile.displayName; $("#profile-name").value = profile.displayName; }\n      $("#profile-phone").value = profile && profile.phone ? profile.phone : "";
+      if (profile && profile.displayName) { $("#account-name").textContent = profile.displayName; $("#profile-name").value = profile.displayName; }
+      $("#profile-phone").value = profile && profile.phone ? profile.phone : "";
     } catch (_) {
       showMessage("Compte connecté. Le profil détaillé n'a pas pu être chargé.", true);
     }
