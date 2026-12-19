@@ -369,7 +369,7 @@ async function synthesizeSpeech(request, env, cors) {
     upstream = await fetch('https://api.sonexlabs.com/v1/speech', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + env.SONEX_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, ...(env.SONEX_VOICE_ID ? { voice_id: env.SONEX_VOICE_ID } : {}), language: 'auto', output_format: 'opus', speed: 0.92, sample_rate: 24000 })
+      body: JSON.stringify({ text, ...(env.SONEX_VOICE_ID ? { voice_id: env.SONEX_VOICE_ID } : {}), language: 'auto', output_format: 'mp3', speed: 0.92, sample_rate: 24000 })
     });
   } catch (e) {
     return json({ error: 'voice_upstream' }, 502, cors);
@@ -378,7 +378,7 @@ async function synthesizeSpeech(request, env, cors) {
   if (upstream.headers.get('X-Voice-Fallback') === 'true') return json({ error: 'voice_fallback', message: 'Le fournisseur a remplacé la voix demandée. Lecture désactivée pour éviter une voix incorrecte.' }, 424, cors);
   return new Response(upstream.body, {
     status: 200,
-    headers: { ...cors, 'Content-Type': upstream.headers.get('Content-Type') || 'audio/ogg', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
+    headers: { ...cors, 'Content-Type': upstream.headers.get('Content-Type') || 'audio/mpeg', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
   });
 }
 
