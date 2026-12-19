@@ -174,7 +174,7 @@
     if (turn === 0 && r.type !== 'converse') { var dn = h('p', 'disc', 'XA IA est une IA conçue pour parler et enseigner le soninké. Elle peut faire des erreurs.'); nodes.push(dn); }
     addMsg('bot', nodes);
     remember(lastUser, summary(r));
-    setChips(r.chips && r.chips.length ? r.chips : (r.quiz ? [] : ['Salutations', 'Faire un quiz']));
+    setChips(Array.isArray(r.chips) ? r.chips : (r.quiz ? [] : ['Salutations', 'Faire un quiz']));
   }
 
   /* ---------- Serveur (flux) ---------- */
