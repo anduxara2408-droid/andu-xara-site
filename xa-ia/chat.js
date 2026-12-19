@@ -77,15 +77,15 @@
     Object.keys(PRON).forEach(function (w) { g.vocab[w] = 1; });
     GUARD = g;
   }
-  function validSon(line, userTok) {
+  function validSon(line) {
     if (!GUARD) return true;
     var t = gtok(line); if (!t.length) return true;
-    var known = function (w) { return GUARD.vocab[w] || userTok[w]; };
-    for (var i = 0; i < t.length; i++) if (!known(t[i])) return false;
+    // Les mots écrits par l'utilisateur ne deviennent jamais des formes validées.
+    for (var i = 0; i < t.length; i++) if (!GUARD.vocab[t[i]]) return false;
     if (t.length === 1 || GUARD.exact[t.join(' ')]) return true;
     for (var j = 0; j < t.length - 1; j++) {
       var a = t[j], b = t[j + 1];
-      if (GUARD.big[a + ' ' + b] || userTok[a] || userTok[b]) continue;
+      if (GUARD.big[a + ' ' + b]) continue;
       if ((PRON[a] && GUARD.vocab[b]) || (PRON[b] && GUARD.vocab[a])) continue;
       return false;
     }
@@ -96,7 +96,6 @@
   function guard(text, final) {
     guardHasUnverifiedSoninke = false;
     if (!GUARD) return final ? text : text.replace(/(^|\n)\s*\*\*[^\n]*$/, '$1');
-    var userTok = {}; gtok(lastUser).forEach(function (w) { userTok[w] = 1; });
     var lines = String(text).replace(/\r/g, '').split('\n'), out = [], i = 0;
     while (i < lines.length) {
       var m = lines[i].match(BOLD);
@@ -106,7 +105,7 @@
       if (j >= lines.length && !final) break; // bloc encore en cours d'écriture
       // A novel form is provisional, not automatically false: keep it visible
       // and mark it for speaker review instead of silently deleting it.
-      if (!validSon(m[1], userTok)) guardHasUnverifiedSoninke = true;
+      if (!validSon(m[1])) guardHasUnverifiedSoninke = true;
       out.push.apply(out, lines.slice(i, j));
       i = j;
     }
