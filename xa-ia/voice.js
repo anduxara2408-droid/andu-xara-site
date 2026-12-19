@@ -64,6 +64,7 @@
   }
   window.XAVoice = { speak: speak, stop: stop };
   function addButtons(root) {
+    if (!VOICE_ENABLED) return;
     (root || document).querySelectorAll('.entry .son').forEach(function (node) {
       if (node.dataset.voiceReady) return;
       node.dataset.voiceReady = '1';
@@ -100,6 +101,7 @@
     return String(clone.textContent || '').replace(/\s+/g, ' ').trim();
   }
   function addReplyButtons(root) {
+    if (!VOICE_ENABLED) return;
     (root || document).querySelectorAll('.msg.bot .bubble').forEach(function (bubble) {
       if (bubble.dataset.replyVoiceReady) return;
       bubble.dataset.replyVoiceReady = '1';
