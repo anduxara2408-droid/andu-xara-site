@@ -162,7 +162,7 @@
   }
   var lastUser = '';
   function renderLocal(r) {
-    var nodes = [r.text], MAX = 8, items = r.items || [];
+    var nodes = [], MAX = 8, items = r.items || []; if (r.text) nodes.push(r.text);
     items.slice(0, MAX).forEach(function (it) { nodes.push(entryNode(it)); });
     if (items.length > MAX) {
       var more = h('div', 'entry more');
@@ -257,7 +257,7 @@
   }
 
   function serverUsable() { return !!ENDPOINT && Date.now() > deadUntil; }
-  function wantsServer(r) { return serverUsable() && r.type !== 'quiz' && r.type !== 'category'; }
+  function wantsServer(r) { return serverUsable() && r.type !== 'quiz' && r.type !== 'category' && r.type !== 'dialogue' && !(r.type === 'result' && r.items && r.items.length && r.items[0].score >= 100); }
   function noteFail() { if (++failures >= 2) { deadUntil = Date.now() + 60000; failures = 0; } }
 
   function summary(r) {
