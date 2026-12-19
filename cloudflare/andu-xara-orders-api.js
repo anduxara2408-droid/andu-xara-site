@@ -37,6 +37,12 @@ export default {async fetch(request,env){
   const items=[];let total=0;
   for(const raw of body.items){const nom=clean(raw.nom,100),taille=clean(raw.taille,24),prix=Number(raw.prix),quantite=Number(raw.quantite);
    if(!nom||!Number.isInteger(prix)||prix<0||prix>10000000||!Number.isInteger(quantite)||quantite<1||quantite>20)return json({error:"Un article contient des informations non valides."},400,headers);
+   const managed=await env.DB.prepare("SELECT price_mru,stock,active FROM catalog WHERE name=? LIMIT 1").bind(nom).first();
+   if(managed){
+    if(!managed.active)return json({error:"Cet article n’est plus disponible."},409,headers);
+    if(Number(managed.price_mru)!==prix)return json({error:"Le prix de "+nom+" a changé. Actualisez votre panier."},409,headers);
+    if(Number(managed.stock)<quantite)return json({error:"Stock insuffisant pour "+nom+". Contactez-nous sur WhatsApp."},409,headers);
+   }else if(![400,600].includes(prix))return json({error:"Article non reconnu. Actualisez la collection."},409,headers);
    items.push({nom,taille,prix,quantite});total+=prix*quantite;
   }
   const reference="AX-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+crypto.randomUUID().slice(0,6).toUpperCase();
