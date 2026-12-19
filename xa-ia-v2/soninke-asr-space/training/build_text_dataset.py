@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Build a source-traceable Soninke instruction dataset from xa-ia/corpus.json.
+
+No sentences are invented: every assistant target is copied exactly from the
+existing corpus. Both translation directions for an entry stay in the same split.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import pathlib
+import unicodedata
+from collections import Counter
+
+
+SYSTEM = (
+    "Tu es XA·IA, une assistante spécialisée dans la langue soninké. "
+    "Respecte exactement la forme soninkée et les signes fournis. "
+    "Ne fabrique jamais une traduction absente de la référence. "
+    "Quand une information manque, dis que la forme doit être vérifiée "
+    "auprès d'un locuteur compétent. Les variantes régionales ne doivent "
+    "pas être effacées ni attribuées à un lieu sans source."
+)
+
+
+def norm(value: str) -> str:
+    return " ".join(unicodedata.normalize("NFC", value).casefold().split())
+
+
+def split_for(key: str) -> str:
+    number = int(hashlib.sha256(key.encode("utf-8")).hexdigest()[:8], 16) % 100
+    if number < 80:
+        return "train"
+    if number < 90:
+        return "validation"
+    return "test"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--corpus", required=True, type=pathlib.Path)
+    parser.add_argument("--output", required=True, type=pathlib.Path)
+    args = parser.parse_args()
+
+    corpus_path = args.corpus.expanduser().resolve()
+    output_dir = args.output.expanduser().resolve()
+    data = json.loads(corpus_path.read_text(encoding="utf-8"))
+    entries = data.get("entries")
+    if not isinstance(entries, list):
+        parser.error("Le corpus doit contenir une liste entries.")
+
+    unique: dict[tuple[str, str], dict] = {}
+    for item in entries:
+        son = str(item.get("son") or "").strip()
+        fr = str(item.get("fr") or "").strip()
+        source = str(item.get("src") or "").strip()
+        if not son or not fr or not source:
+            continue
+        key = (norm(son), norm(fr))
+        if key not in unique:
+            unique[key] = {
+                "son": son,
+                "fr": fr,
+                "sources": [],
+                "categories": [],
+                "kinds": [],
+                "ids": [],
+            }
+        row = unique[key]
+        if source not in row["sources"]:
+            row["sources"].append(source)
+        for field in ("cat", "kind", "id"):
+            value = str(item.get(field) or "").strip()
+            target = {"cat": "categories", "kind": "kinds", "id": "ids"}[field]
+            if value and value not in row[target]:
+                row[target].append(value)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    records: dict[str, list[dict]] = {
+        "train": [],
+        "validation": [],
+        "test": [],
+    }
+    for row in unique.values():
+        pair_key = row["son"] + "\u241f" + row["fr"]
+        split = split_for(pair_key)
+        base_meta = {
+            "source_ids": row["ids"],
+            "sources": row["sources"],
+            "categories": row["categories"],
+            "kinds": row["kinds"],
+            "evidence_status": "source-backed-not-native-speaker-verified",
+        }
+
+        prompts = [
+            (
+                f"Que signifie exactement « {row['son']} » en français ? "
+                "Utilise uniquement le sens de référence."
+            , row["fr"]),
+            (
+                f"Comment dit-on « {row['fr']} » en soninké ? "
+                "Respecte la graphie exacte de la référence."
+            , row["son"]),
+        ]
+        for direction, (question, answer) in enumerate(prompts):
+            records[split].append({
+                "messages": [
+                    {"role": "system", "content": SYSTEM},
+                    {"role": "user", "content": question},
+                    {"role": "assistant", "content": answer},
+                ],
+                "metadata": {
+                    **base_meta,
+                    "direction": "soninke-to-french" if direction == 0 else "french-to-soninke",
+                    "soninke_reference": row["son"],
+                    "french_reference": row["fr"],
+                    "split_key": hashlib.sha256(pair_key.encode("utf-8")).hexdigest()[:16],
+                },
+            })
+
+    counts = Counter()
+    for split, rows in records.items():
+        path = output_dir / f"{split}.jsonl"
+        with path.open("w", encoding="utf-8") as stream:
+            for record in rows:
+                stream.write(json.dumps(record, ensure_ascii=False) + "\n")
+        counts[split] = len(rows)
+
+    summary = {
+        "source_corpus": str(corpus_path),
+        "unique_pairs": len(unique),
+        "examples": dict(counts),
+        "split_method": "stable hash of exact source pair; both directions stay together",
+        "uses_synthetic_sentences": False,
+        "evidence_status": "source-backed-not-native-speaker-verified",
+        "excluded_files": [
+            "soninke_dataset.csv (excluded: separate small dataset without matching review metadata)",
+            "speaker audio references (evaluation-only unless separately consented for training)",
+        ],
+    }
+    (output_dir / "dataset-summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    print("Attention : ce corpus sert à l'alignement lexical et à la traduction de référence, pas à prouver une conversation fluide.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
