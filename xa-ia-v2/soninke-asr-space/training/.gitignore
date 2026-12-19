@@ -11,3 +11,6 @@ checkpoints/
 *.ogg
 *.webm
 *.m4a
+*.jsonl
+*.csv
+!manifest.example.csv
