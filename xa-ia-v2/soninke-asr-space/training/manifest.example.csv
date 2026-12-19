@@ -1,4 +1,4 @@
-audio,transcript,consent,speaker_id,split,dialect,locality
-audio/example-0001.opus,"Salam aleykum, nke toxon ni ...",yes,speaker-001,train,guidimakha,Ajar
-audio/example-0002.wav,"Une autre phrase validée par le locuteur",yes,speaker-002,validation,guidimakha,Ajar
-audio/example-0003.wav,"Phrase indépendante jamais utilisée en entraînement",yes,speaker-003,test,khanyaga,Kaedi
+audio,transcript,consent,coverage,speaker_id,split,dialect,locality
+audio/example-0001.opus,"Salam aleykum, nke toxon ni ...",yes,full,speaker-001,train,guidimakha,Ajar
+audio/example-0002.wav,"Une autre phrase validée par le locuteur",yes,full,speaker-002,validation,guidimakha,Ajar
+audio/example-0003.wav,"Phrase indépendante jamais utilisée en entraînement",yes,full,speaker-003,test,khanyaga,Kaedi
