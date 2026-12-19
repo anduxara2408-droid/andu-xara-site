@@ -576,7 +576,7 @@ export default {
     if (origin && !allowed.includes(origin)) return json({ error: 'origin' }, 403, cors);
 
     if ((path === '/' || path === '/chat') && request.method === 'GET') {
-      return json({ ok: true, service: 'xa-ia', model: env.ANTHROPIC_API_KEY ? 'claude' : (env.GROQ_API_KEY ? 'groq' : 'none'), contributions: !!env.XA_KV, transcription: !!env.SONEX_API_KEY, speech: !!env.SONEX_API_KEY && !!env.SONEX_VOICE_ID }, 200, cors);
+      return json({ ok: true, service: 'xa-ia', model: env.ANTHROPIC_API_KEY ? 'claude' : (env.GROQ_API_KEY ? 'groq' : 'none'), contributions: !!env.XA_KV, transcription: !!env.SONEX_API_KEY, speech: !!env.SONEX_API_KEY }, 200, cors);
     }
     if (path === '/approved' && request.method === 'GET') {
       const rows = await loadApproved(env);
