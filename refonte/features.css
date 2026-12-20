@@ -85,3 +85,13 @@ body.ax-dark-theme .ax-recommend-card{color:#F5E6C8}
 body.ax-dark-theme .ax-greeting-bar{background:#203653;color:#F5E6C8;border-color:#C9A84C}
 body.ax-dark-theme #ax-greeting-bar-language{background:#142A4F;color:#F5E6C8}
 @media(max-width:480px){.ax-greeting-bar{gap:7px;padding:8px 10px}.ax-greeting-bar label{margin-left:4px}#ax-greeting-bar-text{font-size:12px}}
+
+
+/* Permanent multilingual greeting, rendered in HTML */
+.ax-greeting-bar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px 14px;background:#F5E6C8;color:#142A4F;border-bottom:1px solid rgba(201,168,76,.55);font:600 10px Montserrat,Arial,sans-serif;letter-spacing:.04em}
+#ax-greeting-bar-text{font:600 14px 'Cormorant Garamond',Georgia,serif}
+.ax-greeting-bar label{font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+#ax-greeting-bar-language{padding:6px 9px;border:1px solid #C9A84C;border-radius:3px;background:#FFFEFB;color:#142A4F;font:500 10px Montserrat,Arial,sans-serif}
+body.ax-dark-theme .ax-greeting-bar{background:#203653;color:#F5E6C8;border-color:#C9A84C}
+body.ax-dark-theme #ax-greeting-bar-language{background:#142A4F;color:#F5E6C8}
+@media(max-width:480px){.ax-greeting-bar{gap:7px;padding:8px 10px}#ax-greeting-bar-text{font-size:12px}}
