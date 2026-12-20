@@ -50,11 +50,22 @@ function prepareShareImage(product){
  if(!source)return Promise.resolve(null);
  const task=fetch(new URL(source,document.baseURI).href,{mode:"same-origin",credentials:"same-origin",cache:"force-cache"})
   .then(response=>{if(!response.ok)throw new Error("Image indisponible ("+response.status+")");return response.blob()})
-  .then(blob=>{
+  .then(async blob=>{
    if(!blob.type.startsWith("image/"))throw new Error("Le fichier récupéré n'est pas une image");
-   const extension=blob.type==="image/png"?"png":blob.type==="image/webp"?"webp":"jpg";
+   // Normalise toutes les photos en JPEG standard pour une compatibilité maximale avec WhatsApp.
+   const bitmap=await createImageBitmap(blob);
+   const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+   const canvas=document.createElement("canvas");
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+   canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+   const context=canvas.getContext("2d");
+   if(!context)throw new Error("Préparation de la photo impossible");
+   context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+   bitmap.close?.();
+   const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.88));
+   if(!jpeg||!jpeg.size)throw new Error("Conversion de la photo impossible");
    const safeName=String(product.name||"andu-xara").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"produit";
-   const file=new File([blob],safeName+"."+extension,{type:blob.type});
+   const file=new File([jpeg],safeName+".jpg",{type:"image/jpeg"});
    shareImageFiles.set(product.id,file);
    return file;
   })
