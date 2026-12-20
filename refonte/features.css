@@ -70,3 +70,8 @@ body.ax-dark-theme .ax-recommend-card{color:#F5E6C8}
 #modal-share{align-self:flex-start!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;min-height:36px!important;height:36px!important;padding:0 15px!important;margin:0 0 20px!important;border:1px solid rgba(201,168,76,.8)!important;border-radius:999px!important;background:transparent!important;color:var(--night,#142A4F)!important;box-shadow:none!important;font:600 9px/1 'Montserrat',Arial,sans-serif!important;letter-spacing:.1em!important;text-transform:uppercase!important;cursor:pointer!important}
 #modal-share:hover,#modal-share:focus-visible{background:var(--night,#142A4F)!important;color:var(--gold-2,#F0D080)!important}
 @media(max-width:680px){.product-actions [data-share]{min-height:32px!important;height:32px!important;padding:0 9px!important;font-size:7px!important}#modal-share{min-height:34px!important;height:34px!important;padding:0 13px!important;margin-bottom:17px!important;font-size:8px!important}}
+
+/* Salutation multilingue */
+.ax-greeting-label{display:block;margin:18px 0 7px;color:inherit;font:600 9px Montserrat,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:left}
+#ax-greeting-language{display:block;width:100%;max-width:260px;margin:0 auto 18px;padding:11px 12px;border:1px solid rgba(201,168,76,.65);background:#FFFEFB;color:#142A4F;font:500 12px Montserrat,Arial,sans-serif}
+#ax-greeting{min-height:1.4em}
