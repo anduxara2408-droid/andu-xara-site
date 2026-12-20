@@ -37,13 +37,19 @@ function addProduct(p,size="M"){if(!p)return;const cart=readCart(),item=cart.fin
 function renderCart(){const cart=readCart();cartCount.textContent=cart.reduce((s,i)=>s+(Number(i.quantite)||1),0);const target=document.querySelector("#cart-items");if(!cart.length)target.innerHTML='<p class="empty-cart">Votre panier est encore vide.</p>';else target.innerHTML=cart.map((i,index)=>`<div class="cart-line"><img src="${i.image}" alt=""><div class="cart-line-info"><strong>${i.nom}</strong><small>Taille : ${i.taille||"—"}</small><div class="cart-quantity"><button type="button" data-cart-action="minus" data-index="${index}" aria-label="Diminuer la quantité">−</button><span>${i.quantite||1}</span><button type="button" data-cart-action="plus" data-index="${index}" aria-label="Augmenter la quantité" ${Number.isFinite(i.stock)&&Number(i.quantite)>=i.stock?"disabled":""}>＋</button></div><small class="cart-line-price">${money(i.prix*(i.quantite||1))}</small></div><button type="button" class="cart-remove" data-cart-action="remove" data-index="${index}" aria-label="Retirer ${i.nom} du panier">Retirer ×</button></div>`).join("");document.querySelector("#cart-total").textContent=money(cart.reduce((s,i)=>s+i.prix*(i.quantite||1),0))}
 document.querySelector("#cart-items").addEventListener("click",e=>{const button=e.target.closest("[data-cart-action]");if(!button)return;const index=Number(button.dataset.index),cart=readCart(),item=cart[index];if(!item)return;const action=button.dataset.cartAction;if(action==="remove")cart.splice(index,1);else if(action==="plus")item.quantite=(Number(item.quantite)||1)+1;else if(action==="minus"){item.quantite=(Number(item.quantite)||1)-1;if(item.quantite<=0)cart.splice(index,1)}saveCart(cart)});
 function closeCart(){document.body.classList.remove("cart-open");document.querySelector("#cart-drawer").setAttribute("aria-hidden","true")}
+function productShareUrl(product){
+ const id=String(product?.id||"");
+ return id.startsWith("catalog-")?new URL("index.html?produit="+encodeURIComponent(id),location.href).toString():new URL("partage/"+encodeURIComponent(id)+"/?v=3",location.href).toString();
+}
 async function shareProduct(product,button){
  if(!product)return;
- const link=new URL("partage/"+encodeURIComponent(product.id)+"/?v=2",location.href).toString();
- const payload={title:product.name,text:product.name+" — "+money(product.price)+"\\nDécouvre cette pièce sur ANDU-XARA.",url:link};
- const original=button?.textContent||"Partager ↗";
+ const link=productShareUrl(product),message=product.name+" — "+money(product.price)+"\nDécouvre cette pièce sur ANDU-XARA.";
+ const payload={title:product.name,text:message,url:link},original=button?.textContent||"Partager ↗";
  if(typeof navigator.share==="function"){
-  try{await navigator.share(payload);return}catch(error){if(error?.name==="AbortError")return;}
+  try{await navigator.share(payload);return;}catch(error){if(error?.name==="AbortError")return;}
+ }else{
+  const whatsapp="https://wa.me/?text="+encodeURIComponent(message+"\n"+link),opened=window.open(whatsapp,"_blank");
+  if(!opened){location.href=whatsapp;return;}return;
  }
  let copied=false;
  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(link);copied=true;}}catch{}
@@ -55,15 +61,7 @@ grid.addEventListener("click",e=>{const shareButton=e.target.closest("[data-shar
 document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderProducts(b.dataset.filter)}));
 
 document.querySelector("#modal-thumbs").addEventListener("click",e=>{const button=e.target.closest("[data-image-index]");if(!button||!activeProduct)return;const index=Number(button.dataset.imageIndex),image=document.querySelector("#modal-image");image.src=activeProduct.images[index];document.querySelectorAll(".modal-thumb").forEach((b,i)=>b.classList.toggle("active",i===index))});
-document.querySelector("#modal-share").addEventListener("click",async e=>{
- const button=e.currentTarget;if(!activeProduct)return;
- const id=activeProduct.id;
- const link=id.startsWith("catalog-")?new URL("index.html?produit="+encodeURIComponent(id),location.href).toString():new URL("partage/"+encodeURIComponent(id)+"/?v=2",location.href).toString();
- const payload={title:activeProduct.name,text:activeProduct.name+" — "+money(activeProduct.price)+"\nDécouvre cette pièce sur ANDU-XARA.",url:link};
- if(typeof navigator.share==="function"){try{await navigator.share(payload);return}catch(error){if(error?.name==="AbortError")return;}}
- try{if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function"){await navigator.clipboard.writeText(link);const label=button.textContent;button.textContent="Lien copié ✓";setTimeout(()=>button.textContent=label,2200);return;}}catch{}
- window.prompt("Copiez le lien de cette pièce ANDU-XARA :",link);
-});
+document.querySelector("#modal-share").addEventListener("click",()=>shareProduct(activeProduct,document.querySelector("#modal-share")));
 document.querySelector("#modal-add").addEventListener("click",()=>{if(activeProduct){addProduct(activeProduct,document.querySelector("#modal-size").value);document.body.classList.remove("modal-open");document.body.classList.add("cart-open");document.querySelector("#cart-drawer").setAttribute("aria-hidden","false")}});
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{document.body.classList.remove("modal-open");startPhotoRotation()}));
 document.querySelector(".cart-trigger").addEventListener("click",()=>{document.body.classList.add("cart-open");document.querySelector("#cart-drawer").setAttribute("aria-hidden","false")});
