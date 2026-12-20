@@ -43,12 +43,32 @@ function productShareUrl(product){
 }
 async function shareProduct(product,button){
  if(!product)return;
- const link=productShareUrl(product),message=product.name+" — "+money(product.price)+"\nDécouvre cette pièce sur ANDU-XARA.";
- const payload={title:product.name,text:message,url:link},original=button?.textContent||"Partager ↗";
+ const link=productShareUrl(product);
+ const caption=product.name+" — "+money(product.price)+"\\nDécouvre cette pièce sur ANDU-XARA.\\n"+link;
+ const payload={title:product.name,text:caption,url:link};
+ const original=button?.textContent||"Partager ↗";
  if(typeof navigator.share==="function"){
+  // Sur mobile, partager le vrai fichier image : WhatsApp l'affichera comme une photo,
+  // avec le nom, le prix et le lien de la fiche dans la légende.
+  try{
+   const imageUrl=new URL(product.images?.[0]||"",location.href);
+   const response=await fetch(imageUrl.href,{mode:"cors",credentials:"omit"});
+   if(response.ok){
+    const blob=await response.blob();
+    if(blob.type.startsWith("image/")){
+     const extension=blob.type==="image/png"?"png":blob.type==="image/webp"?"webp":"jpg";
+     const safeName=String(product.name||"andu-xara").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"produit";
+     const file=new File([blob],safeName+"."+extension,{type:blob.type});
+     if(navigator.canShare?.({files:[file]})){
+      await navigator.share({files:[file],title:product.name,text:caption});
+      return;
+     }
+    }
+   }
+  }catch(error){if(error?.name==="AbortError")return;}
   try{await navigator.share(payload);return;}catch(error){if(error?.name==="AbortError")return;}
  }else{
-  const whatsapp="https://wa.me/?text="+encodeURIComponent(message+"\n"+link),opened=window.open(whatsapp,"_blank");
+  const whatsapp="https://wa.me/?text="+encodeURIComponent(caption),opened=window.open(whatsapp,"_blank");
   if(!opened){location.href=whatsapp;return;}return;
  }
  let copied=false;
