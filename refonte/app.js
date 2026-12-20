@@ -41,41 +41,63 @@ function productShareUrl(product){
  const id=String(product?.id||"");
  return id.startsWith("catalog-")?new URL("index.html?produit="+encodeURIComponent(id),location.href).toString():new URL("partage/"+encodeURIComponent(id)+"/?v=3",location.href).toString();
 }
-async function shareProduct(product,button){
+const shareImageFiles=new Map(),shareImagePromises=new Map();
+function prepareShareImage(product){
+ if(!product?.id)return Promise.resolve(null);
+ if(shareImageFiles.has(product.id))return Promise.resolve(shareImageFiles.get(product.id));
+ if(shareImagePromises.has(product.id))return shareImagePromises.get(product.id);
+ const source=product.images?.[0];
+ if(!source)return Promise.resolve(null);
+ const task=fetch(new URL(source,document.baseURI).href,{mode:"same-origin",credentials:"same-origin",cache:"force-cache"})
+  .then(response=>{if(!response.ok)throw new Error("Image indisponible ("+response.status+")");return response.blob()})
+  .then(blob=>{
+   if(!blob.type.startsWith("image/"))throw new Error("Le fichier récupéré n'est pas une image");
+   const extension=blob.type==="image/png"?"png":blob.type==="image/webp"?"webp":"jpg";
+   const safeName=String(product.name||"andu-xara").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"produit";
+   const file=new File([blob],safeName+"."+extension,{type:blob.type});
+   shareImageFiles.set(product.id,file);
+   return file;
+  })
+  .finally(()=>shareImagePromises.delete(product.id));
+ shareImagePromises.set(product.id,task);
+ return task;
+}
+function prepareShareImages(){
+ PRODUCTS.slice(0,24).forEach(product=>prepareShareImage(product).catch(error=>console.warn("Préparation de la photo de partage impossible :",product.name,error)));
+}
+function shareProduct(product,button){
  if(!product)return;
  const link=productShareUrl(product);
  const caption=product.name+" — "+money(product.price)+"\\nDécouvre cette pièce sur ANDU-XARA.\\n"+link;
  const payload={title:product.name,text:caption,url:link};
- const original=button?.textContent||"Partager ↗";
- if(typeof navigator.share==="function"){
-  // Sur mobile, partager le vrai fichier image : WhatsApp l'affichera comme une photo,
-  // avec le nom, le prix et le lien de la fiche dans la légende.
+ const file=shareImageFiles.get(product.id);
+ if(file&&typeof navigator.share==="function"&&navigator.canShare?.({files:[file]})){
   try{
-   const imageUrl=new URL(product.images?.[0]||"",location.href);
-   const response=await fetch(imageUrl.href,{mode:"cors",credentials:"omit"});
-   if(response.ok){
-    const blob=await response.blob();
-    if(blob.type.startsWith("image/")){
-     const extension=blob.type==="image/png"?"png":blob.type==="image/webp"?"webp":"jpg";
-     const safeName=String(product.name||"andu-xara").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"produit";
-     const file=new File([blob],safeName+"."+extension,{type:blob.type});
-     if(navigator.canShare?.({files:[file]})){
-      await navigator.share({files:[file],title:product.name,text:caption});
-      return;
-     }
-    }
-   }
-  }catch(error){if(error?.name==="AbortError")return;}
-  try{await navigator.share(payload);return;}catch(error){if(error?.name==="AbortError")return;}
- }else{
-  const whatsapp="https://wa.me/?text="+encodeURIComponent(caption),opened=window.open(whatsapp,"_blank");
-  if(!opened){location.href=whatsapp;return;}return;
+   // Appel immédiat dans le geste du clic : Chrome conserve ainsi l'autorisation de partage.
+   const sharing=navigator.share({files:[file],title:product.name,text:caption});
+   sharing.catch(error=>{if(error?.name!=="AbortError")console.warn("Partage photo non effectué :",error)});
+   return;
+  }catch(error){console.warn("Partage photo non disponible :",error)}
  }
- let copied=false;
- try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(link);copied=true;}}catch{}
- if(!copied){try{const field=document.createElement("textarea");field.value=link;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";document.body.append(field);field.select();copied=document.execCommand("copy");field.remove();}catch{}}
- if(button){button.textContent=copied?"Lien copié ✓":"Copier le lien";button.setAttribute("aria-live","polite");setTimeout(()=>{button.textContent=original;},2200);}
- if(!copied)window.prompt("Copiez le lien de cette pièce ANDU-XARA :",link);
+ if(!file){
+  if(button){button.textContent="Préparation de la photo…";button.disabled=true;}
+  prepareShareImage(product).then(prepared=>{
+   if(button){button.disabled=false;button.textContent=prepared?"Photo prête — appuie à nouveau":"Photo indisponible";}
+  }).catch(error=>{
+   console.warn("Photo de partage introuvable :",error);
+   if(button){button.disabled=false;button.textContent="Photo indisponible";}
+  });
+  return;
+ }
+ if(typeof navigator.share==="function"){
+  try{
+   const sharing=navigator.share(payload);
+   sharing.catch(error=>{if(error?.name!=="AbortError")console.warn("Partage du lien non effectué :",error)});
+   return;
+  }catch(error){console.warn("Partage du lien impossible :",error)}
+ }
+ const whatsapp="https://wa.me/?text="+encodeURIComponent(caption),opened=window.open(whatsapp,"_blank");
+ if(!opened)location.href=whatsapp;
 }
 grid.addEventListener("click",e=>{const shareButton=e.target.closest("[data-share]");if(shareButton){e.preventDefault();e.stopImmediatePropagation();shareProduct(PRODUCTS.find(item=>item.id===shareButton.dataset.share),shareButton);return;}const restock=e.target.closest("[data-restock]");if(restock){const p=PRODUCTS.find(item=>item.id===restock.dataset.restock);if(p){const message="Bonjour ANDU-XARA, je souhaite être informé(e) lorsqu’une nouvelle disponibilité sera possible pour : "+p.name+". Merci.";window.open("https://wa.me/22249037697?text="+encodeURIComponent(message),"_blank","noopener");}return;}const add=e.target.closest("[data-add]"),view=e.target.closest("[data-product]");if(add){addProduct(PRODUCTS.find(p=>p.id===add.dataset.add));document.body.classList.add("cart-open");document.querySelector("#cart-drawer").setAttribute("aria-hidden","false")}else if(view)openProduct(view.dataset.product)});
 document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderProducts(b.dataset.filter)}));
@@ -120,5 +142,5 @@ function openSharedProduct(){
   history.replaceState(null,"",location.pathname+location.hash);
  }
 }
-document.querySelector("#year").textContent=new Date().getFullYear();renderProducts();renderCart();syncCatalog().finally(openSharedProduct);
+document.querySelector("#year").textContent=new Date().getFullYear();renderProducts();renderCart();prepareShareImages();syncCatalog().finally(()=>{prepareShareImages();openSharedProduct();});
 
