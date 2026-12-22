@@ -845,3 +845,6 @@ body{background:var(--cream);color:var(--ink)}.topline{background:var(--night);c
 #modal-share:hover{background:var(--night)!important;color:var(--gold-2)!important;border-color:var(--night)!important;transform:none!important}
 #modal-share:focus-visible{outline:2px solid var(--gold)!important;outline-offset:3px!important}
 @media(max-width:680px){#modal-share{min-height:34px!important;height:34px!important;padding:0 13px!important;margin-bottom:19px!important;font-size:8px!important}}
+
+/* Avis clients dans la fiche produit */
+.ax-product-reviews{margin-top:28px;padding-top:22px;border-top:1px solid rgba(20,42,79,.16);color:#142A4F}.ax-product-reviews h3{font:600 24px Georgia,serif;margin:0 0 12px}.ax-product-reviews p{font-size:12px;line-height:1.7;color:#5D6679}
