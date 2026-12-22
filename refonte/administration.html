@@ -41,7 +41,7 @@ button{cursor:pointer}.primary{background:var(--navy);color:var(--cream);border:
 </main>
 <footer class="ax-footer"><div class="container"><div class="ax-footer-bottom"><span>© <span id="year"></span> ANDU-XARA</span><span>MAURITANIE · DEPUIS 2020</span></div></div></footer>
 <script>
-(()=>{const API="https://andu-xara-orders-api.anduxara2408.workers.dev";const $=s=>document.querySelector(s);let token="",orders=[];
+(()=>{const API=location.hostname==="andu-xara-refonte-preview.onrender.com"?"https://195a45b9-andu-xara-orders-api.anduxara2408.workers.dev":"https://andu-xara-orders-api.anduxara2408.workers.dev";const $=s=>document.querySelector(s);let token="",orders=[];
 const money=n=>new Intl.NumberFormat("fr-FR").format(Number(n)||0)+" MRU";
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const labels={pending:"En attente",confirmed:"Confirmée",preparing:"En préparation",shipped:"Expédiée",delivered:"Livrée",cancelled:"Annulée"};
