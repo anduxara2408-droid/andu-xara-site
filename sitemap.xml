@@ -1,6 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://andu-xara.com/refonte/</loc><lastmod>2026-12-19</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://andu-xara.com/refonte/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+      <image:image><image:loc>https://andu-xara.com/images/equipe/equipe-andu-xara.jpg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/accueil/Affiche-fond-animation.JPEG</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/accueil/Animation-Bleue-1.JPEG</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/accueil/Animation-Bleue-2.JPEG</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/accueil/Bleu-broderie.JPEG</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/accueil/Bleu.JPEG</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/accueil/Zoom-1.JPEG</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/accueil/Zoom-2.JPEG</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/pull-beige-01.jpg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/pull-beige-02.jpg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/pull-bleu-01.jpg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/pull-bleu-02.jpg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/pull-bleu-03.jpg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/pull-bleu-detail.jpg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/pull-gris-01.jpg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/pull-gris-02.jpg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/pull-noir-01.jpg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/pull-noir-02.jpg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/pull-noir-03.jpg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/tshirt-blanc-01.png</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/tshirt-noir-01.png</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/tshirt-noir-02.png</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/produits/tshirt-noir-03.png</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/Ouadane-Noir-1.jpeg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/Ouadane-Noir-2.jpeg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/Ouadane-Noir-3.jpeg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/Tagant--noir.jpeg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/Tichitt-Noir-4.jpeg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/Tichitt-Noir-enfant-.jpeg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/Tichitt-Noir.jpeg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/Tichitt-blanc.jpeg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/beige-tshirt-1.jpeg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/beige-tshirt-2.jpeg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/beige-tshirt.jpeg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/blanctshirt.jpeg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/capuchon-blanc.jpeg</image:loc></image:image>
+      <image:image><image:loc>https://andu-xara.com/images/second/pull-bleu.jpeg</image:loc></image:image>
+  </url>
   <url><loc>https://andu-xara.com/refonte/blog.html</loc><lastmod>2026-12-19</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://andu-xara.com/refonte/histoire.html</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://andu-xara.com/refonte/histoire-soninke.html</loc><lastmod>2026-12-19</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
