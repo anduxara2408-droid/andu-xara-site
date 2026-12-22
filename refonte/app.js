@@ -23,7 +23,7 @@ async function loadProductReviews(product){
  catch(error){loading.textContent="Les avis ne peuvent pas être chargés pour le moment.";}
  const form=section.querySelector(".ax-review-form");
  form.addEventListener("submit",async e=>{e.preventDefault();const button=form.querySelector("button"),feedback=form.querySelector(".ax-review-feedback"),fd=new FormData(form);button.disabled=true;feedback.textContent="Envoi en cours…";
- try{const response=await fetch(API_BASE+"/api/reviews",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({product_id:id,order_reference:String(fd.get("order_reference")).trim(),phone:String(fd.get("phone")).trim(),rating:Number(fd.get("rating")),review_text:String(fd.get("review_text")).trim()})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Impossible d'envoyer l’avis.");feedback.textContent="Merci ! Votre avis a été envoyé et sera publié après vérification.";form.reset();}
+ try{const response=await fetch(API_BASE+"/api/reviews",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({product_id:id,reference:String(fd.get("order_reference")).trim(),phone:String(fd.get("phone")).trim(),rating:Number(fd.get("rating")),review_text:String(fd.get("review_text")).trim()})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Impossible d'envoyer l’avis.");feedback.textContent="Merci ! Votre avis a été envoyé et sera publié après vérification.";form.reset();}
  catch(error){feedback.textContent=error.message||"Erreur d’envoi. Réessayez plus tard.";}
  finally{button.disabled=false;}
  });
