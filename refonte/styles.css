@@ -1129,3 +1129,34 @@ body{background:var(--paper);color:var(--ink)}
  .ax-hero-description{font-size:11px;margin:8px 0 13px;line-height:1.45}
  .ax-hero-cta{padding:10px 13px;font-size:9px;gap:12px}
 }
+
+
+/* Bannière : composition latérale, photo largement visible */
+.ax-realwear-hero{position:relative;overflow:hidden}
+.ax-hero-glass-panel{left:5.5%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:min(390px,34%)!important;padding:clamp(18px,2.4vw,32px)!important;border-radius:15px!important;background:rgba(20,18,15,.38)!important;-webkit-backdrop-filter:blur(9px)!important;backdrop-filter:blur(9px)!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 10px 32px rgba(0,0,0,.14)!important}
+.ax-hero-glass-panel h1{font-size:clamp(27px,3.2vw,46px)!important}
+.ax-hero-description{font-size:clamp(11px,1vw,13px)!important;margin:11px 0 17px!important}
+.ax-hero-kicker{font-size:9px!important;margin-bottom:9px!important}
+.ax-hero-cta{padding:11px 14px!important;font-size:9px!important}
+.ax-catalog-layout{display:block!important;padding-top:12px!important}
+.ax-shop-layout .ax-catalog-sidebar{display:none!important}
+.ax-shop-layout .ax-catalog-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 0 16px}
+.ax-shop-layout .ax-search-wrap{display:flex;align-items:center;gap:9px;flex:1 1 260px;max-width:430px;min-width:160px;padding:0 13px;border:1px solid #e5ddcf;border-radius:8px;background:#fffdf9;color:#8b795f}
+.ax-shop-layout .ax-search-wrap>span{font-size:21px;line-height:1}
+.ax-shop-layout #ax-product-search{display:block!important;width:100%;min-width:0;padding:11px 0;border:0!important;outline:0!important;background:transparent!important;color:#171613;font:11px Montserrat,sans-serif}
+.ax-shop-layout #ax-product-search::placeholder{color:#988d7d}
+.ax-shop-layout .ax-catalog-toolbar>#ax-result-count{margin-right:auto;font-size:11px}
+.ax-shop-layout .ax-catalog-toolbar>label:not(.ax-search-wrap){font-size:10px;white-space:nowrap}
+@media(max-width:700px){
+ .ax-realwear-hero{min-height:300px!important}
+ .ax-realwear-hero .ax-collection-banner-image{height:330px!important;min-height:330px!important;aspect-ratio:auto!important;object-fit:cover!important}
+ .ax-hero-glass-panel{left:12px!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:min(62%,270px)!important;padding:15px 14px!important;border-radius:12px!important;background:rgba(20,18,15,.4)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+ .ax-hero-kicker{font-size:7px!important;margin-bottom:6px!important}
+ .ax-hero-glass-panel h1{font-size:clamp(23px,7vw,30px)!important}
+ .ax-hero-description{font-size:10px!important;margin:7px 0 11px!important;line-height:1.4!important}
+ .ax-hero-cta{padding:9px 10px!important;font-size:8px!important;gap:8px!important}
+ .ax-shop-layout .ax-catalog-toolbar{gap:9px;padding:5px 0 12px}
+ .ax-shop-layout .ax-search-wrap{flex:1 1 100%;max-width:none}
+ .ax-shop-layout #ax-product-search{font-size:11px;padding:10px 0}
+ .ax-shop-layout .ax-catalog-toolbar>#ax-result-count{font-size:10px}
+}
