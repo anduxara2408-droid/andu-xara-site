@@ -79,3 +79,59 @@ function initScrollReveal(){
 
 document.querySelector("#year").textContent=new Date().getFullYear();renderProducts();renderCart();
 
+// Synchronisation directe du catalogue depuis l'API, dans le même script que la boutique.
+(async function syncAnduXaraCatalog(){
+ const endpoint=API_BASE+"/api/catalog";
+ function decodeCatalogDescription(raw){
+  const value=String(raw||"");
+  const start=value.lastIndexOf("[[AXMETA:");
+  if(start<0||!value.endsWith("]]"))return{description:value,meta:{}};
+  try{return{description:value.slice(0,start).trim(),meta:JSON.parse(value.slice(start+9,-2))};}
+  catch(error){console.error("Métadonnées catalogue invalides",error);return{description:value.slice(0,start).trim(),meta:{}};}
+ }
+ function makeSlug(value){
+  return String(value||"produit").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ }
+ async function refreshCatalog(){
+  try{
+   const response=await fetch(endpoint+"?v="+Date.now(),{cache:"no-store",mode:"cors",credentials:"omit"});
+   if(!response.ok)throw new Error("Catalogue HTTP "+response.status);
+   const payload=await response.json();
+   if(!Array.isArray(payload.products))throw new Error("Format de catalogue inattendu");
+   const rows=payload.products.filter(row=>Number(row.active)!==0);
+   const next=rows.map(row=>{
+    const decoded=decodeCatalogDescription(row.description);
+    const meta=decoded.meta||{};
+    const slug=makeSlug(row.sku||row.name);
+    const productId=slug||("produit-"+row.id);
+    PRODUCT_IDS[productId]=Number(row.id);
+    return{
+     id:productId,
+     name:String(row.name||"Produit ANDU-XARA"),
+     category:String(meta.category||"tshirts"),
+     price:Number(row.price_mru)||0,
+     description:decoded.description||"",
+     images:[meta.image_url||"images/catalogue/tshirt-blanc.svg",...(Array.isArray(meta.extra_images)?meta.extra_images:[])],
+     sizes:Array.isArray(meta.sizes)&&meta.sizes.length?meta.sizes:["S","M","L","XL"],
+     stock:Number(row.stock)||0,
+     catalogId:Number(row.id),
+     createdAt:row.created_at||null
+    };
+   });
+   if(next.length){
+    PRODUCTS.splice(0,PRODUCTS.length,...next);
+    renderProducts();
+    console.info("ANDU-XARA : "+next.length+" produits chargés depuis le catalogue.");
+   }else{
+    console.warn("ANDU-XARA : l'API a répondu, mais aucun produit actif n'est enregistré.");
+   }
+  }catch(error){
+   console.error("ANDU-XARA : chargement du catalogue impossible.",error);
+  }
+ }
+ await refreshCatalog();
+ window.setInterval(refreshCatalog,15000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshCatalog();});
+ window.addEventListener("online",refreshCatalog);
+})();
+
