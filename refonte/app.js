@@ -14,6 +14,17 @@ const PRODUCTS=[
 {id:"casquette-premium",name:"Casquette Premium",category:"casquettes",price:200,description:"Casquette noire ornée de l'emblème doré ANDU-XARA.",images:["images/catalogue/casquette-premium.svg"]}
 ];
 const API_BASE="https://andu-xara-orders-api.anduxara2408.workers.dev";
+async function loadAnduXaraHeroBanner(){
+  const banner=document.querySelector(".ax-collection-banner-image");
+  if(!banner)return;
+  try{
+    const response=await fetch(API_BASE+"/api/site-settings",{cache:"no-store"});
+    if(!response.ok)return;
+    const settings=await response.json();
+    if(settings.hero_image_url)banner.src=settings.hero_image_url;
+  }catch(error){console.warn("Bannière personnalisée indisponible",error);}
+}
+loadAnduXaraHeroBanner();
 const PRODUCT_IDS={"azawad-bleu":1,"sahel-beige":2,"tagant-gris":3,"tichitt-noir":4};
 const money=n=>new Intl.NumberFormat("fr-FR").format(n)+" MRU";
 function productAge(p){if(!p.createdAt)return "";const ms=Date.now()-new Date(p.createdAt).getTime();if(!Number.isFinite(ms)||ms<0)return "";const days=Math.floor(ms/86400000);return days===0?"Ajouté aujourd’hui":days===1?"Ajouté il y a 1 jour":"Ajouté il y a "+days+" jours";}
