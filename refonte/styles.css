@@ -952,3 +952,50 @@ body{background:var(--ax-paper);color:var(--ax-ink);font-family:'Montserrat',Ari
 .ax-realwear-piece:nth-child(even){transform:translateY(8px)}
 @media(max-width:760px){.ax-realwear-hero{grid-template-columns:1fr;gap:12px;min-height:0;margin:8px 4vw 15px;padding:22px 16px 12px 22px;border-radius:13px}.ax-realwear-copy{max-width:none}.ax-realwear-kicker{font-size:8px;margin-bottom:8px}.ax-realwear-copy h1{font-size:clamp(29px,8vw,42px)}.ax-realwear-motto{font-size:25px;margin:5px 0 7px}.ax-realwear-intro{font-size:11px;margin-bottom:12px}.ax-realwear-cta{padding:10px 15px;font-size:9px}.ax-realwear-gallery{height:190px;gap:4px;padding-top:17px}.ax-realwear-gallery:before{top:10px;height:5px}.ax-realwear-piece{padding-top:15px}.ax-realwear-piece:before{height:25px}}
 @media(max-width:390px){.ax-realwear-gallery{height:155px}.ax-realwear-hero{padding-right:10px}}
+
+/* ANDU-XARA — direction visuelle de l'affiche validée */
+:root{--black:#171613;--ink:#29251f;--cream:#f7f0e4;--paper:#fbf7ef;--sand:#e5d4b5;--gold:#c58a12;--muted:#62594c;--line:rgba(53,43,29,.14)}
+body{background:var(--paper);color:var(--ink)}
+.topline{background:#171613;color:#f7f0e4;letter-spacing:0;font-size:10px}
+.site-header{background:#f8f1e6;color:#171613;border-color:#e4d8c6}
+.main-nav a{color:#171613}
+.main-nav a:hover,.main-nav a.active{color:#a66f13}
+.brand-name{color:#171613}
+.brand-name small{color:#8d672b}
+.ax-collection-banner-image{display:block;width:100%;height:auto;aspect-ratio:1600/720;object-fit:cover;border-radius:18px}
+.ax-realwear-hero{display:block;min-height:0;margin:12px auto 16px;padding:0;max-width:1500px;background:transparent;border-radius:18px;overflow:hidden}
+.ax-realwear-hero:before{display:none}
+.ax-shop-layout .ax-category-pills{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 0 18px}
+.ax-shop-layout .ax-category-pills .filter{border:1px solid #e5ddcf;background:#f2ede4;color:#171613;border-radius:999px;padding:12px 19px;font-size:11px;font-weight:600;white-space:nowrap}
+.ax-shop-layout .ax-category-pills .filter.active{background:#171613;color:#fff;border-color:#171613}
+.ax-catalog-layout{grid-template-columns:205px minmax(0,1fr);gap:22px}
+.ax-shop-layout .product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ax-shop-layout .product-card{background:#fffdf8;border:1px solid #e9e0d2;border-radius:13px;overflow:hidden;box-shadow:0 3px 12px rgba(36,28,17,.05)}
+.ax-shop-layout .product-image{aspect-ratio:1/1.05;background:#eee8dc;overflow:hidden}
+.ax-shop-layout .product-image img{width:100%;height:100%;object-fit:cover}
+.ax-shop-layout .product-tag{background:#171613;color:#f6eddb;border-radius:3px;font-size:8px;letter-spacing:.08em}
+.ax-shop-layout .product-meta{padding:10px 10px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.ax-shop-layout .product-meta h3{font-size:11px;font-weight:700;color:#171613;line-height:1.4}
+.ax-shop-layout .product-meta p{font-size:8px;color:#81745f}
+.ax-shop-layout .product-price{font-size:13px;font-weight:700;color:#171613;white-space:nowrap}
+.ax-shop-layout .product-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px}
+.ax-shop-layout .product-actions button{border:1px solid #171613;border-radius:7px;padding:9px 5px;font-size:9px;font-weight:600}
+.ax-shop-layout .product-actions button:first-child{background:transparent;color:#171613}
+.ax-shop-layout .product-actions button:last-child{background:#171613;color:#fff}
+.ax-shop-layout .ax-catalog-sidebar{background:#fbf7ef;border:0;border-right:1px solid #e5ddcf;border-radius:0;padding:8px 15px 18px 0}
+.ax-shop-layout .ax-filter-group{border-top:1px solid #e5ddcf;padding-top:16px}
+.ax-shop-layout .ax-filter-group strong{color:#171613}
+.ax-shop-layout .ax-filter-group label{color:#39342c}
+.ax-shop-layout .ax-product-search{background:#fffdf8;border:1px solid #e5ddcf}
+.ax-shop-layout .ax-catalog-toolbar{color:#171613}
+.ax-shop-layout .ax-catalog-toolbar select{background:#f2ede4;border:1px solid #e5ddcf;color:#171613}
+.ax-footer{background:#171613;color:#f8f0e4;border-top:3px solid #c58a12;position:relative}
+.ax-footer:before,.ax-footer:after{content:"";position:absolute;top:0;bottom:0;width:34px;opacity:.75;pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 9px,#c58a12 9px 13px,transparent 13px 23px)}
+.ax-footer:before{left:0}.ax-footer:after{right:0}
+.ax-footer a,.ax-footer p,.ax-footer-label{color:#f8f0e4}
+.ax-footer .brand-name{color:#d49a22}
+.ax-footer .brand-name small{color:#f8f0e4}
+.ax-footer-motto{color:#d8b36b}
+.ax-footer-grid>div+div{border-left:1px solid rgba(197,138,18,.35)}
+@media(max-width:1050px){.ax-shop-layout .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.ax-realwear-hero{margin:8px 4vw 14px}.ax-collection-banner-image{aspect-ratio:1.42/1;object-fit:cover}.ax-catalog-layout{display:block}.ax-shop-layout .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ax-shop-layout .ax-catalog-sidebar{border:1px solid #e5ddcf;border-radius:12px;padding:13px;margin-bottom:18px}.ax-shop-layout .ax-category-pills{overflow-x:auto;flex-wrap:nowrap;padding-bottom:12px}.ax-shop-layout .ax-category-pills .filter{font-size:9px;padding:10px 14px}.ax-shop-layout .product-actions{grid-template-columns:1fr}.ax-shop-layout .product-meta{display:block}.ax-shop-layout .product-price{display:block;margin-top:5px}.ax-footer:before,.ax-footer:after{width:12px}}
