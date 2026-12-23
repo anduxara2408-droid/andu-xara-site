@@ -1,0 +1,51 @@
+/* ANDU-XARA — système visuel commun à toutes les pages intérieures */
+:root{--ax-night:#171613;--ax-cream:#f8f0e3;--ax-gold:#c99a3b;--ax-ink:#211d17;--ax-paper:#fffdf8;--ax-line:#e6dccb}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{background:#f8f0e3!important;color:var(--ax-ink);font-family:Montserrat,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body>.top-bar,.top-bar{display:none!important}
+.ax-global-topline{min-height:29px;padding:6px clamp(14px,4vw,64px);display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--ax-night);color:#f4e7ce;font-size:8px;font-weight:600;letter-spacing:.2em}
+.ax-global-topline span:first-child{color:var(--ax-gold)}
+.ax-global-header{position:sticky!important;top:0;z-index:1000;width:100%;background:rgba(248,240,227,.97)!important;border-bottom:1px solid var(--ax-line);box-shadow:0 5px 22px rgba(25,20,13,.07);backdrop-filter:blur(14px)}
+.ax-global-header-inner{width:min(1500px,100%);min-height:82px;margin:auto;padding:0 clamp(18px,4.5vw,70px);display:flex;align-items:center;justify-content:space-between;gap:22px}
+.ax-global-brand{display:flex;align-items:center;gap:11px;flex:0 0 auto;color:var(--ax-night)!important;text-decoration:none!important}
+.ax-global-brand img{display:block;width:62px;height:60px;object-fit:contain}
+.ax-global-brand>span{font:800 20px/1.05 Montserrat,Arial,sans-serif;letter-spacing:-.04em}
+.ax-global-brand small{display:block;margin-top:5px;font:italic 600 13px/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:0}
+.ax-global-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,1.45vw,22px)}
+.ax-global-nav a{color:#28231c!important;text-decoration:none!important;font-size:10px;font-weight:700;letter-spacing:.015em;white-space:nowrap;transition:color .2s}
+.ax-global-nav a:hover{color:#a87518!important}
+.ax-global-nav .ax-global-cart{padding:10px 13px;border:1px solid var(--ax-gold);border-radius:5px;background:var(--ax-night);color:#fff8eb!important}
+.ax-global-cart b{margin-left:7px;color:#e1b65d}
+.ax-global-menu-toggle{display:none;width:42px;height:40px;padding:8px;border:1px solid #d5c6a9;border-radius:6px;background:#fffaf1;cursor:pointer}
+.ax-global-menu-toggle i{display:block;width:20px;height:2px;margin:4px auto;background:#171613}
+.ax-footer-rebuilt{position:relative!important;isolation:isolate;overflow:hidden!important;margin-top:0!important;padding:0!important;background:#11110f!important;color:#f8f0e3!important;border-top:3px solid #c99a3b!important}
+.ax-footer-rebuilt:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.13;background-image:repeating-linear-gradient(135deg,transparent 0 28px,rgba(201,154,59,.28) 29px,transparent 30px 56px),radial-gradient(circle at 80% 15%,rgba(201,154,59,.25),transparent 34%)}
+.ax-footer-rebuilt .container{width:min(1440px,100%);max-width:none;margin:0 auto;padding:0 clamp(22px,6vw,88px)}
+.ax-footer-ornament{display:flex;align-items:center;justify-content:center;gap:18px;padding:20px 15px;border-bottom:1px solid rgba(201,154,59,.32);color:#c99a3b;font-size:9px;letter-spacing:.28em;text-align:center}
+.ax-footer-ornament i{display:block;width:42px;height:1px;background:#c99a3b}
+.ax-footer-main{display:grid;grid-template-columns:1.45fr .85fr .95fr 1.15fr;gap:clamp(22px,4vw,58px);padding:55px 0 46px}
+.ax-footer-brand .brand-logo{display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;text-decoration:none}
+.ax-footer-brand .brand-logo-art{display:flex;width:70px;height:68px;align-items:center;justify-content:center}
+.ax-footer-brand .brand-logo-art img{width:100%;height:100%;object-fit:contain}
+.ax-footer-brand .brand-name{display:block;color:#d5a84e;font:800 23px/1.05 Montserrat,Arial,sans-serif;letter-spacing:-.04em}
+.ax-footer-brand .brand-name small{display:block;margin-top:6px;color:#f8f0e3;font:italic 600 14px/1.1 "Cormorant Garamond",serif;letter-spacing:0}
+.ax-footer-intro{margin:22px 0 13px;color:#e4d8c5;font:500 19px/1.45 "Cormorant Garamond",serif}
+.ax-footer-rebuilt .ax-footer-motto{margin:0;color:#d5a84e;font:italic 16px "Cormorant Garamond",serif}
+.ax-footer-social{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px}
+.ax-footer-social a{color:#f8f0e3!important;font-size:10px!important;letter-spacing:.08em}
+.ax-footer-rebuilt .ax-footer-label{margin:8px 0 22px;color:#d5a84e;font-size:10px;font-weight:800;letter-spacing:.2em}
+.ax-footer-rebuilt .ax-footer-column>a{display:flex;align-items:center;gap:9px;margin:0 0 15px;color:#eee5d7!important;font-size:11px;line-height:1.45;text-decoration:none;transition:color .2s}
+.ax-footer-rebuilt .ax-footer-column>a:hover,.ax-footer-rebuilt .ax-footer-social a:hover{color:#d5a84e!important}
+.ax-footer-rebuilt .ax-footer-contact>a{overflow-wrap:anywhere}
+.ax-footer-location{margin-top:23px;color:#b69b6a;font-size:9px;letter-spacing:.16em}
+.ax-footer-legal{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:19px 0 22px;border-top:1px solid rgba(201,154,59,.35);color:#cfc3b1;font-size:9px;letter-spacing:.04em}
+.ax-footer-legal>div{display:flex;gap:20px;flex-wrap:wrap}
+.ax-footer-legal a{color:#e9dfcf!important;text-decoration:none}
+.ax-footer-legal a:hover{color:#d5a84e!important}
+.ax-footer-top{color:#d5a84e!important;letter-spacing:.12em}
+main{min-height:45vh}
+button,input,select,textarea{font:inherit}
+input,select,textarea{max-width:100%}
+button,[type=submit]{cursor:pointer}
+@media(max-width:1120px){.ax-global-header-inner{min-height:74px}.ax-global-menu-toggle{display:block;flex:0 0 42px}.ax-global-nav{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - 105px);overflow:auto;padding:10px 20px 18px;background:#f8f0e3;border-top:1px solid var(--ax-line);box-shadow:0 15px 24px rgba(0,0,0,.13);flex-direction:column;align-items:stretch;gap:0}.ax-global-nav.is-open{display:flex}.ax-global-nav a{display:block;padding:13px 5px;border-bottom:1px solid #e8dece;font-size:12px}.ax-global-nav .ax-global-cart{margin-top:10px;text-align:center}.ax-footer-main{grid-template-columns:1.2fr 1fr;gap:32px 38px}.ax-footer-brand{grid-row:span 2}}
+@media(max-width:560px){.ax-global-topline{min-height:28px;justify-content:space-around;gap:5px;padding:6px 8px;font-size:6.5px;letter-spacing:.1em}.ax-global-header-inner{min-height:68px;padding:0 14px;gap:8px}.ax-global-brand{gap:6px;min-width:0}.ax-global-brand img{width:46px;height:48px}.ax-global-brand>span{font-size:14px;white-space:nowrap}.ax-global-brand small{font-size:10px}.ax-global-menu-toggle{width:38px;height:38px;flex-basis:38px}.ax-footer-ornament{gap:9px;padding:16px 8px;font-size:7px;letter-spacing:.15em}.ax-footer-ornament i{width:20px}.ax-footer-rebuilt .container{padding:0 20px}.ax-footer-main{grid-template-columns:1fr 1fr;gap:28px 16px;padding:30px 0 27px}.ax-footer-brand{grid-column:1/-1;grid-row:auto;padding-bottom:20px;border-bottom:1px solid rgba(201,154,59,.25)}.ax-footer-brand .brand-logo-art{width:55px;height:55px}.ax-footer-brand .brand-name{font-size:19px}.ax-footer-intro{margin:13px 0 8px;font-size:17px}.ax-footer-social{margin-top:15px}.ax-footer-rebuilt .ax-footer-label{font-size:9px;margin:4px 0 15px}.ax-footer-rebuilt .ax-footer-column>a{font-size:10px;margin-bottom:12px}.ax-footer-contact{grid-column:1/-1;padding-top:18px;border-top:1px solid rgba(201,154,59,.25)}.ax-footer-location{margin-top:15px}.ax-footer-legal{display:grid;grid-template-columns:1fr;gap:13px;padding:16px 0 19px;font-size:8px}.ax-footer-legal>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ax-footer-top{justify-self:start}}
