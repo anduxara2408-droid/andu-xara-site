@@ -934,3 +934,21 @@ body{background:var(--ax-paper);color:var(--ax-ink);font-family:'Montserrat',Ari
 .ax-catalog-toolbar select{border-radius:7px}
 @media(max-width:1050px){.ax-catalog-layout{grid-template-columns:175px minmax(0,1fr);gap:18px}.ax-shop-layout .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ax-main-header .main-nav{gap:12px}}
 @media(max-width:700px){.ax-hanger-hero{padding:10px 4vw 8px}.ax-hanger-banner{border-radius:10px}.ax-hanger-banner img{aspect-ratio:1.42/1;object-fit:cover;object-position:center}.ax-hanger-banner>a{left:6%;top:60%;width:36%;height:15%}.ax-shop-layout{padding:10px 4vw 45px}.ax-collection-heading{padding:17px 0 15px}.ax-collection-index{display:none}.ax-catalog-layout{display:block}.ax-shop-layout .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ax-shop-layout .product-meta h3{font-size:10px}.ax-shop-layout .product-meta{padding:9px 8px 0}.ax-shop-layout .product-actions{padding:0 8px 9px}.ax-shop-layout .product-actions button:last-child{font-size:7px}.ax-shop-layout .ax-catalog-sidebar{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}.ax-shop-layout .ax-sidebar-head,.ax-shop-layout .ax-search-label,.ax-shop-layout .ax-product-search{grid-column:1/-1}.ax-shop-layout .ax-filter-group:nth-of-type(n+3){display:block}.ax-category-pills{gap:7px}.ax-category-pills .filter{padding:9px 13px;font-size:8px}}
+
+/* Bannière avec photographies réelles des pièces ANDU-XARA */
+.ax-realwear-hero{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.55fr);align-items:center;gap:1.2rem;max-width:1500px;min-height:330px;margin:12px auto 18px;padding:34px clamp(24px,5vw,76px);overflow:hidden;border-radius:18px;background:linear-gradient(115deg,#f6ead6 0%,#ead9bd 55%,#d6c0a0 100%);position:relative}
+.ax-realwear-hero:before{content:"";position:absolute;inset:0 auto 0 0;width:14px;background:repeating-linear-gradient(135deg,#1e1b17 0 8px,#bd8a35 8px 16px)}
+.ax-realwear-copy{position:relative;z-index:2;max-width:440px}
+.ax-realwear-kicker{font:600 10px/1.4 Montserrat,sans-serif;letter-spacing:.22em;color:#8c672e;margin:0 0 18px}
+.ax-realwear-copy h1{font:700 clamp(34px,4.4vw,66px)/.98 Montserrat,sans-serif;letter-spacing:-.045em;color:#171613;margin:0}
+.ax-realwear-motto{font:italic 600 clamp(24px,2.7vw,39px)/1.1 "Cormorant Garamond",serif;color:#a66f1e;margin:10px 0 16px}
+.ax-realwear-intro{font:500 14px/1.5 Montserrat,sans-serif;color:#4b443a;margin:0 0 22px}
+.ax-realwear-cta{display:inline-flex;align-items:center;gap:14px;background:#171613;color:#fff;text-decoration:none;border-radius:999px;padding:13px 20px;font:600 11px Montserrat,sans-serif}
+.ax-realwear-gallery{height:285px;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:8px;position:relative;padding-top:18px}
+.ax-realwear-gallery:before{content:"";position:absolute;top:12px;left:2%;right:0;height:7px;border-radius:7px;background:linear-gradient(#544332,#191714);box-shadow:0 3px 0 #a8895e}
+.ax-realwear-piece{height:94%;min-width:0;margin:0;display:flex;align-items:flex-end;justify-content:center;position:relative;padding-top:22px}
+.ax-realwear-piece:before{content:"";position:absolute;top:0;left:50%;height:32px;width:2px;background:#a17a49;z-index:1}
+.ax-realwear-piece img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;border-radius:10px 10px 3px 3px;filter:drop-shadow(0 10px 12px rgba(48,34,17,.13));mix-blend-mode:multiply}
+.ax-realwear-piece:nth-child(even){transform:translateY(8px)}
+@media(max-width:760px){.ax-realwear-hero{grid-template-columns:1fr;gap:12px;min-height:0;margin:8px 4vw 15px;padding:22px 16px 12px 22px;border-radius:13px}.ax-realwear-copy{max-width:none}.ax-realwear-kicker{font-size:8px;margin-bottom:8px}.ax-realwear-copy h1{font-size:clamp(29px,8vw,42px)}.ax-realwear-motto{font-size:25px;margin:5px 0 7px}.ax-realwear-intro{font-size:11px;margin-bottom:12px}.ax-realwear-cta{padding:10px 15px;font-size:9px}.ax-realwear-gallery{height:190px;gap:4px;padding-top:17px}.ax-realwear-gallery:before{top:10px;height:5px}.ax-realwear-piece{padding-top:15px}.ax-realwear-piece:before{height:25px}}
+@media(max-width:390px){.ax-realwear-gallery{height:155px}.ax-realwear-hero{padding-right:10px}}
