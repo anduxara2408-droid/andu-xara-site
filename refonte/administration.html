@@ -13,4 +13,4 @@ $("#alerts-list").addEventListener("click",async e=>{const b=e.target.closest("[
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{const reviews=b.dataset.tab==="reviews";$("#reviews-panel").classList.toggle("hidden",!reviews);$("#alerts-panel").classList.toggle("hidden",reviews);document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("secondary",x!==b));if(!reviews)loadAlerts();else loadReviews()}));
 $("#logout").addEventListener("click",()=>{token="";sessionStorage.removeItem("ax_admin_token");show()});show();
 })();
-</script></body></html>
+</script><script src="catalog-admin.js?v=20261223-1"></script></body></html>
