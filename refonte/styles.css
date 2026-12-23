@@ -835,3 +835,71 @@ body{background:var(--cream);color:var(--ink)}.topline{background:var(--night);c
 .ax-review-form textarea{min-height:95px;resize:vertical}
 .ax-review-form button{justify-self:start;padding:12px 18px;border:0;border-radius:4px;background:#142a4f;color:#fff;font:inherit;cursor:pointer}
 .ax-review-form button:disabled{opacity:.55;cursor:wait}.ax-review-feedback{font-size:13px;line-height:1.5;margin:0}
+
+/* ANDU-XARA — refonte éditoriale du catalogue */
+:root{--ax-paper:#fbfaf7;--ax-white:#fff;--ax-ink:#20201d;--ax-muted:#77756f;--ax-line:#e8e5df;--ax-accent:#b58b54;--ax-soft:#f1eee8}
+body{background:var(--ax-paper);color:var(--ax-ink);font-family:'Montserrat',Arial,sans-serif}
+.topline{background:#24231f;color:#eee9df}
+.site-header{height:76px;background:rgba(251,250,247,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--ax-line)}
+.brand-name,.wordmark{color:var(--ax-ink)}
+.main-nav{align-items:center;color:#4e4c47;font-size:10px;letter-spacing:.045em}
+.main-nav a:hover{color:var(--ax-accent)}
+.cart-trigger b{border-color:var(--ax-accent);color:var(--ax-ink)}
+.ax-editorial-hero{max-width:1500px;margin:0 auto;padding:54px 6vw 70px;display:grid;grid-template-columns:.8fr 1.2fr;gap:5vw;align-items:center;min-height:570px}
+.ax-editorial-copy{padding:20px 0}.ax-editorial-copy .eyebrow,.ax-collection-heading .eyebrow{color:#9b7547}
+.ax-editorial-copy h1{font:500 clamp(48px,6.1vw,82px)/.99 'Cormorant Garamond',Georgia,serif;letter-spacing:-.045em;margin:0;color:#24231f}
+.ax-editorial-copy h1 em{font-weight:500;color:#a57b4c}
+.ax-editorial-copy>p:not(.eyebrow){max-width:390px;color:#77736b;font-size:12px;line-height:1.9;margin:24px 0 28px}
+.ax-primary-link{display:inline-flex;gap:28px;align-items:center;background:#24231f;color:#fff;padding:17px 20px;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.ax-primary-link span{color:#d7b58a;font-size:16px}
+.ax-hero-signature{margin-top:54px;font-size:8px;letter-spacing:.2em;color:#99948a}
+.ax-editorial-visual{height:450px;position:relative;overflow:hidden;background:#e8e4dc}
+.ax-editorial-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,20,18,.08),transparent 55%)}
+.ax-editorial-visual img{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block}
+.ax-visual-caption{position:absolute;z-index:1;left:22px;bottom:20px;color:#fff;font-size:8px;letter-spacing:.2em}
+.ax-visual-stamp{position:absolute;z-index:1;right:20px;top:20px;width:76px;height:76px;border:1px solid rgba(255,255,255,.75);border-radius:50%;display:grid;place-content:center;text-align:center;color:#fff;font:italic 27px Georgia}
+.ax-visual-stamp small{font:6px/1.5 Montserrat,sans-serif;letter-spacing:.12em}
+.ax-shop-layout{padding:26px 6vw 80px;background:#fbfaf7}
+.ax-collection-heading{display:flex;justify-content:space-between;align-items:end;padding:28px 0 30px;border-top:1px solid var(--ax-line)}
+.ax-collection-heading h2{font:500 clamp(42px,5vw,64px)/1 'Cormorant Garamond',Georgia,serif;color:#24231f;margin:0}
+.ax-collection-heading h2 em{color:#a57b4c}
+.ax-collection-heading>div>p:last-child{color:#77736b;font-size:11px;margin:12px 0 0}
+.ax-collection-index{font-size:8px;line-height:1.8;letter-spacing:.17em;text-align:right;color:#8b867d}
+.ax-category-pills{display:flex;gap:9px;flex-wrap:wrap;padding:0 0 24px;border-bottom:1px solid var(--ax-line)}
+.ax-category-pills .filter{padding:11px 19px;border:1px solid var(--ax-line);border-radius:30px;background:#fff;color:#57544e;font-size:9px;letter-spacing:.04em}
+.ax-category-pills .filter.active{background:#24231f;color:#fff;border-color:#24231f}
+.ax-category-pills .filter.active:after{display:none}
+.ax-catalog-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:34px;padding-top:28px}
+.ax-catalog-sidebar{border-right:1px solid var(--ax-line);padding:0 25px 20px 0}
+.ax-sidebar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;font-size:9px;letter-spacing:.13em}
+.ax-sidebar-head button{border:0;background:none;color:#9a7852;text-decoration:underline;font-size:8px;cursor:pointer}
+.ax-search-label,.ax-filter-group>strong{display:block;font-size:9px;font-weight:700;margin-bottom:12px}
+.ax-product-search{width:100%;padding:12px;border:1px solid var(--ax-line);background:#fff;font:10px Montserrat,sans-serif;outline:none}
+.ax-product-search:focus{border-color:#ad8b61}
+.ax-filter-group{border-top:1px solid var(--ax-line);padding:20px 0 17px;margin-top:20px}
+.ax-filter-group label{display:flex;align-items:center;gap:8px;margin:10px 0;color:#6c6962;font-size:9px}
+.ax-filter-group input{accent-color:#a57b4c}
+.ax-size-tags{display:flex;gap:7px}.ax-size-tags span{border:1px solid var(--ax-line);background:#fff;padding:8px 10px;font-size:8px}
+.ax-filter-group small,.ax-filter-group p{font-size:8px;line-height:1.8;color:#8a857b}
+.ax-catalog-toolbar{display:flex;justify-content:space-between;align-items:center;padding:0 0 16px;color:#77736b;font-size:9px}
+.ax-catalog-toolbar>span{font-weight:700;color:#34322e}
+.ax-catalog-toolbar label{display:flex;align-items:center;gap:8px}
+.ax-catalog-toolbar select{border:1px solid var(--ax-line);background:#fff;padding:9px;color:#4a4741;font:9px Montserrat,sans-serif}
+.ax-shop-layout .product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 17px;padding:0}
+.ax-shop-layout .product-card{background:#fff;border:1px solid #eeece7;transition:transform .25s,box-shadow .25s}
+.ax-shop-layout .product-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(30,28,24,.07)}
+.ax-shop-layout .product-image{aspect-ratio:4/4.7;background:#eeece8}
+.ax-shop-layout .product-image img{padding:0;mix-blend-mode:normal;object-fit:cover}
+.ax-shop-layout .product-tag{top:12px;left:12px;background:rgba(255,255,255,.92);color:#5d574e;font-size:7px}
+.ax-shop-layout .product-meta{padding:14px 14px 0;align-items:center}
+.ax-shop-layout .product-meta h3{font:500 19px 'Cormorant Garamond',Georgia,serif;color:#292722}
+.ax-shop-layout .product-meta p{font-size:7px;color:#918b80}
+.ax-shop-layout .product-price{font-size:9px;color:#292722}
+.ax-shop-layout .product-actions{padding:0 14px 14px;margin-top:13px}
+.ax-shop-layout .product-actions button{font-size:7px;color:#5e594f}
+.ax-shop-layout .product-actions button:last-child{border:0;background:#24231f;color:#fff;padding:10px 11px}
+.ax-no-products{padding:60px 15px;text-align:center;color:#777;font-size:12px}
+.studio-strip,.journal-teaser,.xa-coming,.trust-section,.ax-footer{font-family:'Montserrat',Arial,sans-serif}
+.ax-footer{background:#24231f;color:#f4f0e8}
+@media(max-width:900px){.ax-editorial-hero{grid-template-columns:1fr 1fr;padding:42px 5vw;gap:25px;min-height:450px}.ax-editorial-visual{height:360px}.ax-catalog-layout{grid-template-columns:160px minmax(0,1fr);gap:22px}.ax-shop-layout .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.site-header{height:66px;padding:0 5vw}.topline{font-size:7px;padding:0 5vw}.ax-editorial-hero{display:flex;flex-direction:column;align-items:stretch;padding:34px 5vw 44px;gap:28px}.ax-editorial-copy h1{font-size:clamp(48px,13vw,68px)}.ax-editorial-copy>p:not(.eyebrow){font-size:11px;margin:18px 0 22px}.ax-hero-signature{margin-top:28px}.ax-editorial-visual{height:290px}.ax-shop-layout{padding:15px 5vw 55px}.ax-collection-heading{padding:26px 0 22px}.ax-collection-heading h2{font-size:46px}.ax-collection-index{font-size:7px}.ax-category-pills{gap:7px}.ax-category-pills .filter{padding:10px 14px;font-size:8px}.ax-catalog-layout{display:block;padding-top:20px}.ax-catalog-sidebar{border:0;padding:0 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px 15px}.ax-sidebar-head{grid-column:1/-1;margin:0}.ax-search-label{grid-column:1/-1;margin:0}.ax-product-search{grid-column:1/-1}.ax-filter-group{margin:0;padding:13px 0 0}.ax-filter-group:nth-of-type(n+3){display:none}.ax-catalog-toolbar{padding:8px 0 14px}.ax-shop-layout .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 9px}.ax-shop-layout .product-meta{padding:10px 9px 0;display:block}.ax-shop-layout .product-meta h3{font-size:17px;margin-bottom:5px}.ax-shop-layout .product-price{display:block;padding-top:8px}.ax-shop-layout .product-actions{padding:0 9px 10px;gap:6px}.ax-shop-layout .product-actions button{font-size:6px}.ax-shop-layout .product-actions button:last-child{padding:8px}.ax-shop-layout .product-tag{font-size:6px;padding:6px 7px}.ax-catalog-toolbar label{font-size:8px}.ax-catalog-toolbar select{padding:7px 5px}}
