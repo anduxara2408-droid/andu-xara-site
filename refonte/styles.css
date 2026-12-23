@@ -1098,3 +1098,4 @@ body{background:var(--paper);color:var(--ink)}
   .ax-catalog-layout,.ax-catalog-main,.ax-shop-layout .product-grid{visibility:visible!important;min-width:0!important}
 }
 \n/* Informations de fraîcheur des produits */\n.product-image{position:relative}.product-new-badge{position:absolute;top:12px;right:12px;z-index:2;background:#c99b45;color:#171717;padding:6px 10px;border-radius:2px;font-size:10px;font-weight:800;letter-spacing:.12em}.product-age{display:block;margin-top:5px;color:#8b744b;font-size:11px;letter-spacing:.02em}\n
+.product-new-badge{top:7px;right:7px;padding:3px 5px;font-size:7px;line-height:1.15;letter-spacing:.04em;white-space:nowrap}
