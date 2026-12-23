@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 720" role="img" aria-labelledby="title desc">
+<title id="title">Collection de t-shirts ANDU-XARA suspendus</title><desc id="desc">Une rangée de t-shirts crème, sable, noir et bleu portant le symbole ANDU-XARA, sur des cintres en bois.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f8f3e9"/><stop offset="1" stop-color="#ded2c0"/></linearGradient>
+ <linearGradient id="cloth" x2="0" y2="1"><stop stop-color="#fffdf8"/><stop offset="1" stop-color="#e8e1d6"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#c99b62"/><stop offset="1" stop-color="#8f6238"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="13"/></filter>
+</defs>
+<rect width="1600" height="720" fill="url(#bg)"/>
+<path d="M0 0H1600V720H0Z" fill="#fff" opacity=".08"/>
+<path d="M0 0H30V720H0Z" fill="#b98b4e"/>
+<g opacity=".17" fill="none" stroke="#a4773e" stroke-width="5"><path d="M0 80h120l-60 60 60 60H0M0 260h120l-60 60 60 60H0M0 440h120l-60 60 60 60H0"/></g>
+<text x="100" y="245" fill="#181714" font-family="Arial,sans-serif" font-size="80" font-weight="700" letter-spacing="2">ANDU-XARA</text>
+<text x="104" y="315" fill="#9b713c" font-family="Georgia,serif" font-size="48" font-style="italic">Connais-toi toi-même</text>
+<text x="105" y="380" fill="#4e4940" font-family="Arial,sans-serif" font-size="25" letter-spacing="5">MODE · CULTURE · IDENTITÉ</text>
+<rect x="105" y="430" width="275" height="66" rx="33" fill="#171715"/><text x="242" y="472" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="20" font-weight="700">DÉCOUVRIR LA COLLECTION</text>
+<g transform="translate(510 0)">
+ <rect x="45" y="120" width="1010" height="16" rx="8" fill="#292521"/><rect x="45" y="130" width="1010" height="8" rx="4" fill="#75624b" opacity=".45"/>
+ <g fill="none" stroke="#b08a5a" stroke-width="7"><path d="M155 125q0 42 35 48"/><path d="M305 125q0 42 35 48"/><path d="M455 125q0 42 35 48"/><path d="M605 125q0 42 35 48"/><path d="M755 125q0 42 35 48"/><path d="M905 125q0 42 35 48"/></g>
+ <g fill="url(#wood)" stroke="#8b623b" stroke-width="4"><path d="M130 190q60-60 120 0l-60 45Z"/><path d="M280 190q60-60 120 0l-60 45Z"/><path d="M430 190q60-60 120 0l-60 45Z"/><path d="M580 190q60-60 120 0l-60 45Z"/><path d="M730 190q60-60 120 0l-60 45Z"/><path d="M880 190q60-60 120 0l-60 45Z"/></g>
+ <g filter="url(#shadow)" fill="#594b3c" opacity=".17"><ellipse cx="190" cy="640" rx="130" ry="20"/><ellipse cx="340" cy="640" rx="130" ry="20"/><ellipse cx="490" cy="640" rx="130" ry="20"/><ellipse cx="640" cy="640" rx="130" ry="20"/><ellipse cx="790" cy="640" rx="130" ry="20"/><ellipse cx="940" cy="640" rx="130" ry="20"/></g>
+ <g stroke="#d8d0c4" stroke-width="3">
+ <path d="M135 225l-42 42 20 35-12 210q0 26 28 30h122q28-4 28-30l-12-210 20-35-42-42q-20 26-55 26t-55-26Z" fill="#fffdf8"/>
+ <path d="M285 225l-42 42 20 35-12 210q0 26 28 30h122q28-4 28-30l-12-210 20-35-42-42q-20 26-55 26t-55-26Z" fill="#d8c3a4"/>
+ <path d="M435 225l-42 42 20 35-12 210q0 26 28 30h122q28-4 28-30l-12-210 20-35-42-42q-20 26-55 26t-55-26Z" fill="#1d1c1a" stroke="#333"/>
+ <path d="M585 225l-42 42 20 35-12 210q0 26 28 30h122q28-4 28-30l-12-210 20-35-42-42q-20 26-55 26t-55-26Z" fill="#153d68" stroke="#263c53"/>
+ <path d="M735 225l-42 42 20 35-12 210q0 26 28 30h122q28-4 28-30l-12-210 20-35-42-42q-20 26-55 26t-55-26Z" fill="#eee8dc"/>
+ <path d="M885 225l-42 42 20 35-12 210q0 26 28 30h122q28-4 28-30l-12-210 20-35-42-42q-20 26-55 26t-55-26Z" fill="#171716" stroke="#333"/>
+ </g>
+ <g font-family="Arial,sans-serif" font-weight="700" text-anchor="middle">
+ <g fill="#b78337"><path d="M193 350l-22 36h16l12-20 12 20h16l-22-36Z"/><text x="193" y="407" font-size="13" fill="#171715">ANDU-XARA</text></g>
+ <g fill="#181715"><path d="M343 350l-22 36h16l12-20 12 20h16l-22-36Z"/><text x="343" y="407" font-size="13">ANDU-XARA</text></g>
+ <g fill="#c99a50"><path d="M493 350l-22 36h16l12-20 12 20h16l-22-36Z"/><text x="493" y="407" font-size="13" fill="#fff">ANDU-XARA</text></g>
+ <g fill="#d4ad69"><path d="M643 350l-22 36h16l12-20 12 20h16l-22-36Z"/><text x="643" y="407" font-size="13" fill="#fff">ANDU-XARA</text></g>
+ <g fill="#171715"><path d="M793 350l-22 36h16l12-20 12 20h16l-22-36Z"/><text x="793" y="407" font-size="13">ANDU-XARA</text></g>
+ <g fill="#c99a50"><path d="M943 350l-22 36h16l12-20 12 20h16l-22-36Z"/><text x="943" y="407" font-size="13" fill="#fff">ANDU-XARA</text></g>
+ </g>
+</g>
+<text x="105" y="665" fill="#8b795f" font-family="Arial,sans-serif" font-size="15" letter-spacing="4">ANDU-XARA · DEPUIS 2020</text>
+</svg>
