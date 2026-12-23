@@ -999,3 +999,71 @@ body{background:var(--paper);color:var(--ink)}
 .ax-footer-grid>div+div{border-left:1px solid rgba(197,138,18,.35)}
 @media(max-width:1050px){.ax-shop-layout .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.ax-realwear-hero{margin:8px 4vw 14px}.ax-collection-banner-image{aspect-ratio:1.42/1;object-fit:cover}.ax-catalog-layout{display:block}.ax-shop-layout .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ax-shop-layout .ax-catalog-sidebar{border:1px solid #e5ddcf;border-radius:12px;padding:13px;margin-bottom:18px}.ax-shop-layout .ax-category-pills{overflow-x:auto;flex-wrap:nowrap;padding-bottom:12px}.ax-shop-layout .ax-category-pills .filter{font-size:9px;padding:10px 14px}.ax-shop-layout .product-actions{grid-template-columns:1fr}.ax-shop-layout .product-meta{display:block}.ax-shop-layout .product-price{display:block;margin-top:5px}.ax-footer:before,.ax-footer:after{width:12px}}
+
+/* Ajustement fidèle à la maquette de référence — desktop et mobile */
+.topline{min-height:36px;padding:8px 4.5vw;display:flex;justify-content:center;align-items:center;gap:clamp(18px,4vw,65px);background:#171613;color:#fffaf1;font-size:11px;letter-spacing:0}
+.topline span{display:inline-flex;align-items:center;gap:8px}
+.topline span:nth-child(1):before{content:"▣";font-size:15px;color:#d2a13a}
+.topline span:nth-child(2):before{content:"◆";font-size:13px;color:#d2a13a}
+.topline span:nth-child(3):before{content:"↶";font-size:16px;color:#d2a13a}
+.site-header.ax-main-header{height:82px;padding:0 clamp(20px,4.5vw,70px);background:#f8f0e3;border:0;box-shadow:0 1px 0 rgba(40,31,20,.08)}
+.site-header .header-content{max-width:1500px;height:100%;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.site-header .brand-logo{display:flex;align-items:center;gap:12px;text-decoration:none;flex-shrink:0}
+.site-header .brand-logo-art{width:68px;height:62px;display:flex;align-items:center;justify-content:center}
+.site-header .brand-logo-art img{width:100%;height:100%;object-fit:contain}
+.site-header .brand-name{font:700 21px/1.1 Montserrat,Arial,sans-serif;letter-spacing:-.04em}
+.site-header .brand-name small{display:block;margin-top:4px;font:italic 600 14px/1.1 "Cormorant Garamond",serif;letter-spacing:0;text-transform:none}
+.site-header .main-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(14px,2vw,30px)}
+.site-header .main-nav a{font-size:12px;font-weight:600;color:#211d17;text-decoration:none}
+.site-header .main-nav a:first-child{color:#a87518}
+.site-header .cart-trigger{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:#171613;font-size:12px}
+.site-header .cart-trigger b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#c58a12;color:#171613;font-size:10px}
+.ax-realwear-hero{margin:0 auto 14px!important;width:calc(100% - 30px);max-width:1500px}
+.ax-collection-banner-image{width:100%;aspect-ratio:1600/720;object-fit:cover;border-radius:15px}
+.collection.ax-shop-layout{max-width:1500px;margin:0 auto;padding:0 clamp(18px,3vw,45px) 40px;background:#fbf7ef}
+.ax-collection-heading{display:none}
+.ax-category-pills{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:nowrap;padding:0 0 20px}
+.ax-shop-layout .ax-category-pills .filter{flex:1 1 auto;min-width:0;white-space:nowrap;text-align:center;background:#f1ece3;border:1px solid #e8dfd0;border-radius:999px;padding:12px 15px;color:#211d17;font:600 11px Montserrat,Arial,sans-serif}
+.ax-shop-layout .ax-category-pills .filter.active{background:#171613;color:#fff;border-color:#171613}
+.ax-catalog-layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:20px;align-items:start}
+.ax-shop-layout .ax-catalog-sidebar{display:block;margin:0;padding:0 16px 20px 0;border:0;border-right:1px solid #e5ddcf;border-radius:0;background:transparent}
+.ax-sidebar-head{display:flex;align-items:center;justify-content:space-between;padding:5px 0 17px}
+.ax-sidebar-head strong,.ax-filter-group strong{font-size:13px;color:#171613}
+.ax-sidebar-head button{border:0;background:none;color:#78684f;text-decoration:underline;font-size:10px}
+.ax-search-label{display:block;margin:0 0 8px;font-size:11px;font-weight:600}
+.ax-shop-layout .ax-product-search{width:100%;padding:11px 12px;border:1px solid #ddd4c6;border-radius:7px;background:#fffdf9;font-size:11px}
+.ax-shop-layout .ax-filter-group{display:flex;flex-direction:column;gap:9px;padding:17px 0;border-top:1px solid #e5ddcf;margin-top:14px}
+.ax-shop-layout .ax-filter-group label{display:flex;align-items:center;gap:8px;font-size:11px;color:#28231c}
+.ax-shop-layout .ax-filter-group input[type=checkbox]{width:15px;height:15px;accent-color:#171613}
+.ax-shop-layout .ax-filter-group p,.ax-shop-layout .ax-filter-group small{font-size:9px;color:#756b5d;line-height:1.5}
+.ax-shop-layout .ax-catalog-toolbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;color:#171613;font-size:13px;font-weight:700}
+.ax-shop-layout .ax-catalog-toolbar label{display:flex;align-items:center;gap:9px;font-size:11px;font-weight:500}
+.ax-shop-layout .ax-catalog-toolbar select{padding:9px 12px;border:1px solid #e6ddcf;border-radius:999px;background:#f5f0e7;color:#171613;font-size:11px}
+.ax-shop-layout .product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.ax-shop-layout .product-card{display:flex;flex-direction:column;min-width:0;border:1px solid #e8e0d4;border-radius:11px;background:#fffdf9;overflow:hidden;box-shadow:0 2px 7px rgba(31,25,17,.045)}
+.ax-shop-layout .product-image{height:auto;aspect-ratio:1/1.03;position:relative;background:#eee9df}
+.ax-shop-layout .product-image img{width:100%;height:100%;object-fit:cover;display:block}
+.ax-shop-layout .product-tag{position:absolute;top:8px;left:8px;padding:4px 6px;background:#171613;color:#fff8eb;border-radius:3px;font-size:7px}
+.ax-shop-layout .product-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding:9px 9px 2px}
+.ax-shop-layout .product-meta h3{margin:0;color:#171613;font-size:11px;line-height:1.35;font-weight:700}
+.ax-shop-layout .product-meta p{margin:3px 0 0;color:#877b68;font-size:7px;letter-spacing:.04em}
+.ax-shop-layout .product-price{display:block;margin-top:5px;color:#171613;font-size:13px;font-weight:700}
+.ax-shop-layout .product-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px}
+.ax-shop-layout .product-actions button{min-height:31px;border:1px solid #171613;border-radius:6px;font-size:8px;font-weight:600}
+.ax-shop-layout .product-actions button:first-child{background:#fffdf9;color:#171613}
+.ax-shop-layout .product-actions button:last-child{background:#171613;color:#fffdf9}
+.trust-section{display:none}
+.ax-footer{margin-top:0!important;background:#171613!important;color:#fbf4e8!important;border-top:2px solid #c58a12;padding:32px 0 0;position:relative;overflow:hidden}
+.ax-footer .container{max-width:1500px;padding:0 clamp(25px,5vw,75px)}
+.ax-footer-grid{display:grid;grid-template-columns:1.25fr .85fr 1fr 1.1fr;gap:28px;padding-bottom:28px}
+.ax-footer-grid>div+div{border-left:1px solid rgba(197,138,18,.35);padding-left:25px}
+.ax-footer .brand-logo-art{width:72px;height:70px}
+.ax-footer .brand-name{color:#d09a2a;font-size:22px}
+.ax-footer .brand-name small{color:#fff6e7;font-size:13px}
+.ax-footer .ax-footer-label{font-size:12px;color:#fff8ed;font-weight:700;margin:4px 0 15px}
+.ax-footer-grid a{display:block;margin:8px 0;color:#f6eddf;font-size:10px;text-decoration:none}
+.ax-footer-grid p{font-size:10px;color:#f6eddf}
+.ax-footer-motto{font:italic 600 17px "Cormorant Garamond",serif;color:#d4aa5c!important}
+.ax-footer-bottom{border-top:1px solid rgba(197,138,18,.45);padding:14px 0;display:flex;justify-content:space-between;gap:15px;color:#f5ead8;font-size:9px}
+@media(max-width:1000px){.ax-shop-layout .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.site-header .main-nav{gap:12px}.site-header .main-nav a{font-size:10px}}
+@media(max-width:700px){.topline{min-height:29px;justify-content:space-around;gap:6px;padding:6px 8px;font-size:7px}.topline span{gap:4px}.site-header.ax-main-header{height:68px;padding:0 14px}.site-header .header-content{gap:8px}.site-header .brand-logo{gap:6px}.site-header .brand-logo-art{width:46px;height:48px}.site-header .brand-name{font-size:14px}.site-header .brand-name small{font-size:10px}.site-header .main-nav{gap:0}.site-header .main-nav a{display:none}.site-header .cart-trigger{font-size:0;padding:4px}.site-header .cart-trigger:before{content:"♧";font-size:23px}.site-header .cart-trigger b{font-size:9px}.ax-menu-toggle{display:flex!important}.ax-realwear-hero{width:calc(100% - 20px);margin:0 auto 12px!important}.ax-collection-banner-image{aspect-ratio:1.42/1;object-fit:cover}.collection.ax-shop-layout{padding:0 12px 25px}.ax-category-pills{justify-content:flex-start;overflow-x:auto;gap:7px;padding-bottom:14px}.ax-shop-layout .ax-category-pills .filter{flex:0 0 auto;padding:10px 14px;font-size:9px}.ax-catalog-layout{display:block}.ax-shop-layout .ax-catalog-sidebar{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px;margin-bottom:14px;border:1px solid #e8dfd0;border-radius:10px;background:#fffdf9}.ax-sidebar-head,.ax-search-label,.ax-product-search{grid-column:1/-1}.ax-shop-layout .ax-filter-group{padding:9px 0;margin:0;gap:6px}.ax-shop-layout .ax-filter-group label{font-size:9px}.ax-shop-layout .ax-catalog-toolbar{font-size:11px}.ax-shop-layout .ax-catalog-toolbar label{font-size:9px}.ax-shop-layout .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ax-shop-layout .product-actions{grid-template-columns:1fr}.ax-shop-layout .product-actions button{font-size:8px}.ax-shop-layout .product-meta{display:block;padding:8px 7px 2px}.ax-shop-layout .product-meta h3{font-size:10px}.ax-shop-layout .product-price{font-size:12px}.ax-footer{padding-top:23px}.ax-footer-grid{grid-template-columns:1fr 1fr;gap:18px;padding:0 5px 20px}.ax-footer-grid>div+div{padding-left:12px}.ax-footer .brand-logo-art{width:50px;height:52px}.ax-footer .brand-name{font-size:16px}.ax-footer .brand-name small{font-size:10px}.ax-footer-grid a{font-size:9px}.ax-footer-bottom{font-size:7px;flex-wrap:wrap}.ax-footer:before,.ax-footer:after{width:10px}}
