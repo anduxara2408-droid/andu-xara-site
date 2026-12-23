@@ -96,6 +96,12 @@
             transition: var(--transition);
             width: 100%;
         }
+        .contact-form-status { margin: 0 0 16px; font-size: .95rem; line-height: 1.5; }
+        .contact-form-status:empty { display: none; }
+        .contact-form-status.is-success { color: #18794e; }
+        .contact-form-status.is-error { color: #b42318; }
+        .btn-submit:disabled { opacity: .65; cursor: wait; transform: none; }
+        .contact-form-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
         .btn-submit:hover {
             background: var(--primary-light);
             transform: translateY(-2px);
@@ -187,29 +193,31 @@
                     <form id="contactForm" onsubmit="handleContact(event)">
                         <div class="form-group">
                             <label for="name">Nom complet</label>
-                            <input type="text" id="name" required>
+                            <input type="text" id="name" name="name" maxlength="120" autocomplete="name" required>
                         </div>
                         
                         <div class="form-group">
                             <label for="email">Email</label>
-                            <input type="email" id="email" required>
+                            <input type="email" id="email" name="email" maxlength="254" autocomplete="email" required>
                         </div>
                         
                         <div class="form-group">
                             <label for="phone">Téléphone</label>
-                            <input type="tel" id="phone">
+                            <input type="tel" id="phone" name="phone" maxlength="60" autocomplete="tel">
                         </div>
                         
                         <div class="form-group">
                             <label for="subject">Sujet</label>
-                            <input type="text" id="subject" required>
+                            <input type="text" id="subject" name="subject" maxlength="180" required>
                         </div>
                         
                         <div class="form-group">
                             <label for="message">Message</label>
-                            <textarea id="message" required></textarea>
+                            <textarea id="message" name="message" maxlength="6000" required></textarea>
                         </div>
                         
+                        <div class="contact-form-status" id="contactFormStatus" role="status" aria-live="polite"></div>
+                        <div class="contact-form-trap" aria-hidden="true"><label for="website">Ne pas remplir</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
                         <button type="submit" class="btn-submit">
                             Envoyer le message
                         </button>
@@ -245,57 +253,41 @@
     <script src="../js/cart.js"></script>
     
     <script>
-        // Gestionnaire du formulaire de contact
+        // Envoi direct au serveur : aucune ouverture de WhatsApp ou de la messagerie du visiteur.
         window.handleContact = async function(event) {
             event.preventDefault();
-            
-            const name = document.getElementById('name').value;
-            const email = document.getElementById('email').value;
-            const phone = document.getElementById('phone').value;
-            const subject = document.getElementById('subject').value;
-            const message = document.getElementById('message').value;
-            
-            const btn = event.target.querySelector('button[type="submit"]');
+            const form = event.target;
+            const btn = form.querySelector('button[type="submit"]');
+            const status = document.getElementById('contactFormStatus');
+            const payload = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                subject: document.getElementById('subject').value,
+                message: document.getElementById('message').value,
+                website: document.getElementById('website').value
+            };
             btn.disabled = true;
             btn.textContent = 'Envoi en cours...';
-            
+            status.textContent = '';
+            status.className = 'contact-form-status';
             try {
-                // Sauvegarder dans Firebase si connecté
-                if (auth.currentUser) {
-                    await db.collection('messages').add({
-                        userId: auth.currentUser.uid,
-                        name,
-                        email,
-                        phone,
-                        subject,
-                        message,
-                        createdAt: new Date()
-                    });
-                }
-                
-                // Envoyer par WhatsApp
-                const whatsappMessage = ` *NOUVEAU MESSAGE*\n\n` +
-                    ` *Nom:* ${name}\n` +
-                    ` *Email:* ${email}\n` +
-                    ` *Téléphone:* ${phone || 'Non renseigné'}\n` +
-                    ` *Sujet:* ${subject}\n\n` +
-                    ` *Message:*\n${message}`;
-                
-                const whatsappUrl = `https://wa.me/22249037697?text=${encodeURIComponent(whatsappMessage)}`;
-                window.open(whatsappUrl, '_blank');
-                
-                // Notification
-                alert(' Message envoyé ! Nous vous répondrons dans les plus brefs délais.');
-                
-                // Réinitialiser le formulaire
-                event.target.reset();
-                
+                const response = await fetch('https://andu-xara-contact-api.onrender.com/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.ok) throw new Error(result.message || 'Impossible d’envoyer le message.');
+                status.textContent = result.message || 'Votre message a bien été envoyé.';
+                status.classList.add('is-success');
+                form.reset();
             } catch (error) {
-                console.error('Erreur:', error);
-                alert(' Erreur lors de l\'envoi. Veuillez réessayer.');
+                status.textContent = error.message || 'Une erreur est survenue. Réessayez plus tard.';
+                status.classList.add('is-error');
             } finally {
                 btn.disabled = false;
-                btn.textContent = 'Envoyer le message ';
+                btn.textContent = 'Envoyer le message';
             }
         };
 
