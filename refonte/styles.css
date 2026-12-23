@@ -1073,3 +1073,27 @@ body{background:var(--paper);color:var(--ink)}
 .ax-shop-layout #ax-product-search{display:none!important}
 .ax-shop-layout .ax-catalog-sidebar{align-content:start}
 @media(max-width:700px){.ax-shop-layout .ax-catalog-sidebar{grid-template-columns:1fr 1fr;gap:12px 18px}.ax-shop-layout .ax-sidebar-head{grid-column:1/-1}.ax-shop-layout .ax-filter-group{min-width:0}.ax-shop-layout .ax-filter-group:first-of-type{grid-column:1/-1}}
+
+/* Correctif mobile : conserver l'en-tête et rendre toute la navigation accessible */
+@media (max-width:700px){
+  .topline{height:auto!important;min-height:30px!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;line-height:1.35!important;padding:6px 8px!important;overflow:visible!important}
+  .topline span{display:inline-flex!important;white-space:normal!important}
+  .site-header.ax-main-header{display:block!important;position:relative!important;z-index:1000!important;width:100%!important;height:auto!important;min-height:68px!important;overflow:visible!important}
+  .site-header.ax-main-header .header-content{display:flex!important;min-height:68px!important;height:auto!important;width:100%!important;align-items:center!important;justify-content:space-between!important;overflow:visible!important}
+  .site-header.ax-main-header .brand-logo{display:flex!important;flex:0 1 auto!important;min-width:0!important;max-width:calc(100% - 105px)!important;align-items:center!important}
+  .site-header.ax-main-header .brand-logo-art{display:flex!important;flex:0 0 46px!important;width:46px!important;height:48px!important}
+  .site-header.ax-main-header .brand-name{display:block!important;min-width:0!important;font-size:13px!important;white-space:nowrap!important}
+  .site-header.ax-main-header .brand-name small{font-size:9px!important;white-space:nowrap!important}
+  .site-header.ax-main-header .ax-menu-toggle{display:flex!important;flex:0 0 38px!important;width:38px!important;height:38px!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:5px!important;border:1px solid #c9b991!important;border-radius:7px!important;background:#f8f0e3!important;position:relative!important;z-index:1002!important}
+  .site-header.ax-main-header .ax-menu-toggle span{display:block!important;width:18px!important;height:2px!important;background:#171613!important}
+  .site-header.ax-main-header .main-nav{display:none!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;width:100%!important;height:auto!important;max-height:calc(100vh - 100px)!important;overflow-y:auto!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:8px 16px 16px!important;background:#f8f0e3!important;border-top:1px solid #e2d3b9!important;box-shadow:0 12px 20px rgba(0,0,0,.16)!important;z-index:1001!important}
+  .site-header.ax-main-header .main-nav.open{display:flex!important}
+  .site-header.ax-main-header .main-nav a{display:block!important;padding:13px 5px!important;border-bottom:1px solid #e7dccb!important;font-size:13px!important;color:#211d17!important}
+  .site-header.ax-main-header .main-nav .cart-trigger{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;padding:13px 5px!important;font-size:12px!important}
+  .site-header.ax-main-header .main-nav .cart-trigger:before{content:none!important}
+  .ax-realwear-hero{display:block!important;position:relative!important;visibility:visible!important;width:calc(100% - 20px)!important;height:auto!important;min-height:0!important;margin:8px auto 12px!important;overflow:hidden!important}
+  .ax-realwear-hero img{display:block!important;visibility:visible!important;width:100%!important;height:auto!important;max-width:100%!important;object-fit:contain!important}
+  .collection.ax-shop-layout{display:block!important;visibility:visible!important;width:100%!important;overflow:visible!important}
+  .ax-category-pills{display:flex!important;visibility:visible!important}
+  .ax-catalog-layout,.ax-catalog-main,.ax-shop-layout .product-grid{visibility:visible!important;min-width:0!important}
+}
