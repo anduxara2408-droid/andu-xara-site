@@ -13,7 +13,7 @@ const PRODUCTS=[
 {id:"pull-tagant-gris",name:"Pull Tagant Gris",category:"pulls",price:600,description:"Pull beige sable de la ligne Tagant, sobre et confortable.",images:["images/catalogue/pull-tagant-gris.svg"]},
 {id:"casquette-premium",name:"Casquette Premium",category:"casquettes",price:200,description:"Casquette noire ornée de l'emblème doré ANDU-XARA.",images:["images/catalogue/casquette-premium.svg"]}
 ];
-const API_BASE="https://195a45b9-andu-xara-orders-api.anduxara2408.workers.dev";
+const API_BASE="https://andu-xara-orders-api.anduxara2408.workers.dev";
 const PRODUCT_IDS={"azawad-bleu":1,"sahel-beige":2,"tagant-gris":3,"tichitt-noir":4};
 const money=n=>new Intl.NumberFormat("fr-FR").format(n)+" MRU";\nfunction productAge(p){if(!p.createdAt)return "";const ms=Date.now()-new Date(p.createdAt).getTime();if(!Number.isFinite(ms)||ms<0)return "";const days=Math.floor(ms/86400000);return days===0?"Ajouté aujourd’hui":days===1?"Ajouté il y a 1 jour":"Ajouté il y a "+days+" jours";}
 const grid=document.querySelector("#product-grid"),cartCount=document.querySelector("#cart-count");let activeProduct=null;
