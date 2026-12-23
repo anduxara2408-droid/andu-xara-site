@@ -15,7 +15,8 @@ const PRODUCTS=[
 ];
 const API_BASE="https://andu-xara-orders-api.anduxara2408.workers.dev";
 const PRODUCT_IDS={"azawad-bleu":1,"sahel-beige":2,"tagant-gris":3,"tichitt-noir":4};
-const money=n=>new Intl.NumberFormat("fr-FR").format(n)+" MRU";\nfunction productAge(p){if(!p.createdAt)return "";const ms=Date.now()-new Date(p.createdAt).getTime();if(!Number.isFinite(ms)||ms<0)return "";const days=Math.floor(ms/86400000);return days===0?"Ajouté aujourd’hui":days===1?"Ajouté il y a 1 jour":"Ajouté il y a "+days+" jours";}
+const money=n=>new Intl.NumberFormat("fr-FR").format(n)+" MRU";
+function productAge(p){if(!p.createdAt)return "";const ms=Date.now()-new Date(p.createdAt).getTime();if(!Number.isFinite(ms)||ms<0)return "";const days=Math.floor(ms/86400000);return days===0?"Ajouté aujourd’hui":days===1?"Ajouté il y a 1 jour":"Ajouté il y a "+days+" jours";}
 const grid=document.querySelector("#product-grid"),cartCount=document.querySelector("#cart-count");let activeProduct=null;
 const readCart=()=>{try{return JSON.parse(localStorage.getItem("panier")||"[]")}catch{return[]}};
 const saveCart=cart=>{localStorage.setItem("panier",JSON.stringify(cart));renderCart()};
