@@ -4,5 +4,5 @@
   "private": true,
   "type": "module",
   "scripts": { "start": "node server.js" },
-  "dependencies": { "express": "^4.21.2", "nodemailer": "^6.10.1" }
+  "dependencies": { "express": "^4.21.2", "resend": "^6.24.0" }
 }
