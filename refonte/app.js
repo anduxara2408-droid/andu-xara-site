@@ -49,7 +49,7 @@ async function loadProductReviews(product){
  });
 }
 function escapeReview(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
-function addProduct(p,size="M"){if(!p)return;const cart=readCart(),item=cart.find(i=>i.id===p.id&&i.taille===size);if(item)item.quantite=(item.quantite||1)+1;else cart.push({id:p.id,nom:p.name,prix:p.price,taille:size,quantite:1,image:p.images[0]});saveCart(cart)}
+function addProduct(p,size="M"){if(!p)return;const cart=readCart(),item=cart.find(i=>i.id===p.id&&i.taille===size);if(item)item.quantite=(item.quantite||1)+1;else cart.push({id:p.id,catalogName:p.catalogName||p.name,nom:p.name,prix:p.price,taille:size,quantite:1,image:p.images[0]});saveCart(cart)}
 function renderCart(){const cart=readCart();cartCount.textContent=cart.reduce((s,i)=>s+(Number(i.quantite)||1),0);const target=document.querySelector("#cart-items");if(!cart.length)target.innerHTML='<p class="empty-cart">Votre panier est encore vide.</p>';else target.innerHTML=cart.map((i,index)=>`<div class="cart-line"><img src="${i.image}" alt=""><div class="cart-line-info"><strong>${i.nom}</strong><small>Taille : ${i.taille||"—"}</small><div class="cart-quantity"><button type="button" data-cart-action="minus" data-index="${index}" aria-label="Diminuer la quantité">−</button><span>${i.quantite||1}</span><button type="button" data-cart-action="plus" data-index="${index}" aria-label="Augmenter la quantité">＋</button></div><small class="cart-line-price">${money(i.prix*(i.quantite||1))}</small></div><button type="button" class="cart-remove" data-cart-action="remove" data-index="${index}" aria-label="Retirer ${i.nom} du panier">Retirer ×</button></div>`).join("");document.querySelector("#cart-total").textContent=money(cart.reduce((s,i)=>s+i.prix*(i.quantite||1),0))}
 document.querySelector("#cart-items").addEventListener("click",e=>{const button=e.target.closest("[data-cart-action]");if(!button)return;const index=Number(button.dataset.index),cart=readCart(),item=cart[index];if(!item)return;const action=button.dataset.cartAction;if(action==="remove")cart.splice(index,1);else if(action==="plus")item.quantite=(Number(item.quantite)||1)+1;else if(action==="minus"){item.quantite=(Number(item.quantite)||1)-1;if(item.quantite<=0)cart.splice(index,1)}saveCart(cart)});
 function closeCart(){document.body.classList.remove("cart-open");document.querySelector("#cart-drawer").setAttribute("aria-hidden","true")}
@@ -120,6 +120,7 @@ document.querySelector("#year").textContent=new Date().getFullYear();renderProdu
     return{
      id:productId,
      name:String(meta.display_name||row.name||"Produit ANDU-XARA"),
+     catalogName:String(row.name||meta.display_name||"Produit ANDU-XARA"),
      category:String(meta.category||"tshirts"),
      price:Number(row.price_mru)||0,
      description:decoded.description||"",
