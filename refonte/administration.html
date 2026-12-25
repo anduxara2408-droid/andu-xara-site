@@ -24,4 +24,4 @@ $("#customers-search").addEventListener("input",renderCustomers);$("#customers-s
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{const tab=b.dataset.tab;["reviews","alerts","orders","customers","catalog"].forEach(name=>{const panel=$("#"+name+"-panel");if(panel)panel.classList.toggle("hidden",tab!==name)});document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("secondary",x!==b));if(tab==="reviews")loadReviews();if(tab==="alerts")loadAlerts();if(tab==="orders")loadOrders();if(tab==="customers")loadCustomers();if(tab==="catalog")$("#catalog-panel")?.scrollIntoView({block:"start"});}));
 $("#logout").addEventListener("click",()=>{token="";sessionStorage.removeItem("ax_admin_token");show()});show();
 })();
-</script><script src="catalog-admin.js?v=20261225-seo-guard1"></script></body></html>
+</script><script src="catalog-admin.js?v=20261225-seo-result2"></script></body></html>
