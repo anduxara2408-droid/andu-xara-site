@@ -415,6 +415,31 @@
             margin-bottom: 8px;
         }
         
+
+        .wisdom-section { background:#fff !important; color:#172033 !important; overflow:hidden; }
+        .wisdom-section .section-title { color:#172033 !important; }
+        .wisdom-section .section-desc { color:#465166 !important; }
+        .wisdom-grid { display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:52px; align-items:stretch; }
+        .wisdom-card { position:relative; isolation:isolate; min-height:390px; padding:clamp(30px,4vw,54px); border-radius:30px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 24px 60px rgba(12,25,48,.13); opacity:0; transform:translateY(34px) scale(.985); transition:opacity .85s ease, transform .85s cubic-bezier(.2,.75,.25,1), box-shadow .45s ease; }
+        .wisdom-card.is-visible { opacity:1; transform:translateY(0) scale(1); }
+        .wisdom-card:hover { transform:translateY(-8px) scale(1.008); box-shadow:0 32px 70px rgba(12,25,48,.22); }
+        .wisdom-card::before { content:""; position:absolute; inset:-45% auto auto -18%; width:340px; height:340px; border:1px solid currentColor; border-radius:50%; opacity:.11; z-index:-1; transition:transform 1s ease; }
+        .wisdom-card:hover::before { transform:translate(22px,18px) scale(1.12); }
+        .wisdom-card--black { background:#101114 !important; color:#fff !important; }
+        .wisdom-card--blue { background:#173b70 !important; color:#fff !important; }
+        .wisdom-card .wisdom-index { color:#f0d080 !important; font-size:.76rem; letter-spacing:.2em; text-transform:uppercase; font-weight:700; }
+        .wisdom-card .wisdom-soninke { color:#fff !important; font-family:'Fraunces',serif; font-size:clamp(1.35rem,2.4vw,2rem); line-height:1.55; font-weight:600; margin:34px 0 20px; overflow-wrap:anywhere; }
+        .wisdom-card .wisdom-translation { color:#f7e7bd !important; font-size:1.12rem; line-height:1.7; font-weight:500; }
+        .wisdom-card .wisdom-reflection { color:rgba(255,255,255,.86) !important; border-top:1px solid rgba(255,255,255,.22); padding-top:22px; margin-top:32px; font-size:.98rem; line-height:1.75; }
+        .wisdom-card .wisdom-source { color:rgba(255,255,255,.64) !important; font-size:.76rem; letter-spacing:.06em; margin-top:18px; }
+        @media(max-width:760px) { .wisdom-grid { grid-template-columns:1fr; gap:18px; } .wisdom-card { min-height:340px; border-radius:24px; } }
+        @media(prefers-reduced-motion:reduce) { .wisdom-card,.wisdom-card::before { transition:none !important; transform:none !important; } .wisdom-card { opacity:1; } }
+        .section-light, .section-sand { color:#172033; }
+        .section-light .card-text, .section-sand .card-text { color:#344054 !important; }
+        .section-deep { color:#fff !important; }
+        .section-deep .section-title, .section-deep .section-desc, .section-deep .card-text, .section-deep p { color:#fff !important; }
+        .section-deep .section-title span { color:#f0d080 !important; }
+
         /* FOOTER */
         .footer {
             background: var(--deep-blue);
@@ -486,7 +511,38 @@
             <div class="card"><div class="card-content"><h3 class="card-title">Une transmission vivante</h3><p class="card-text">La langue porte les récits, les expressions, les noms, les liens de parenté et une partie essentielle de la mémoire collective. Elle se transmet dans les familles, les villages, les échanges quotidiens et la diaspora.</p></div></div>
             <div class="card"><div class="card-content"><h3 class="card-title">Une richesse de parlers</h3><p class="card-text">Le soninké n’est pas uniforme : les usages et certaines formes varient selon les territoires. Respecter ces différences est indispensable pour documenter la langue avec sérieux.</p></div></div>
           </div>
-          <div class="phrase-block"><div class="phrase-soninke">An moxo ?</div><div class="phrase-meaning">« Comment vas-tu ? »</div></div>
+          
+        </div>
+      </section>
+
+      <section class="section wisdom-section" id="paroles-de-sagesse">
+        <div class="container">
+          <h2 class="section-title">La sagesse commence <span>par soi</span></h2>
+          <p class="section-desc">Les paroles anciennes ne sont pas seulement faites pour être lues. Elles nous invitent à nous arrêter, à réfléchir et à regarder notre propre chemin.</p>
+          <div class="wisdom-grid">
+            <article class="wisdom-card wisdom-card--black">
+              <div>
+                <div class="wisdom-index">01 · Regard intérieur</div>
+                <p class="wisdom-soninke">Sere nta i yaaxen roxono i xananŋa, an yinme nan faayindi ti an kofen ŋa.</p>
+                <p class="wisdom-translation">Avant de chercher les défauts chez les autres, commence par examiner les tiens.</p>
+              </div>
+              <div>
+                <p class="wisdom-reflection">Et si le premier regard que nous devions changer était celui que nous portons sur nous-mêmes ?</p>
+                <p class="wisdom-source">Buubu Yaamadu Tunkara · Taalin Kitaabe · proverbe 5 (1999)</p>
+              </div>
+            </article>
+            <article class="wisdom-card wisdom-card--blue">
+              <div>
+                <div class="wisdom-index">02 · Se connaître</div>
+                <p class="wisdom-soninke">Seren ga na muxu moxo wo moxo, an yaaxen wa an du yi.</p>
+                <p class="wisdom-translation">Lorsque tu observes quelqu’un, ton regard te ramène aussi à toi-même.</p>
+              </div>
+              <div>
+                <p class="wisdom-reflection">Que révèle de nous la manière dont nous regardons et jugeons les autres ?</p>
+                <p class="wisdom-source">Buubu Yaamadu Tunkara · Taalin Kitaabe · proverbe 8 (1999)</p>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
       <section class="section section-light" id="transmission">
@@ -497,7 +553,7 @@
             <div class="card"><div class="card-content"><h3 class="card-title">Un besoin réel</h3><p class="card-text">Les apprenants ont besoin de parcours plus complets : vocabulaire en contexte, grammaire, prononciation, compréhension orale, conversation et prise en compte des différentes variétés. Il reste beaucoup à construire pour rendre l’apprentissage accessible et progressif.</p></div></div>
             <div class="card"><div class="card-content"><h3 class="card-title">Un enjeu numérique</h3><p class="card-text">Les grandes langues disposent aujourd’hui d’écosystèmes numériques plus développés : outils d’apprentissage, traduction, reconnaissance vocale et systèmes d’intelligence artificielle. Le soninké mérite lui aussi des technologies conçues avec ses locuteurs, ses réalités et ses variantes.</p></div></div>
           </div>
-          <div class="phrase-block"><div class="phrase-soninke">Ma jamu.</div><div class="phrase-meaning">« Ça va. »</div></div>
+          
         </div>
       </section>
       <section class="section section-deep pattern-diamonds" id="projet">
@@ -528,6 +584,22 @@
             });
         }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
         fadeElements.forEach(el => observer.observe(el));
+
+        const wisdomCards = document.querySelectorAll('.wisdom-card');
+        if ('IntersectionObserver' in window) {
+            const wisdomObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.16, rootMargin: '0px 0px -35px 0px' });
+            wisdomCards.forEach(card => wisdomObserver.observe(card));
+        } else {
+            wisdomCards.forEach(card => card.classList.add('is-visible'));
+        }
+
     </script>
     
 <script src="inner.js" defer></script>
