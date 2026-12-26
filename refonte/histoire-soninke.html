@@ -440,6 +440,45 @@
         .section-deep .section-title, .section-deep .section-desc, .section-deep .card-text, .section-deep p { color:#fff !important; }
         .section-deep .section-title span { color:#f0d080 !important; }
 
+        
+        /* APPEL À CONTRIBUTIONS — léger, contrasté et mobile-first */
+        .contribution-rotator{position:relative;isolation:isolate;overflow:hidden;padding:clamp(58px,8vw,104px) 20px;background:#101722 url('../images/homme.jpeg') center 38%/cover no-repeat;color:#fff}
+        .contribution-shade{position:absolute;inset:0;background:linear-gradient(110deg,rgba(7,14,25,.94),rgba(12,30,54,.82) 58%,rgba(9,19,34,.91));z-index:-1}
+        .contribution-inner{max-width:920px;margin:auto;text-align:center}
+        .contribution-kicker{color:#f4d477!important;font-size:.78rem;font-weight:800;letter-spacing:.2em;margin-bottom:18px}
+        .contribution-inner h2{color:#fff!important;font:700 clamp(2rem,5vw,3.5rem)/1.12 'Fraunces',serif;margin:0 0 18px}
+        .contribution-inner h2 span{color:#f4d477!important}
+        .contribution-intro{max-width:760px;margin:0 auto 32px;color:#f2f5fa!important;font-size:1.08rem;line-height:1.8}
+        .contribution-slides{position:relative;min-height:260px;display:grid;place-items:center}
+        .contribution-slide{grid-area:1/1;width:min(100%,760px);padding:clamp(26px,5vw,46px);border:1px solid rgba(244,212,119,.4);border-radius:26px;background:rgba(255,255,255,.10);box-shadow:0 20px 55px rgba(0,0,0,.2);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease,visibility .55s}
+        .contribution-slide.is-active{opacity:1;visibility:visible;transform:translateY(0)}
+        .contribution-slide h3{color:#fff!important;font-size:clamp(1.25rem,3vw,1.75rem);line-height:1.3;margin:12px 0}
+        .contribution-slide p{color:#f3f5f8!important;font-size:1rem;line-height:1.75;max-width:650px;margin:0 auto 24px}
+        .slide-count{color:#f4d477;font-size:.75rem;font-weight:800;letter-spacing:.18em}
+        .contribution-cta{display:inline-flex;gap:12px;align-items:center;justify-content:center;padding:13px 22px;border-radius:999px;background:#f4d477;color:#172033!important;text-decoration:none;font-weight:800;transition:transform .2s,background .2s}
+        .contribution-cta:hover{transform:translateY(-3px);background:#ffe7a0}
+        .contribution-contact{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:26px auto 0}
+        .contribution-contact a{display:inline-flex;align-items:center;justify-content:center;padding:12px 17px;border:1px solid rgba(255,255,255,.45);border-radius:999px;color:#fff!important;text-decoration:none;font-weight:700;font-size:.9rem;transition:background .2s,border-color .2s}
+        .contribution-contact a:hover{background:rgba(255,255,255,.14);border-color:#f4d477}
+        .contribution-contact .contribution-home{background:transparent;border-color:#f4d477;color:#f4d477!important}
+        .contribution-progress{height:3px;max-width:240px;margin:24px auto 0;background:rgba(255,255,255,.2);overflow:hidden;border-radius:5px}
+        .contribution-progress span{display:block;width:0;height:100%;background:#f4d477}
+        .contribution-progress span.is-running{animation:contributionTimer 5s linear forwards}
+        @keyframes contributionTimer{to{width:100%}}
+        .contribution-note{color:#dce4ef!important;font-size:.88rem;line-height:1.65;margin:18px auto 0;max-width:720px}
+        /* Contraste forcé : empêche les styles globaux clairs d'effacer le texte */
+        #projet.section-deep{background:#142a4f!important;color:#fff!important}
+        #projet.section-deep .section-title,#projet.section-deep .section-desc,#projet.section-deep p{color:#fff!important}
+        #projet.section-deep .section-title span{color:#f4d477!important}
+        #projet.section-deep .phrase-block{background:#fff!important;border:1px solid #e6d7ad!important;color:#172033!important;box-shadow:0 18px 45px rgba(0,0,0,.16)}
+        #projet.section-deep .phrase-block p{color:#172033!important;font-size:1.05rem;line-height:1.8}
+        #contact.section-sand{background:#f7f1e4!important;color:#172033!important}
+        #contact.section-sand .section-title,#contact.section-sand .section-desc{color:#172033!important}
+        #contact.section-sand .phrase-block{background:#fff!important;color:#172033!important;border:1px solid #e5d7b5!important;box-shadow:0 16px 42px rgba(20,42,79,.09)}
+        #contact.section-sand .phrase-block p,#contact.section-sand .phrase-block a{color:#172033!important;line-height:1.9}
+        @media(max-width:640px){.contribution-rotator{padding:54px 16px;background-position:58% center}.contribution-slides{min-height:340px}.contribution-slide{padding:26px 20px}.contribution-contact{flex-direction:column;align-items:stretch}.contribution-contact a{width:100%}}
+        @media(prefers-reduced-motion:reduce){.contribution-slide,.contribution-cta,.contribution-contact a{transition:none!important}.contribution-progress span.is-running{animation:none!important;width:100%}}
+
         /* FOOTER */
         .footer {
             background: var(--deep-blue);
@@ -489,6 +528,48 @@
           <div class="btn-group"><a href="#histoire" class="btn-primary">Explorer l’histoire</a></div>
         </div>
       </section>
+      <section class="contribution-rotator" id="contribuer" aria-label="Appel à contributions">
+        <div class="contribution-shade"></div>
+        <div class="contribution-inner">
+          <p class="contribution-kicker">UN PROJET COLLECTIF · SONINKÉ</p>
+          <h2>Faisons grandir ensemble<br><span>les outils du soninké.</span></h2>
+          <p class="contribution-intro">Andu-Xara souhaite réunir les compétences, les savoirs et les soutiens nécessaires pour faire avancer un projet numérique ambitieux au service de la langue soninkée.</p>
+          <div class="contribution-slides" aria-live="polite">
+            <article class="contribution-slide is-active">
+              <span class="slide-count">01 / 05</span><h3>Ingénieurs et spécialistes de la langue soninkée</h3>
+              <p>Nous recherchons des linguistes, spécialistes de la langue, locuteurs expérimentés et personnes capables de documenter ses variantes, sa grammaire, son vocabulaire et sa prononciation.</p>
+              <a class="contribution-cta" href="mailto:contact@andu-xara.com?subject=Contribution%20linguistique%20au%20projet%20sonink%C3%A9">Proposer mon expertise <span>↗</span></a>
+            </article>
+            <article class="contribution-slide" aria-hidden="true">
+              <span class="slide-count">02 / 05</span><h3>Développeurs et ingénieurs numériques</h3>
+              <p>Nous souhaitons échanger avec des développeurs, ingénieurs logiciels, spécialistes de la donnée, de l’IA, de la voix et des technologies linguistiques.</p>
+              <a class="contribution-cta" href="mailto:contact@andu-xara.com?subject=Contribution%20technique%20au%20projet%20sonink%C3%A9">Rejoindre l’aventure technique <span>↗</span></a>
+            </article>
+            <article class="contribution-slide" aria-hidden="true">
+              <span class="slide-count">03 / 05</span><h3>Universitaires, chercheurs et personnes ressources</h3>
+              <p>Les chercheurs, enseignants, auteurs, traducteurs et détenteurs de savoirs sont invités à partager leurs travaux, leurs conseils et leurs connaissances.</p>
+              <a class="contribution-cta" href="mailto:contact@andu-xara.com?subject=Recherche%20et%20expertise%20sonink%C3%A9">Partager mes connaissances <span>↗</span></a>
+            </article>
+            <article class="contribution-slide" aria-hidden="true">
+              <span class="slide-count">04 / 05</span><h3>Bailleurs et partenaires financiers</h3>
+              <p>Nous recherchons des partenaires et bailleurs prêts à accompagner une initiative durable : documentation, recherche, développement et accès aux outils.</p>
+              <a class="contribution-cta" href="mailto:contact@andu-xara.com?subject=Partenariat%20et%20soutien%20au%20projet%20sonink%C3%A9">Étudier un partenariat <span>↗</span></a>
+            </article>
+            <article class="contribution-slide" aria-hidden="true">
+              <span class="slide-count">05 / 05</span><h3>ONG, associations et institutions</h3>
+              <p>Les ONG, associations culturelles, organisations communautaires, institutions et structures éducatives peuvent contribuer par leur réseau, leur expérience et leur accompagnement.</p>
+              <a class="contribution-cta" href="mailto:contact@andu-xara.com?subject=Partenariat%20associatif%20ou%20institutionnel">Construire un partenariat <span>↗</span></a>
+            </article>
+          </div>
+          <div class="contribution-contact">
+            <a href="mailto:contact@andu-xara.com">✉ contact@andu-xara.com</a>
+            <a href="https://wa.me/22249037697" target="_blank" rel="noopener">WhatsApp · +222 49 03 76 97</a>
+            <a class="contribution-home" href="index.html">← Accueil Andu-Xara</a>
+          </div>
+          <div class="contribution-progress" aria-hidden="true"><span></span></div>
+          <p class="contribution-note">Le projet est en préparation. Nous souhaitons d’abord construire des bases linguistiques fiables, avec les personnes et les structures concernées.</p>
+        </div>
+      </section>
       <section class="section section-light" id="histoire">
         <div class="container">
           <h2 class="section-title">Au cœur de l’histoire de <span>Wagadu</span></h2>
@@ -528,7 +609,6 @@
               </div>
               <div>
                 <p class="wisdom-reflection">Et si le premier regard que nous devions changer était celui que nous portons sur nous-mêmes ?</p>
-                <p class="wisdom-source">Buubu Yaamadu Tunkara · Taalin Kitaabe · proverbe 5 (1999)</p>
               </div>
             </article>
             <article class="wisdom-card wisdom-card--blue">
@@ -539,7 +619,6 @@
               </div>
               <div>
                 <p class="wisdom-reflection">Que révèle de nous la manière dont nous regardons et jugeons les autres ?</p>
-                <p class="wisdom-source">Buubu Yaamadu Tunkara · Taalin Kitaabe · proverbe 8 (1999)</p>
               </div>
             </article>
           </div>
@@ -584,6 +663,36 @@
             });
         }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
         fadeElements.forEach(el => observer.observe(el));
+
+        const contributionSlides = Array.from(document.querySelectorAll('.contribution-slide'));
+        const contributionProgress = document.querySelector('.contribution-progress span');
+        if (contributionSlides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            let contributionIndex = 0;
+            const showContribution = (next) => {
+                contributionSlides.forEach((slide, index) => {
+                    const active = index === next;
+                    slide.classList.toggle('is-active', active);
+                    slide.setAttribute('aria-hidden', String(!active));
+                });
+                if (contributionProgress) {
+                    contributionProgress.classList.remove('is-running');
+                    void contributionProgress.offsetWidth;
+                    contributionProgress.classList.add('is-running');
+                }
+                contributionIndex = next;
+            };
+            showContribution(0);
+            window.setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    showContribution((contributionIndex + 1) % contributionSlides.length);
+                }
+            }, 5000);
+        } else {
+            contributionSlides.forEach((slide, index) => {
+                slide.classList.toggle('is-active', index === 0);
+                slide.setAttribute('aria-hidden', String(index !== 0));
+            });
+        }
 
         const wisdomCards = document.querySelectorAll('.wisdom-card');
         if ('IntersectionObserver' in window) {
