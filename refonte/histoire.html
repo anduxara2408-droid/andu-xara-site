@@ -155,6 +155,28 @@
         .forum-photo img { display:block; width:100%; height:auto; max-height:520px; object-fit:cover; border-radius:12px; box-shadow:0 8px 24px rgba(20,42,79,.14); }
         .forum-photo figcaption { margin-top:9px; color:#526078; font-size:.82rem; line-height:1.5; }
         
+        /* ===== ÉQUIPE FONDATRICE ===== */
+        .founding-team { padding: 64px 0 72px; background: #fff; margin: 48px 0; }
+        .founding-team-inner { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+        .team-heading { max-width: 760px; margin: 0 auto 38px; text-align: center; }
+        .team-eyebrow { color: #A88735; font-size: .76rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; margin-bottom: 12px; }
+        .team-heading h2 { color: #142A4F; font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 14px; }
+        .team-heading p { color: #58657A; line-height: 1.8; }
+        .team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+        .team-card { background: #FAF5E8; border: 1px solid #E9DFC8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+        .team-photo-placeholder { min-height: 245px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; background: linear-gradient(145deg, #F0E7D3, #E5D8BA); color: #786536; text-align: center; border-bottom: 1px solid #E2D5B8; }
+        .team-photo-placeholder svg { width: 46px; height: 46px; opacity: .75; }
+        .team-photo-placeholder strong { font-size: .92rem; letter-spacing: .04em; }
+        .team-photo-placeholder span { font-size: .76rem; opacity: .8; }
+        .team-card-body { padding: 23px 22px 25px; display: flex; flex-direction: column; flex: 1; }
+        .team-role { color: #98772D; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 9px; }
+        .team-card h3 { color: #142A4F; font-size: 1.2rem; margin-bottom: 12px; }
+        .team-card p { color: #4F5C70; line-height: 1.75; font-size: .91rem; }
+        .team-quote { margin-top: auto; padding-top: 18px; color: #8A6F1F; font-style: italic; font-size: .88rem; line-height: 1.6; }
+        .team-note { margin: 28px auto 0; max-width: 760px; color: #6C7482; text-align: center; font-size: .82rem; line-height: 1.7; }
+        @media (max-width: 900px) { .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 580px) { .founding-team { padding: 48px 0; } .team-grid { grid-template-columns: 1fr; gap: 18px; } .team-photo-placeholder { min-height: 220px; } }
+
         /* ===== SECTION SEO SUPPLÉMENTAIRE ===== */
         .story-seo {
             padding: 60px 0;
@@ -394,6 +416,80 @@
                 <h3>Nouveaux projets (2026)</h3>
                 <p>En 2026, Andu-Xara se tourne vers l’international. Notre boutique en ligne, notre journal et nos podcasts témoignent d’une ambition renouvelée. La communauté grandit chaque jour.</p>
             </div>
+        </div>
+    </section>
+
+    <!-- ÉQUIPE FONDATRICE ET PREMIERS BÂTISSEURS -->
+    <section class="founding-team" id="equipe-fondatrice" aria-labelledby="team-title">
+        <div class="founding-team-inner">
+            <div class="team-heading">
+                <div class="team-eyebrow">Les personnes derrière la maison</div>
+                <h2 id="team-title">Ceux qui ont cru à la première pierre</h2>
+                <p>Une marque ne se construit pas seule. Andu-Xara s’est aussi bâtie grâce à celles et ceux qui ont cru au projet dès ses premières étapes, qui ont apporté leur énergie et qui continuent de contribuer à son histoire. Cet espace leur rend hommage.</p>
+            </div>
+            <div class="team-grid">
+                <article class="team-card">
+                    <div class="team-photo-placeholder" role="img" aria-label="Emplacement réservé à la photo de Cheikhou Diabira">
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c1-9 7-14 16-14s15 5 16 14"/></svg>
+                        <strong>Photo à ajouter</strong><span>Portrait de Cheikhou Diabira</span>
+                    </div>
+                    <div class="team-card-body">
+                        <div class="team-role">Président et fondateur</div>
+                        <h3>Cheikhou Diabira</h3>
+                        <p>À l’origine de la vision d’Andu-Xara, il a transformé une idée en un projet porté par l’identité, la culture et la créativité. Sa détermination donne le cap et nourrit l’ambition de faire grandir la maison.</p>
+                        <div class="team-quote">« Toute grande aventure commence par une conviction et le courage de poser la première pierre. »</div>
+                    </div>
+                </article>
+                <article class="team-card">
+                    <div class="team-photo-placeholder" role="img" aria-label="Emplacement réservé à la photo de Bocar Bâ">
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c1-9 7-14 16-14s15 5 16 14"/></svg>
+                        <strong>Photo à ajouter</strong><span>Portrait de Bocar Bâ</span>
+                    </div>
+                    <div class="team-card-body">
+                        <div class="team-role">Vice-président et cofondateur</div>
+                        <h3>Bocar Bâ</h3>
+                        <p>Présent parmi les premiers à croire au projet, il fait partie de celles et ceux qui ont contribué à poser ses premières bases. Son engagement aux côtés du fondateur symbolise la force de la confiance et de la vision partagée.</p>
+                        <div class="team-quote">« Les fondations les plus solides se construisent à plusieurs, avec confiance et fidélité à la vision. »</div>
+                    </div>
+                </article>
+                <article class="team-card">
+                    <div class="team-photo-placeholder" role="img" aria-label="Emplacement réservé à la photo de Halima Sokhona">
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c1-9 7-14 16-14s15 5 16 14"/></svg>
+                        <strong>Photo à ajouter</strong><span>Portrait de Halima Sokhona</span>
+                    </div>
+                    <div class="team-card-body">
+                        <div class="team-role">Trésorière</div>
+                        <h3>Halima Sokhona</h3>
+                        <p>La gestion des ressources demande sérieux, méthode et sens des responsabilités. Sa fonction de trésorière participe à la bonne organisation de la maison et à la confiance nécessaire pour construire dans la durée.</p>
+                        <div class="team-quote">« Chaque contribution bien gérée aide à transformer une ambition en réalité. »</div>
+                    </div>
+                </article>
+                <article class="team-card">
+                    <div class="team-photo-placeholder" role="img" aria-label="Emplacement réservé à la photo de Khadija Diallo">
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c1-9 7-14 16-14s15 5 16 14"/></svg>
+                        <strong>Photo à ajouter</strong><span>Portrait de Khadija Diallo</span>
+                    </div>
+                    <div class="team-card-body">
+                        <div class="team-role">Secrétaire générale</div>
+                        <h3>Khadija Diallo</h3>
+                        <p>Au cœur de la coordination et du suivi de la vie de l’équipe, le secrétariat général contribue à garder le projet organisé, structuré et fidèle à ses engagements collectifs.</p>
+                        <div class="team-quote">« Une équipe avance mieux lorsque les idées, les informations et les actions sont bien coordonnées. »</div>
+                    </div>
+                </article>
+                <article class="team-card">
+                    <div class="team-photo-placeholder" role="img" aria-label="Emplacement réservé à la photo de Fatimetou Soumare">
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="16" r="8"/><path d="M8 42c1-9 7-14 16-14s15 5 16 14"/></svg>
+                        <strong>Photo à ajouter</strong><span>Portrait de Fatimetou Soumare</span>
+                    </div>
+                    <div class="team-card-body">
+                        <div class="team-role">Responsable de la communication digitale et des réseaux sociaux</div>
+                        <h3>Fatimetou Soumare</h3>
+                        <p>Elle veille à la présence d’Andu-Xara sur les réseaux sociaux, anime les plateformes de la marque et contribue à faire vivre son identité auprès de sa communauté. Son travail aide la maison à rester visible, proche de son public et cohérente dans sa communication.</p>
+                        <div class="team-quote">« Chaque publication est une occasion de faire rayonner l’identité et l’histoire d’Andu-Xara. »</div>
+                    </div>
+                </article>
+            </div>
+            <p class="team-note">Les portraits seront ajoutés prochainement. Cet espace est dédié aux cinq membres présentés ici et à leur contribution à l’histoire d’Andu-Xara.</p>
         </div>
     </section>
 
