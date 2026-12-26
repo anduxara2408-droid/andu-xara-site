@@ -120,7 +120,7 @@ h1{font:600 clamp(44px,7vw,76px)/.98 'Cormorant Garamond',Georgia,serif;margin:1
    schema.description=description;
    schema.offers.price=String(price);
    schema.offers.availability=stock>0?"https://schema.org/InStock":"https://schema.org/OutOfStock";
-   schema.image=["https://andu-xara.com/refonte/produits/images/t-shirt-blanc.webp"];
+   if(source&&!source.startsWith("data:"))schema.image=[source.startsWith("http")?source:new URL(source,location.origin+"/refonte/").href];
    structured.textContent=JSON.stringify(schema);
   }catch{}
  }catch(error){console.warn("Fiche produit : synchronisation indisponible.",error)}
