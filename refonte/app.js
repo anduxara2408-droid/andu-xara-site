@@ -119,7 +119,7 @@ document.querySelector("#year").textContent=new Date().getFullYear();renderProdu
     PRODUCT_IDS[productId]=Number(row.id);
     return{
      id:productId,
-     seoSlug:({1:"azawad-bleu",2:"sahel-beige",3:"tagant-gris",4:"tichitt-noir",9:"t-shirt-noir",10:"t-shirt-blanc",11:"capuchon",12:"t-shirt-culture",13:"polo-bleu",14:"pull-noir",15:"jogging-gris",16:"pull-tagant-gris",17:"casquette-premium",18:"sweat",19:"short-noir"})[Number(row.id)]||null,
+     seoSlug:({1:"azawad-bleu",2:"sahel-beige",3:"tagant-gris",4:"tichitt-noir",9:"t-shirt-noir",10:"t-shirt-blanc",11:"capuchon",12:"t-shirt-culture",13:"polo-bleu",14:"pull-noir",15:"jogging-gris",16:"pull-tagant-gris",17:"casquette-premium",18:"sweat",19:"short-noir",20:"ensemble-jogging",21:"ensemble-short"})[Number(row.id)]||null,
      name:String(meta.display_name||row.name||"Produit ANDU-XARA"),
      catalogName:String(row.name||meta.display_name||"Produit ANDU-XARA"),
      category:String(meta.category||"tshirts"),
@@ -146,6 +146,9 @@ document.querySelector("#year").textContent=new Date().getFullYear();renderProdu
   }
  }
  await refreshCatalog();
+ // Nouvelle tentative courte si le réseau ou le Worker répond tardivement au premier chargement.
+ window.setTimeout(refreshCatalog,2500);
+ window.setTimeout(refreshCatalog,8000);
  window.setInterval(refreshCatalog,15000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshCatalog();});
  window.addEventListener("online",refreshCatalog);
