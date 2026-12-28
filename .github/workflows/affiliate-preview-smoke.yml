@@ -1,0 +1,32 @@
+name: Affiliate preview smoke test
+
+on:
+  push:
+    branches:
+      - feature/affiliation-vendeur
+    paths:
+      - "worker/andu-xara-orders-api.js"
+      - ".github/workflows/affiliate-preview-smoke.yml"
+  workflow_dispatch:
+
+jobs:
+  preview-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check preview health endpoint
+        run: |
+          node --input-type=module <<'NODE'
+          const base = "https://andu-xara-affiliate-preview.anduxara2408.workers.dev";
+          const health = await fetch(base + "/api/health");
+          if (!health.ok) throw new Error("Health endpoint returned HTTP " + health.status);
+          const payload = await health.json();
+          if (payload.ok !== true || payload.service !== "andu-xara-orders") {
+            throw new Error("Unexpected health response: " + JSON.stringify(payload));
+          }
+          console.log("Preview health: OK");
+          const protectedRoute = await fetch(base + "/api/admin/affiliates");
+          if (protectedRoute.status !== 401) {
+            throw new Error("Admin route must reject unauthenticated requests; got HTTP " + protectedRoute.status);
+          }
+          console.log("Admin authentication guard: OK (HTTP 401 without a session)");
+          NODE
