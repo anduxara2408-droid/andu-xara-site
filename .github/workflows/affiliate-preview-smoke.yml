@@ -13,7 +13,7 @@ jobs:
   preview-smoke:
     runs-on: ubuntu-latest
     steps:
-      - name: Check preview health endpoint
+      - name: Check preview health and admin access guards
         run: |
           node --input-type=module <<'NODE'
           const base = "https://andu-xara-affiliate-preview.anduxara2408.workers.dev";
@@ -24,9 +24,26 @@ jobs:
             throw new Error("Unexpected health response: " + JSON.stringify(payload));
           }
           console.log("Preview health: OK");
-          const protectedRoute = await fetch(base + "/api/admin/affiliates");
-          if (protectedRoute.status !== 401) {
-            throw new Error("Admin route must reject unauthenticated requests; got HTTP " + protectedRoute.status);
+
+          const checks = [
+            ["GET affiliates", () => fetch(base + "/api/admin/affiliates")],
+            ["GET commissions", () => fetch(base + "/api/admin/commissions")],
+            ["POST affiliate", () => fetch(base + "/api/admin/affiliates", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name: "Unauthenticated smoke test", code: "SMOKE-NOAUTH" })
+            })],
+            ["PATCH affiliate", () => fetch(base + "/api/admin/affiliates/999999", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ active: false })
+            })]
+          ];
+          for (const [name, request] of checks) {
+            const response = await request();
+            if (response.status !== 401) {
+              throw new Error(name + " must reject unauthenticated requests; got HTTP " + response.status);
+            }
+            console.log(name + ": protected (HTTP 401)");
           }
-          console.log("Admin authentication guard: OK (HTTP 401 without a session)");
           NODE
