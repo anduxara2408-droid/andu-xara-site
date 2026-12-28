@@ -6,6 +6,8 @@ on:
       - feature/affiliation-vendeur
     paths:
       - "worker/andu-xara-orders-api.js"
+      - "refonte/affiliate-admin.js"
+      - "refonte/administration.html"
       - ".github/workflows/affiliate-preview-smoke.yml"
   workflow_dispatch:
 
@@ -24,6 +26,14 @@ jobs:
             throw new Error("Unexpected health response: " + JSON.stringify(payload));
           }
           console.log("Preview health: OK");
+          const site = await fetch("https://andu-xara-affiliate-preview-branch.onrender.com/refonte/administration.html?api=preview");
+          if (!site.ok) throw new Error("Affiliate admin preview returned HTTP " + site.status);
+          const html = await site.text();
+          if (!html.includes("affiliate-admin.js") || !html.includes("api=preview")) {
+            throw new Error("Affiliate admin preview does not contain the expected admin integration");
+          }
+          console.log("Affiliate admin preview: HTTP " + site.status);
+
 
           const checks = [
             ["GET affiliates", () => fetch(base + "/api/admin/affiliates")],
