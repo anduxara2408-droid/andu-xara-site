@@ -52,7 +52,12 @@ async function axSync(env){
  const nt=await gh("/git/trees",{method:"POST",body:JSON.stringify({base_tree:commit.tree.sha,tree:entries})}),nc=await gh("/git/commits",{method:"POST",body:JSON.stringify({message:"SEO automatique : synchronisation du catalogue",tree:nt.sha,parents:[parent]})});
  await gh("/git/refs/heads/"+branch,{method:"PATCH",body:JSON.stringify({sha:nc.sha,force:false})});return{ok:true,changed:changes.length,products:rows.length,commit:nc.sha};
 }
+async function ensureAffiliateSchema(env){
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS affiliates(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT,phone TEXT,code TEXT NOT NULL UNIQUE,commission_rate_bps INTEGER NOT NULL DEFAULT 1000 CHECK(commission_rate_bps BETWEEN 0 AND 5000),active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS affiliate_commissions(id INTEGER PRIMARY KEY AUTOINCREMENT,order_id INTEGER NOT NULL UNIQUE,affiliate_id INTEGER NOT NULL,affiliate_code TEXT NOT NULL,order_total_mru INTEGER NOT NULL,commission_rate_bps INTEGER NOT NULL,commission_amount_mru INTEGER NOT NULL,payment_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(payment_status IN ('unpaid','paid','refunded')),commission_status TEXT NOT NULL DEFAULT 'pending' CHECK(commission_status IN ('pending','earned','cancelled','paid','refunded')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),FOREIGN KEY(order_id) REFERENCES orders(id),FOREIGN KEY(affiliate_id) REFERENCES affiliates(id))").run();
+}
 export default {async fetch(request,env,ctx){
+ await ensureAffiliateSchema(env);
  const origin=request.headers.get("Origin")||"";
  if(origin && !originAllowed(origin))return json({error:"Origine non autorisée."},403);
  const headers=origin?cors(origin):{};
@@ -110,6 +115,10 @@ export default {async fetch(request,env,ctx){
   const len=Number(request.headers.get("Content-Length")||0);if(len>20000)return json({error:"Commande trop volumineuse."},413,headers);
   let body;try{body=await request.json();}catch{return json({error:"Données invalides."},400,headers);}
   const name=clean(body.name,100),phone=clean(body.phone,40),address=clean(body.address,300);
+  const affiliateCode=clean(body.affiliate_code,32).toUpperCase();
+  let affiliate=null;
+  if(affiliateCode){affiliate=await env.DB.prepare("SELECT id,code,commission_rate_bps FROM affiliates WHERE code=? AND active=1 LIMIT 1").bind(affiliateCode).first();if(!affiliate)return json({error:"Code vendeur invalide ou inactif."},400,headers);}
+
   if(!name||!phone||!address||!Array.isArray(body.items)||body.items.length<1||body.items.length>20)return json({error:"Coordonnées ou articles incomplets."},400,headers);
   const items=[];const quantities=new Map();let total=0;
   for(const raw of body.items){
@@ -133,6 +142,7 @@ export default {async fetch(request,env,ctx){
     reserved.push(item);
    }
    const statements=[env.DB.prepare("INSERT INTO orders(reference,customer_name,phone,address,items_json,total_mru) VALUES(?,?,?,?,?,?)").bind(reference,name,phone,address,JSON.stringify(items),total)];
+   if(affiliate){const rate=Number(affiliate.commission_rate_bps)||0,amount=Math.floor(total*rate/10000);statements.push(env.DB.prepare("INSERT INTO affiliate_commissions(order_id,affiliate_id,affiliate_code,order_total_mru,commission_rate_bps,commission_amount_mru) SELECT id,?,?,?,?,? FROM orders WHERE reference=?").bind(Number(affiliate.id),affiliate.code,total,rate,amount,reference));}
    for(const item of reserved)statements.push(env.DB.prepare("INSERT INTO stock_movements(product_id,delta,reason) VALUES(?,?,?)").bind(item.id,-item.quantity,"Commande "+reference));
    await env.DB.batch(statements);
   }catch(error){
@@ -182,7 +192,103 @@ export default {async fetch(request,env,ctx){
   if(alertMatch&&request.method==="PATCH"){
    let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
    if(typeof body.active!=="boolean")return json({error:"Valeur active invalide."},400,headers);
-   const result=await env.DB.prepare("UPDATE product
-
---- TRUNCATED ---
-Response was ~7,464 tokens (limit: 6,000). Use more specific queries to reduce response size.
+   const result=await env.DB.prepare("UPDATE product_alerts SET active=? WHERE id=?").bind(body.active?1:0,Number(alertMatch[1])).run();
+   if(!result.meta.changes)return json({error:"Alerte introuvable."},404,headers);
+   return json({ok:true},200,headers);
+  }
+ 
+  if(path==="/api/admin/affiliates"&&request.method==="GET"){
+   const result=await env.DB.prepare("SELECT a.id,a.name,a.email,a.phone,a.code,a.commission_rate_bps,a.active,a.created_at,COUNT(c.id) AS attributed_orders,COALESCE(SUM(CASE WHEN c.payment_status='paid' AND c.commission_status!='refunded' THEN c.commission_amount_mru ELSE 0 END),0) AS earned_commission_mru FROM affiliates a LEFT JOIN affiliate_commissions c ON c.affiliate_id=a.id GROUP BY a.id ORDER BY a.id DESC").all();
+   return json({affiliates:result.results||[]},200,headers);
+  }
+  if(path==="/api/admin/affiliates"&&request.method==="POST"){
+   let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
+   const name=clean(body.name,100),email=clean(body.email,160).toLowerCase(),phone=clean(body.phone,40),code=clean(body.code,32).toUpperCase().replace(/[^A-Z0-9_-]/g,""),rate=Number(body.commission_rate_bps);
+   if(!name||!code||!Number.isInteger(rate)||rate<0||rate>5000||(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))return json({error:"Nom, code, email ou taux invalide. Le taux maximal est de 50 %."},400,headers);
+   try{const result=await env.DB.prepare("INSERT INTO affiliates(name,email,phone,code,commission_rate_bps) VALUES(?,?,?,?,?)").bind(name,email||null,phone||null,code,rate).run();return json({ok:true,id:result.meta.last_row_id,code},201,headers);}catch{return json({error:"Ce code vendeur existe déjà."},409,headers);}
+  }
+  const affiliateMatch=path.match(/^\/api\/admin\/affiliates\/(\d+)$/);
+  if(affiliateMatch&&request.method==="PATCH"){
+   let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
+   const id=Number(affiliateMatch[1]),rate=Number(body.commission_rate_bps);
+   if(typeof body.active!=="boolean"||!Number.isInteger(rate)||rate<0||rate>5000)return json({error:"Statut ou taux invalide."},400,headers);
+   const result=await env.DB.prepare("UPDATE affiliates SET active=?,commission_rate_bps=? WHERE id=?").bind(body.active?1:0,rate,id).run();
+   if(!result.meta.changes)return json({error:"Vendeur introuvable."},404,headers);
+   return json({ok:true},200,headers);
+  }
+  if(path==="/api/admin/commissions"&&request.method==="GET"){
+   const result=await env.DB.prepare("SELECT c.id,c.order_id,o.reference,o.customer_name,o.phone,o.total_mru AS order_total_mru,o.status AS order_status,c.affiliate_id,a.name AS affiliate_name,c.affiliate_code,c.commission_rate_bps,c.commission_amount_mru,c.payment_status,c.commission_status,c.created_at FROM affiliate_commissions c JOIN orders o ON o.id=c.order_id JOIN affiliates a ON a.id=c.affiliate_id ORDER BY c.id DESC LIMIT 500").all();
+   return json({commissions:result.results||[]},200,headers);
+  }
+  const commissionMatch=path.match(/^\/api\/admin\/commissions\/(\d+)$/);
+  if(commissionMatch&&request.method==="PATCH"){
+   let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
+   const payment=String(body.payment_status||"");
+   if(!["paid","refunded","unpaid"].includes(payment))return json({error:"Statut de paiement invalide."},400,headers);
+   const row=await env.DB.prepare("SELECT c.id,o.status FROM affiliate_commissions c JOIN orders o ON o.id=c.order_id WHERE c.id=?").bind(Number(commissionMatch[1])).first();
+   if(!row)return json({error:"Commission introuvable."},404,headers);
+   if(row.status==="cancelled"&&payment==="paid")return json({error:"Une commande annulée ne peut pas générer de commission."},409,headers);
+   const status=payment==="paid"?"paid":payment==="refunded"?"refunded":"pending";
+   await env.DB.prepare("UPDATE affiliate_commissions SET payment_status=?,commission_status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(payment,status,Number(commissionMatch[1])).run();
+   return json({ok:true,payment_status:payment,commission_status:status},200,headers);
+  }
+  if(path==="/api/admin/orders"&&request.method==="GET"){
+   const result=await env.DB.prepare("SELECT id,reference,customer_name,phone,address,items_json,total_mru,status,created_at,updated_at FROM orders ORDER BY id DESC LIMIT 300").all();
+   return json({orders:result.results||[]},200,headers);
+  }
+  if(path==="/api/admin/catalog"&&request.method==="GET"){
+   const result=await env.DB.prepare("SELECT id,sku,name,description,price_mru,stock,active,created_at,updated_at FROM catalog ORDER BY id DESC").all();
+   return json({products:result.results||[]},200,headers);
+  }
+  if(path==="/api/admin/catalog"&&request.method==="POST"){
+   let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
+   const name=clean(body.name,120),description=clean(body.description,900000),price=Number(body.price),stock=Number(body.stock);
+   if(!name||!Number.isInteger(price)||price<0||price>10000000||!Number.isInteger(stock)||stock<0||stock>100000)return json({error:"Nom, prix ou stock non valide."},400,headers);
+   const sku="AX-"+crypto.randomUUID().slice(0,8).toUpperCase();
+   try{const result=await env.DB.prepare("INSERT INTO catalog(sku,name,description,price_mru,stock,active) VALUES(?,?,?,?,?,1)").bind(sku,name,description,price,stock).run();
+    if(stock>0)await env.DB.prepare("INSERT INTO stock_movements(product_id,delta,reason) VALUES(?,?,?)").bind(result.meta.last_row_id,stock,"Stock initial").run();
+    let seoSync; try { seoSync=await axSync(env); } catch(error) { seoSync={ok:false,error:String(error?.message||error).slice(0,500)}; console.error("SEO sync failed:",seoSync.error); }
+    return json({ok:true,id:result.meta.last_row_id,sku,seo_sync:seoSync||null},201,headers);
+   }catch{return json({error:"Impossible d’ajouter ce produit."},503,headers);}
+  }
+  const productMatch=path.match(/^\/api\/admin\/catalog\/(\d+)$/);
+  if(productMatch&&request.method==="PATCH"){
+   let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
+   const id=Number(productMatch[1]),name=clean(body.name,120),description=clean(body.description,900000),price=Number(body.price),stock=Number(body.stock),active=body.active===false?0:1;
+   if(!name||!Number.isInteger(price)||price<0||price>10000000||!Number.isInteger(stock)||stock<0||stock>100000)return json({error:"Nom, prix ou stock non valide."},400,headers);
+   const existing=await env.DB.prepare("SELECT stock FROM catalog WHERE id=?").bind(id).first();
+   if(!existing)return json({error:"Produit introuvable."},404,headers);
+   await env.DB.prepare("UPDATE catalog SET name=?,description=?,price_mru=?,stock=?,active=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(name,description,price,stock,active,id).run();
+   const delta=stock-Number(existing.stock||0);
+   if(delta!==0)await env.DB.prepare("INSERT INTO stock_movements(product_id,delta,reason) VALUES(?,?,?)").bind(id,delta,clean(body.reason||"Ajustement manuel",160)).run();
+   let seoSync; try { seoSync=await axSync(env); } catch(error) { seoSync={ok:false,error:String(error?.message||error).slice(0,500)}; console.error("SEO sync failed:",seoSync.error); }
+   return json({ok:true,seo_sync:seoSync||null},200,headers);
+  }
+  if(path==="/api/admin/customers"&&request.method==="GET"){
+   const result=await env.DB.prepare("SELECT customer_name,phone,COUNT(*) AS order_count,SUM(CASE WHEN status!='cancelled' THEN total_mru ELSE 0 END) AS total_mru,MAX(created_at) AS last_order FROM orders GROUP BY phone ORDER BY last_order DESC LIMIT 500").all();
+   return json({customers:result.results||[]},200,headers);
+  }
+  const match=path.match(/^\/api\/admin\/orders\/(\d+)$/);
+  if(match&&request.method==="PATCH"){
+   let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
+   const status=String(body.status||"");if(!["pending","confirmed","preparing","shipped","delivered","cancelled"].includes(status))return json({error:"Statut non valide."},400,headers);
+   const order=await env.DB.prepare("SELECT status,items_json,reference FROM orders WHERE id=?").bind(Number(match[1])).first();
+   if(!order)return json({error:"Commande introuvable."},404,headers);
+   if(order.status==="cancelled"&&status!=="cancelled")return json({error:"Une commande annulée ne peut pas être réactivée. Créez une nouvelle commande."},409,headers);
+   const statements=[];
+   if(status==="cancelled"&&order.status!=="cancelled"){
+    let lines=[];try{lines=JSON.parse(order.items_json||"[]")}catch{}
+    const totals=new Map();
+    for(const line of lines){const productName=clean(line.catalogName||line.nom,120),quantity=Number(line.quantite)||0;if(!productName||!Number.isInteger(quantity)||quantity<1)continue;totals.set(productName,(totals.get(productName)||0)+quantity);}
+    for(const [productName,quantity] of totals){
+     const product=await env.DB.prepare("SELECT id FROM catalog WHERE name=? LIMIT 1").bind(productName).first();
+     if(product){statements.push(env.DB.prepare("UPDATE catalog SET stock=stock+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(quantity,Number(product.id)));statements.push(env.DB.prepare("INSERT INTO stock_movements(product_id,delta,reason) VALUES(?,?,?)").bind(Number(product.id),quantity,"Annulation "+order.reference));}
+    }
+   }
+   statements.push(env.DB.prepare("UPDATE orders SET status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(status,Number(match[1])));
+   await env.DB.batch(statements);
+   return json({ok:true},200,headers);
+  }
+ }
+ return json({error:"Route introuvable."},404,headers);
+}};
