@@ -225,11 +225,13 @@ export default {async fetch(request,env,ctx){
    let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
    const row=await env.DB.prepare("SELECT c.id,c.customer_payment_status,c.payout_status,o.status FROM affiliate_commissions c JOIN orders o ON o.id=c.order_id WHERE c.id=?").bind(Number(commissionMatch[1])).first();
    if(!row)return json({error:"Commission introuvable."},404,headers);
-   if(row.status==="cancelled")return json({error:"Une commande annulée ne peut pas générer de commission."},409,headers);
+   if(row.status==="cancelled"&&body.customer_payment_status!=="refunded")return json({error:"Commande annulée : seul l’enregistrement d’un remboursement client est autorisé."},409,headers);
    if(body.customer_payment_status!==undefined){
     const payment=String(body.customer_payment_status);
     if(!["unpaid","paid","refunded"].includes(payment))return json({error:"Statut de paiement client invalide."},400,headers);
-    const commissionStatus=payment==="paid"?(row.payout_status==="paid"?"paid":"earned"):payment==="refunded"?"refunded":"pending";
+    if(payment==="paid"&&row.status==="cancelled")return json({error:"Impossible de confirmer le paiement d’une commande annulée."},409,headers);
+    if(payment==="unpaid"&&row.customer_payment_status==="refunded")return json({error:"Un remboursement enregistré ne peut pas être annulé depuis cette action."},409,headers);
+    const commissionStatus=payment==="paid"?(row.payout_status==="paid"?"paid":"earned"):payment==="refunded"?"refunded":row.status==="cancelled"?"cancelled":"pending";
     const payout=row.payout_status;
     await env.DB.prepare("UPDATE affiliate_commissions SET customer_payment_status=?,payout_status=?,commission_status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(payment,payout,commissionStatus,Number(commissionMatch[1])).run();
     return json({ok:true,customer_payment_status:payment,commission_status:commissionStatus},200,headers);
@@ -237,7 +239,9 @@ export default {async fetch(request,env,ctx){
    if(body.payout_status!==undefined){
     const payout=String(body.payout_status);
     if(!["unpaid","paid"].includes(payout))return json({error:"Statut de versement invalide."},400,headers);
+    if(row.status==="cancelled")return json({error:"Aucun versement ne peut être effectué sur une commande annulée."},409,headers);
     if(payout==="paid"&&row.customer_payment_status!=="paid")return json({error:"Confirmez d’abord le paiement du client."},409,headers);
+    if(row.payout_status==="paid"&&payout!=="paid")return json({error:"Un versement déjà enregistré ne peut pas être effacé. Enregistrez un remboursement ou une régularisation."},409,headers);
     const status=payout==="paid"?"paid":"earned";
     await env.DB.prepare("UPDATE affiliate_commissions SET payout_status=?,commission_status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(payout,status,Number(commissionMatch[1])).run();
     return json({ok:true,payout_status:payout,commission_status:status},200,headers);
@@ -298,7 +302,7 @@ export default {async fetch(request,env,ctx){
      if(product){statements.push(env.DB.prepare("UPDATE catalog SET stock=stock+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(quantity,Number(product.id)));statements.push(env.DB.prepare("INSERT INTO stock_movements(product_id,delta,reason) VALUES(?,?,?)").bind(Number(product.id),quantity,"Annulation "+order.reference));}
     }
    }
-   if(status==="cancelled")statements.push(env.DB.prepare("UPDATE affiliate_commissions SET commission_status='cancelled',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE order_id=? AND commission_status IN ('pending','earned')").bind(Number(match[1])));
+   if(status==="cancelled")statements.push(env.DB.prepare("UPDATE affiliate_commissions SET commission_status='cancelled',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE order_id=? AND customer_payment_status='unpaid' AND payout_status='unpaid' AND commission_status IN ('pending','earned')").bind(Number(match[1])));
    statements.push(env.DB.prepare("UPDATE orders SET status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(status,Number(match[1])));
    await env.DB.batch(statements);
    return json({ok:true},200,headers);
