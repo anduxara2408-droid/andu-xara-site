@@ -54,7 +54,7 @@ async function axSync(env){
 }
 async function ensureAffiliateSchema(env){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS affiliates(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT,phone TEXT,code TEXT NOT NULL UNIQUE,commission_rate_bps INTEGER NOT NULL DEFAULT 1000 CHECK(commission_rate_bps BETWEEN 0 AND 5000),active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
- await env.DB.prepare("CREATE TABLE IF NOT EXISTS affiliate_commissions(id INTEGER PRIMARY KEY AUTOINCREMENT,order_id INTEGER NOT NULL UNIQUE,affiliate_id INTEGER NOT NULL,affiliate_code TEXT NOT NULL,order_total_mru INTEGER NOT NULL,commission_rate_bps INTEGER NOT NULL,commission_amount_mru INTEGER NOT NULL,payment_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(payment_status IN ('unpaid','paid','refunded')),commission_status TEXT NOT NULL DEFAULT 'pending' CHECK(commission_status IN ('pending','earned','cancelled','paid','refunded')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),FOREIGN KEY(order_id) REFERENCES orders(id),FOREIGN KEY(affiliate_id) REFERENCES affiliates(id))").run();
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS affiliate_commissions(id INTEGER PRIMARY KEY AUTOINCREMENT,order_id INTEGER NOT NULL UNIQUE,affiliate_id INTEGER NOT NULL,affiliate_code TEXT NOT NULL,order_total_mru INTEGER NOT NULL,commission_rate_bps INTEGER NOT NULL,commission_amount_mru INTEGER NOT NULL,customer_payment_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(customer_payment_status IN ('unpaid','paid','refunded')),payout_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(payout_status IN ('unpaid','paid')),commission_status TEXT NOT NULL DEFAULT 'pending' CHECK(commission_status IN ('pending','earned','cancelled','paid','refunded')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),FOREIGN KEY(order_id) REFERENCES orders(id),FOREIGN KEY(affiliate_id) REFERENCES affiliates(id))").run();
 }
 export default {async fetch(request,env,ctx){
  await ensureAffiliateSchema(env);
@@ -198,7 +198,7 @@ export default {async fetch(request,env,ctx){
   }
  
   if(path==="/api/admin/affiliates"&&request.method==="GET"){
-   const result=await env.DB.prepare("SELECT a.id,a.name,a.email,a.phone,a.code,a.commission_rate_bps,a.active,a.created_at,COUNT(c.id) AS attributed_orders,COALESCE(SUM(CASE WHEN c.payment_status='paid' AND c.commission_status!='refunded' THEN c.commission_amount_mru ELSE 0 END),0) AS earned_commission_mru FROM affiliates a LEFT JOIN affiliate_commissions c ON c.affiliate_id=a.id GROUP BY a.id ORDER BY a.id DESC").all();
+   const result=await env.DB.prepare("SELECT a.id,a.name,a.email,a.phone,a.code,a.commission_rate_bps,a.active,a.created_at,COUNT(c.id) AS attributed_orders,COALESCE(SUM(CASE WHEN c.customer_payment_status='paid' AND c.commission_status IN ('earned','paid') THEN c.commission_amount_mru ELSE 0 END),0) AS earned_commission_mru FROM affiliates a LEFT JOIN affiliate_commissions c ON c.affiliate_id=a.id GROUP BY a.id ORDER BY a.id DESC").all();
    return json({affiliates:result.results||[]},200,headers);
   }
   if(path==="/api/admin/affiliates"&&request.method==="POST"){
@@ -217,20 +217,32 @@ export default {async fetch(request,env,ctx){
    return json({ok:true},200,headers);
   }
   if(path==="/api/admin/commissions"&&request.method==="GET"){
-   const result=await env.DB.prepare("SELECT c.id,c.order_id,o.reference,o.customer_name,o.phone,o.total_mru AS order_total_mru,o.status AS order_status,c.affiliate_id,a.name AS affiliate_name,c.affiliate_code,c.commission_rate_bps,c.commission_amount_mru,c.payment_status,c.commission_status,c.created_at FROM affiliate_commissions c JOIN orders o ON o.id=c.order_id JOIN affiliates a ON a.id=c.affiliate_id ORDER BY c.id DESC LIMIT 500").all();
+   const result=await env.DB.prepare("SELECT c.id,c.order_id,o.reference,o.customer_name,o.phone,o.total_mru AS order_total_mru,o.status AS order_status,c.affiliate_id,a.name AS affiliate_name,c.affiliate_code,c.commission_rate_bps,c.commission_amount_mru,c.customer_payment_status,c.payout_status,c.commission_status,c.created_at FROM affiliate_commissions c JOIN orders o ON o.id=c.order_id JOIN affiliates a ON a.id=c.affiliate_id ORDER BY c.id DESC LIMIT 500").all();
    return json({commissions:result.results||[]},200,headers);
   }
-  const commissionMatch=path.match(/^\/api\/admin\/commissions\/(\d+)$/);
+  const commissionMatch=path.match(/^\\/api\\/admin\\/commissions\\/(\\d+)$/);
   if(commissionMatch&&request.method==="PATCH"){
    let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
-   const payment=String(body.payment_status||"");
-   if(!["paid","refunded","unpaid"].includes(payment))return json({error:"Statut de paiement invalide."},400,headers);
-   const row=await env.DB.prepare("SELECT c.id,o.status FROM affiliate_commissions c JOIN orders o ON o.id=c.order_id WHERE c.id=?").bind(Number(commissionMatch[1])).first();
+   const row=await env.DB.prepare("SELECT c.id,c.customer_payment_status,c.payout_status,o.status FROM affiliate_commissions c JOIN orders o ON o.id=c.order_id WHERE c.id=?").bind(Number(commissionMatch[1])).first();
    if(!row)return json({error:"Commission introuvable."},404,headers);
-   if(row.status==="cancelled"&&payment==="paid")return json({error:"Une commande annulée ne peut pas générer de commission."},409,headers);
-   const status=payment==="paid"?"paid":payment==="refunded"?"refunded":"pending";
-   await env.DB.prepare("UPDATE affiliate_commissions SET payment_status=?,commission_status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(payment,status,Number(commissionMatch[1])).run();
-   return json({ok:true,payment_status:payment,commission_status:status},200,headers);
+   if(row.status==="cancelled")return json({error:"Une commande annulée ne peut pas générer de commission."},409,headers);
+   if(body.customer_payment_status!==undefined){
+    const payment=String(body.customer_payment_status);
+    if(!["unpaid","paid","refunded"].includes(payment))return json({error:"Statut de paiement client invalide."},400,headers);
+    const commissionStatus=payment==="paid"?(row.payout_status==="paid"?"paid":"earned"):payment==="refunded"?"refunded":"pending";
+    const payout=payment==="paid"?row.payout_status:"unpaid";
+    await env.DB.prepare("UPDATE affiliate_commissions SET customer_payment_status=?,payout_status=?,commission_status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(payment,payout,commissionStatus,Number(commissionMatch[1])).run();
+    return json({ok:true,customer_payment_status:payment,commission_status:commissionStatus},200,headers);
+   }
+   if(body.payout_status!==undefined){
+    const payout=String(body.payout_status);
+    if(!["unpaid","paid"].includes(payout))return json({error:"Statut de versement invalide."},400,headers);
+    if(payout==="paid"&&row.customer_payment_status!=="paid")return json({error:"Confirmez d’abord le paiement du client."},409,headers);
+    const status=payout==="paid"?"paid":"earned";
+    await env.DB.prepare("UPDATE affiliate_commissions SET payout_status=?,commission_status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(payout,status,Number(commissionMatch[1])).run();
+    return json({ok:true,payout_status:payout,commission_status:status},200,headers);
+   }
+   return json({error:"Aucune modification demandée."},400,headers);
   }
   if(path==="/api/admin/orders"&&request.method==="GET"){
    const result=await env.DB.prepare("SELECT id,reference,customer_name,phone,address,items_json,total_mru,status,created_at,updated_at FROM orders ORDER BY id DESC LIMIT 300").all();
