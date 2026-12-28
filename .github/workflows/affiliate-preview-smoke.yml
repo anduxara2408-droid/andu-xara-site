@@ -34,6 +34,23 @@ jobs:
           }
           console.log("Affiliate admin preview: HTTP " + site.status);
 
+          const origin = "https://andu-xara-affiliate-preview-branch.onrender.com";
+          const preflight = await fetch(base + "/api/admin/login", {
+            method: "OPTIONS",
+            headers: {
+              "Origin": origin,
+              "Access-Control-Request-Method": "POST",
+              "Access-Control-Request-Headers": "content-type"
+            }
+          });
+          if (preflight.status !== 204) {
+            throw new Error("CORS preflight returned HTTP " + preflight.status);
+          }
+          if (preflight.headers.get("access-control-allow-origin") !== origin) {
+            throw new Error("CORS allow-origin header does not match the affiliate preview origin");
+          }
+          console.log("CORS preflight: OK for affiliate preview origin");
+
 
           const checks = [
             ["GET affiliates", () => fetch(base + "/api/admin/affiliates")],
