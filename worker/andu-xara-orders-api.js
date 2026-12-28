@@ -52,8 +52,12 @@ async function axSync(env){
  const nt=await gh("/git/trees",{method:"POST",body:JSON.stringify({base_tree:commit.tree.sha,tree:entries})}),nc=await gh("/git/commits",{method:"POST",body:JSON.stringify({message:"SEO automatique : synchronisation du catalogue",tree:nt.sha,parents:[parent]})});
  await gh("/git/refs/heads/"+branch,{method:"PATCH",body:JSON.stringify({sha:nc.sha,force:false})});return{ok:true,changed:changes.length,products:rows.length,commit:nc.sha};
 }
+async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:210000,hash:"SHA-256"},key,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+async function affiliateToken(id,secret){const payload="aff:"+id+":"+String(Date.now()+8*60*60*1000)+":"+crypto.randomUUID();return payload+"."+b64u(await sign(payload,secret));}
+async function affiliateAuthorized(request,secret){const h=request.headers.get("Authorization")||"";if(!h.startsWith("Bearer "))return null;const raw=h.slice(7),i=raw.lastIndexOf("."),payload=raw.slice(0,i),sig=raw.slice(i+1),parts=payload.split(":");if(i<1||parts.length!==4||parts[0]!=="aff"||!/^\d+$/.test(parts[1])||Number(parts[2])<Date.now())return null;let got;try{got=unb64u(sig)}catch{return null}const expected=await sign(payload,secret);if(got.length!==expected.length)return null;let diff=0;for(let j=0;j<got.length;j++)diff|=got[j]^expected[j];return diff===0?Number(parts[1]):null;}
 async function ensureAffiliateSchema(env){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS affiliates(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT,phone TEXT,code TEXT NOT NULL UNIQUE,commission_rate_bps INTEGER NOT NULL DEFAULT 1000 CHECK(commission_rate_bps BETWEEN 0 AND 5000),active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+ const columns=await env.DB.prepare("PRAGMA table_info(affiliates)").all();if(!(columns.results||[]).some(x=>x.name==="password_salt"))await env.DB.prepare("ALTER TABLE affiliates ADD COLUMN password_salt TEXT").run();if(!(columns.results||[]).some(x=>x.name==="password_hash"))await env.DB.prepare("ALTER TABLE affiliates ADD COLUMN password_hash TEXT").run();
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS affiliate_commissions(id INTEGER PRIMARY KEY AUTOINCREMENT,order_id INTEGER NOT NULL UNIQUE,affiliate_id INTEGER NOT NULL,affiliate_code TEXT NOT NULL,order_total_mru INTEGER NOT NULL,commission_rate_bps INTEGER NOT NULL,commission_amount_mru INTEGER NOT NULL,customer_payment_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(customer_payment_status IN ('unpaid','paid','refunded')),payout_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(payout_status IN ('unpaid','paid')),commission_status TEXT NOT NULL DEFAULT 'pending' CHECK(commission_status IN ('pending','earned','cancelled','paid','refunded')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),FOREIGN KEY(order_id) REFERENCES orders(id),FOREIGN KEY(affiliate_id) REFERENCES affiliates(id))").run();
 }
 export default {async fetch(request,env,ctx){
@@ -150,6 +154,21 @@ export default {async fetch(request,env,ctx){
   }
   return json({ok:true,reference,total,status:"pending"},201,headers);
  }
+ if(path==="/api/affiliate/login"&&request.method==="POST"){
+  await ensureAffiliateSchema(env);const ip=request.headers.get("CF-Connecting-IP")||"unknown";if(!await rateLimit(env,"affiliate-login:"+ip,8,900))return json({error:"Trop de tentatives. Réessayez dans 15 minutes."},429,{...headers,"Retry-After":"900"});
+  let body;try{body=await request.json()}catch{return json({error:"Requête invalide."},400,headers)}
+  const code=clean(body.code,32).toUpperCase(),password=String(body.password||"");if(!/^[A-Z0-9_-]{2,32}$/.test(code)||password.length<10||password.length>200)return json({error:"Code ou mot de passe invalide."},400,headers);
+  const seller=await env.DB.prepare("SELECT id,name,code,password_salt,password_hash,active FROM affiliates WHERE code=? LIMIT 1").bind(code).first();if(!seller||!seller.active||!seller.password_salt||!seller.password_hash)return json({error:"Identifiants incorrects ou accès vendeur non activé."},401,headers);
+  const hash=await passwordHash(password,seller.password_salt);if(hash!==seller.password_hash)return json({error:"Identifiants incorrects ou accès vendeur non activé."},401,headers);
+  return json({ok:true,token:await affiliateToken(seller.id,env.SESSION_SECRET),seller:{name:seller.name,code:seller.code}},200,headers);
+ }
+ if(path==="/api/affiliate/dashboard"&&request.method==="GET"){
+  await ensureAffiliateSchema(env);const id=await affiliateAuthorized(request,env.SESSION_SECRET);if(!id)return json({error:"Session vendeur expirée ou accès refusé."},401,headers);
+  const seller=await env.DB.prepare("SELECT id,name,email,phone,code,commission_rate_bps,active FROM affiliates WHERE id=?").bind(id).first();if(!seller||!seller.active)return json({error:"Accès vendeur désactivé."},403,headers);
+  const totals=await env.DB.prepare("SELECT COUNT(*) AS attributed_orders,COALESCE(SUM(c.order_total_mru),0) AS total_sales_mru,COALESCE(SUM(CASE WHEN c.customer_payment_status='paid' AND c.payout_status='unpaid' AND c.commission_status='earned' THEN c.commission_amount_mru ELSE 0 END),0) AS earned_unpaid_mru,COALESCE(SUM(CASE WHEN c.commission_status='pending' THEN c.commission_amount_mru ELSE 0 END),0) AS pending_mru,COALESCE(SUM(CASE WHEN c.payout_status='paid' THEN c.commission_amount_mru ELSE 0 END),0) AS paid_mru FROM affiliate_commissions c WHERE c.affiliate_id=?").bind(id).first();
+  const result=await env.DB.prepare("SELECT o.reference,o.customer_name,o.total_mru,c.commission_rate_bps,c.commission_amount_mru,c.customer_payment_status,c.payout_status,c.commission_status,c.created_at FROM affiliate_commissions c JOIN orders o ON o.id=c.order_id WHERE c.affiliate_id=? ORDER BY c.id DESC LIMIT 100").bind(id).all();
+  return json({seller:{name:seller.name,code:seller.code,commission_rate_bps:seller.commission_rate_bps},summary:totals||{},commissions:result.results||[]},200,headers);
+ }
  if(path==="/api/admin/login"&&request.method==="POST"){
   const ip=request.headers.get("CF-Connecting-IP")||"unknown";
   if(!await rateLimit(env,"admin-login:"+ip,8,900))return json({error:"Trop de tentatives de connexion. Réessayez dans 15 minutes."},429,{...headers,"Retry-After":"900"});
@@ -212,8 +231,8 @@ export default {async fetch(request,env,ctx){
    let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
    const id=Number(affiliateMatch[1]),rate=Number(body.commission_rate_bps);
    if(typeof body.active!=="boolean"||!Number.isInteger(rate)||rate<0||rate>5000)return json({error:"Statut ou taux invalide."},400,headers);
-   const result=await env.DB.prepare("UPDATE affiliates SET active=?,commission_rate_bps=? WHERE id=?").bind(body.active?1:0,rate,id).run();
-   if(!result.meta.changes)return json({error:"Vendeur introuvable."},404,headers);
+   const seller=await env.DB.prepare("SELECT id FROM affiliates WHERE id=?").bind(id).first();if(!seller)return json({error:"Vendeur introuvable."},404,headers);
+   if(body.password!==undefined&&String(body.password).length){const password=String(body.password);if(password.length<10||password.length>200)return json({error:"Le mot de passe doit contenir entre 10 et 200 caractères."},400,headers);const salt=b64u(crypto.getRandomValues(new Uint8Array(16))),hash=await passwordHash(password,salt);await env.DB.prepare("UPDATE affiliates SET active=?,commission_rate_bps=?,password_salt=?,password_hash=? WHERE id=?").bind(body.active?1:0,rate,salt,hash,id).run();}else await env.DB.prepare("UPDATE affiliates SET active=?,commission_rate_bps=? WHERE id=?").bind(body.active?1:0,rate,id).run();
    return json({ok:true},200,headers);
   }
   if(path==="/api/admin/commissions"&&request.method==="GET"){
