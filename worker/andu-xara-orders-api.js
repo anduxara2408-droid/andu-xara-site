@@ -230,7 +230,7 @@ export default {async fetch(request,env,ctx){
     const payment=String(body.customer_payment_status);
     if(!["unpaid","paid","refunded"].includes(payment))return json({error:"Statut de paiement client invalide."},400,headers);
     const commissionStatus=payment==="paid"?(row.payout_status==="paid"?"paid":"earned"):payment==="refunded"?"refunded":"pending";
-    const payout=payment==="paid"?row.payout_status:"unpaid";
+    const payout=row.payout_status;
     await env.DB.prepare("UPDATE affiliate_commissions SET customer_payment_status=?,payout_status=?,commission_status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(payment,payout,commissionStatus,Number(commissionMatch[1])).run();
     return json({ok:true,customer_payment_status:payment,commission_status:commissionStatus},200,headers);
    }
