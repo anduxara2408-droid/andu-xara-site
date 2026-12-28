@@ -297,6 +297,7 @@ export default {async fetch(request,env,ctx){
      if(product){statements.push(env.DB.prepare("UPDATE catalog SET stock=stock+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(quantity,Number(product.id)));statements.push(env.DB.prepare("INSERT INTO stock_movements(product_id,delta,reason) VALUES(?,?,?)").bind(Number(product.id),quantity,"Annulation "+order.reference));}
     }
    }
+   if(status==="cancelled")statements.push(env.DB.prepare("UPDATE affiliate_commissions SET commission_status='cancelled',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE order_id=? AND commission_status IN ('pending','earned')").bind(Number(match[1])));
    statements.push(env.DB.prepare("UPDATE orders SET status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(status,Number(match[1])));
    await env.DB.batch(statements);
    return json({ok:true},200,headers);
