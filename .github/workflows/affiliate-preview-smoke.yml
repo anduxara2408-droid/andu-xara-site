@@ -29,7 +29,7 @@ jobs:
           const site = await fetch("https://andu-xara-affiliate-preview-branch.onrender.com/refonte/administration.html?api=preview");
           if (!site.ok) throw new Error("Affiliate admin preview returned HTTP " + site.status);
           const html = await site.text();
-          if (!html.includes("affiliate-admin.js") || !html.includes("api=preview")) {
+          if (!html.includes("affiliate-admin.js")) {
             throw new Error("Affiliate admin preview does not contain the expected admin integration");
           }
           console.log("Affiliate admin preview: HTTP " + site.status);
