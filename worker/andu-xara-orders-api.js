@@ -282,6 +282,7 @@ export default {async fetch(request,env,ctx){
   }
   const match=path.match(/^\/api\/admin\/orders\/(\d+)$/);
   if(match&&request.method==="PATCH"){
+   await ensureAffiliateSchema(env);
    let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
    const status=String(body.status||"");if(!["pending","confirmed","preparing","shipped","delivered","cancelled"].includes(status))return json({error:"Statut non valide."},400,headers);
    const order=await env.DB.prepare("SELECT status,items_json,reference FROM orders WHERE id=?").bind(Number(match[1])).first();
