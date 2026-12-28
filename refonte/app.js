@@ -13,7 +13,7 @@ const PRODUCTS=[
 {id:"pull-tagant-gris",name:"Pull Tagant Gris",category:"pulls",price:600,description:"Pull beige sable de la ligne Tagant, sobre et confortable.",images:["images/catalogue/pull-tagant-gris.svg"]},
 {id:"casquette-premium",name:"Casquette Premium",category:"casquettes",price:200,description:"Casquette noire ornée de l'emblème doré ANDU-XARA.",images:["images/catalogue/casquette-premium.svg"]}
 ];
-const API_BASE="https://andu-xara-orders-api.anduxara2408.workers.dev";
+const API_BASE=(location.hostname==="andu-xara-affiliate-preview-branch.onrender.com"||new URLSearchParams(location.search).get("api")==="preview")?"https://andu-xara-affiliate-preview.anduxara2408.workers.dev":"https://andu-xara-orders-api.anduxara2408.workers.dev";
 async function loadAnduXaraHeroBanner(){
   const banner=document.querySelector(".ax-collection-banner-image");
   if(!banner)return;
