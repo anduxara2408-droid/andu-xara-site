@@ -7,6 +7,7 @@ on:
     paths:
       - "worker/andu-xara-orders-api.js"
       - "refonte/affiliate-admin.js"
+      - "refonte/affiliate.html"
       - "refonte/administration.html"
       - ".github/workflows/affiliate-preview-smoke.yml"
   workflow_dispatch:
@@ -33,6 +34,11 @@ jobs:
             throw new Error("Affiliate admin preview does not contain the expected admin integration");
           }
           console.log("Affiliate admin preview: HTTP " + site.status);
+          const portal = await fetch("https://andu-xara-affiliate-preview-branch.onrender.com/refonte/affiliate.html");
+          if (!portal.ok) throw new Error("Seller portal preview returned HTTP " + portal.status);
+          const portalHtml = await portal.text();
+          if (!portalHtml.includes("Connexion vendeur") || !portalHtml.includes("api/affiliate/dashboard")) throw new Error("Seller portal is missing its login or dashboard integration");
+          console.log("Seller portal preview: HTTP " + portal.status);
 
           const origin = "https://andu-xara-affiliate-preview-branch.onrender.com";
           const preflight = await fetch(base + "/api/admin/login", {
@@ -53,6 +59,7 @@ jobs:
 
 
           const checks = [
+            ["GET seller dashboard", () => fetch(base + "/api/affiliate/dashboard")],
             ["GET affiliates", () => fetch(base + "/api/admin/affiliates")],
             ["GET commissions", () => fetch(base + "/api/admin/commissions")],
             ["POST affiliate", () => fetch(base + "/api/admin/affiliates", {
