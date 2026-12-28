@@ -57,7 +57,6 @@ async function ensureAffiliateSchema(env){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS affiliate_commissions(id INTEGER PRIMARY KEY AUTOINCREMENT,order_id INTEGER NOT NULL UNIQUE,affiliate_id INTEGER NOT NULL,affiliate_code TEXT NOT NULL,order_total_mru INTEGER NOT NULL,commission_rate_bps INTEGER NOT NULL,commission_amount_mru INTEGER NOT NULL,customer_payment_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(customer_payment_status IN ('unpaid','paid','refunded')),payout_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(payout_status IN ('unpaid','paid')),commission_status TEXT NOT NULL DEFAULT 'pending' CHECK(commission_status IN ('pending','earned','cancelled','paid','refunded')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),FOREIGN KEY(order_id) REFERENCES orders(id),FOREIGN KEY(affiliate_id) REFERENCES affiliates(id))").run();
 }
 export default {async fetch(request,env,ctx){
- await ensureAffiliateSchema(env);
  const origin=request.headers.get("Origin")||"";
  if(origin && !originAllowed(origin))return json({error:"Origine non autorisée."},403);
  const headers=origin?cors(origin):{};
@@ -117,7 +116,7 @@ export default {async fetch(request,env,ctx){
   const name=clean(body.name,100),phone=clean(body.phone,40),address=clean(body.address,300);
   const affiliateCode=clean(body.affiliate_code,32).toUpperCase();
   let affiliate=null;
-  if(affiliateCode){affiliate=await env.DB.prepare("SELECT id,code,commission_rate_bps FROM affiliates WHERE code=? AND active=1 LIMIT 1").bind(affiliateCode).first();if(!affiliate)return json({error:"Code vendeur invalide ou inactif."},400,headers);}
+  if(affiliateCode){await ensureAffiliateSchema(env);affiliate=await env.DB.prepare("SELECT id,code,commission_rate_bps FROM affiliates WHERE code=? AND active=1 LIMIT 1").bind(affiliateCode).first();if(!affiliate)return json({error:"Code vendeur invalide ou inactif."},400,headers);}
 
   if(!name||!phone||!address||!Array.isArray(body.items)||body.items.length<1||body.items.length>20)return json({error:"Coordonnées ou articles incomplets."},400,headers);
   const items=[];const quantities=new Map();let total=0;
@@ -197,6 +196,7 @@ export default {async fetch(request,env,ctx){
    return json({ok:true},200,headers);
   }
  
+  if(path.startsWith("/api/admin/affiliates")||path.startsWith("/api/admin/commissions"))await ensureAffiliateSchema(env);
   if(path==="/api/admin/affiliates"&&request.method==="GET"){
    const result=await env.DB.prepare("SELECT a.id,a.name,a.email,a.phone,a.code,a.commission_rate_bps,a.active,a.created_at,COUNT(c.id) AS attributed_orders,COALESCE(SUM(CASE WHEN c.customer_payment_status='paid' AND c.commission_status IN ('earned','paid') THEN c.commission_amount_mru ELSE 0 END),0) AS earned_commission_mru FROM affiliates a LEFT JOIN affiliate_commissions c ON c.affiliate_id=a.id GROUP BY a.id ORDER BY a.id DESC").all();
    return json({affiliates:result.results||[]},200,headers);
@@ -220,7 +220,7 @@ export default {async fetch(request,env,ctx){
    const result=await env.DB.prepare("SELECT c.id,c.order_id,o.reference,o.customer_name,o.phone,o.total_mru AS order_total_mru,o.status AS order_status,c.affiliate_id,a.name AS affiliate_name,c.affiliate_code,c.commission_rate_bps,c.commission_amount_mru,c.customer_payment_status,c.payout_status,c.commission_status,c.created_at FROM affiliate_commissions c JOIN orders o ON o.id=c.order_id JOIN affiliates a ON a.id=c.affiliate_id ORDER BY c.id DESC LIMIT 500").all();
    return json({commissions:result.results||[]},200,headers);
   }
-  const commissionMatch=path.match(/^\\/api\\/admin\\/commissions\\/(\\d+)$/);
+  const commissionMatch=path.match(/^\/api\/admin\/commissions\/(\d+)$/);
   if(commissionMatch&&request.method==="PATCH"){
    let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
    const row=await env.DB.prepare("SELECT c.id,c.customer_payment_status,c.payout_status,o.status FROM affiliate_commissions c JOIN orders o ON o.id=c.order_id WHERE c.id=?").bind(Number(commissionMatch[1])).first();
