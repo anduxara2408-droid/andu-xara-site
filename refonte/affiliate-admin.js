@@ -1,4 +1,4 @@
-(()=>{const API="https://andu-xara-orders-api.anduxara2408.workers.dev";const $=s=>document.querySelector(s),dashboard=$("#dashboard");if(!dashboard)return;const tabs=dashboard.querySelector(".admin-tabs"),logout=$("#logout");if(!tabs||!logout)return;
+(()=>{const API=new URLSearchParams(location.search).get("api")==="preview"?"https://andu-xara-affiliate-preview.anduxara2408.workers.dev":"https://andu-xara-orders-api.anduxara2408.workers.dev";const $=s=>document.querySelector(s),dashboard=$("#dashboard");if(!dashboard)return;const tabs=dashboard.querySelector(".admin-tabs"),logout=$("#logout");if(!tabs||!logout)return;
 const tab=document.createElement("button");tab.type="button";tab.className="admin-btn secondary";tab.dataset.affiliateTab="true";tab.textContent="Vendeurs & commissions";tabs.insertBefore(tab,logout);
 const panel=document.createElement("section");panel.id="affiliates-panel";panel.className="admin-panel hidden";panel.innerHTML=`
 <h2>Vendeurs et commissions</h2>
