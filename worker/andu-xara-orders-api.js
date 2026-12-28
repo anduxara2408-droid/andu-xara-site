@@ -1,4 +1,4 @@
-const ALLOWED = new Set(["https://andu-xara.com","https://www.andu-xara.com","https://andu-xara-refonte-preview.onrender.com"]);
+const ALLOWED = new Set(["https://andu-xara.com","https://www.andu-xara.com","https://andu-xara-refonte-preview.onrender.com","https://andu-xara-affiliate-preview.anduxara2408.workers.dev"]);
 function originAllowed(origin){if(ALLOWED.has(origin))return true;try{const u=new URL(origin);return u.protocol==="https:"&&/^[a-f0-9-]+-andu-xara-orders-api\.anduxara2408\.workers\.dev$/.test(u.hostname);}catch{return false;}}
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});
 const enc=new TextEncoder();
