@@ -10,19 +10,19 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="pages.css">
   <style>
-    .account-shell{max-width:760px;margin:5rem auto;padding:0 1.25rem 5rem}
-    .account-panel{background:#142A4F;border:1px solid #142A4F;padding:clamp(1.4rem,5vw,3rem);margin-top:2rem}
-    .account-tabs{display:flex;gap:1rem;margin:1.5rem 0;border-bottom:1px solid #5D6679}
-    .account-tabs button{background:none;border:0;color:#5D6679;padding:1rem 0;cursor:pointer;font:inherit}
-    .account-tabs button[aria-selected=true]{color:#F0D080;border-bottom:2px solid #C9A84C}
-    .account-form{display:grid;gap:1rem}
-    .account-form label{display:grid;gap:.45rem;color:#F0D080;font-size:.9rem}
-    .account-form input{width:100%;padding:.9rem;background:#142A4F;border:1px solid #142A4F;color:#FFFEFB;font:inherit}
-    .account-form button{padding:1rem;background:#F0D080;color:#142A4F;border:0;font:inherit;font-weight:700;cursor:pointer}
-    .account-message{min-height:1.5rem;color:#F0D080}.profile-form{display:grid;gap:1rem;margin:1.5rem 0;padding:1.2rem;border:1px solid rgba(201,168,76,.4)}.profile-form label{display:grid;gap:.4rem;color:#F0D080}.profile-form input{width:100%;padding:.85rem;background:#142A4F;border:1px solid #5D6679;color:#FFFEFB;font:inherit}.profile-form button{padding:.85rem 1rem;background:#F0D080;color:#142A4F;border:0;font:inherit;font-weight:700;cursor:pointer}
-    .account-message.error{color:#8A6F1F}
-    .account-state{line-height:1.8;color:#F0D080}
-    .account-state button{margin-top:1rem;padding:.8rem 1rem;background:transparent;border:1px solid #C9A84C;color:#F0D080;cursor:pointer}
+    .account-shell{width:min(760px,calc(100% - 36px));margin:clamp(34px,6vw,68px) auto;padding:0 0 64px}
+    .account-panel{background:#fffdf8;border:1px solid #e6dccb;border-radius:16px;padding:clamp(22px,5vw,42px);margin-top:30px;box-shadow:0 18px 48px rgba(30,25,17,.07)}
+    .account-tabs{display:flex;gap:clamp(18px,5vw,38px);margin:0 0 26px;border-bottom:1px solid #e6dccb}
+    .account-tabs button{background:transparent!important;border:0!important;border-radius:0!important;color:#777;padding:13px 0;cursor:pointer;font:600 13px Montserrat,sans-serif}
+    .account-tabs button[aria-selected=true]{color:#142A4F!important;border-bottom:2px solid #c99a3b!important}
+    .account-form{display:grid;gap:16px}
+    .account-form label{display:grid;gap:8px;color:#242a35;font-size:12px;font-weight:600}
+    .account-form input{width:100%;padding:14px 15px;background:#fff!important;border:1px solid #ded6c8!important;border-radius:7px!important;color:#202633!important;font:400 14px Montserrat,sans-serif!important}
+    .account-form button{padding:14px 18px;background:#142A4F!important;color:#fffaf0!important;border:1px solid #142A4F!important;border-radius:7px!important;font:700 11px Montserrat,sans-serif;letter-spacing:.06em;cursor:pointer}
+    .account-message{min-height:1.5rem;margin-top:16px;color:#53614f;font-size:12px}.profile-form{display:grid;gap:13px;margin:22px 0;padding:20px;border:1px solid #e6dccb;border-radius:10px;background:#fbf8f1}.profile-form label{display:grid;gap:7px;color:#242a35;font-size:12px;font-weight:600}.profile-form input{width:100%;padding:13px;background:#fff!important;border:1px solid #ded6c8!important;border-radius:7px!important;color:#202633!important;font:400 14px Montserrat,sans-serif!important}.profile-form button{padding:13px 16px;background:#142A4F!important;color:#fffaf0!important;border:1px solid #142A4F!important;border-radius:7px!important;font:700 11px Montserrat,sans-serif;cursor:pointer}
+    .account-message.error{color:#a14b36}
+    .account-state{line-height:1.8;color:#252b36}
+    .account-state button{margin-top:1rem;padding:11px 16px;background:#fff!important;border:1px solid #c99a3b!important;border-radius:7px!important;color:#142A4F!important;cursor:pointer;font-size:11px}
     [hidden]{display:none!important}
   </style>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -33,13 +33,11 @@
 <link rel="stylesheet" href="site-shell.css?v=20261223-1">
 </head>
 <body id="top">
-  <div class="announcement">ANDU-XARA · CONNAIS-TOI TOI-MÊME</div>
-  <div class="ax-global-topline"><span>ANDU-XARA</span><span>MAURITANIE · DEPUIS 2020</span><span>MODE & CULTURE</span></div>
-<div class="ax-global-topline"><span>ANDU-XARA</span><span>MAURITANIE · DEPUIS 2020</span><span>MODE & CULTURE</span></div><header class="ax-global-header" id="site-header"><div class="ax-global-header-inner"><a class="ax-global-brand" href="index.html" aria-label="ANDU-XARA, accueil"><img src="andu-xara-mark-light.svg" alt=""><span>ANDU-XARA<small>CONNAIS-TOI TOI-MÊME</small></span></a><button class="ax-global-menu-toggle" id="ax-menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="ax-navigation"><i></i><i></i><i></i></button><nav class="ax-global-nav" id="ax-navigation" aria-label="Navigation principale"><a href="index.html">Accueil</a><a href="index.html#collection">Boutique</a><a href="histoire.html">La maison</a><a href="blog.html">Le journal</a><a href="histoire-soninke.html">Culture</a><a href="dictionnaire-soninke.html">Dictionnaire</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="compte.html">Compte</a><a class="ax-global-cart" href="panier.html">Panier <b>↗</b></a></nav></div></header>
+  <div class="ax-global-topline"><span>ANDU-XARA</span><span>MAURITANIE · DEPUIS 2020</span><span>MODE & CULTURE</span></div><header class="ax-global-header" id="site-header"><div class="ax-global-header-inner"><a class="ax-global-brand" href="index.html" aria-label="ANDU-XARA, accueil"><img src="andu-xara-mark-light.svg" alt=""><span>ANDU-XARA<small>CONNAIS-TOI TOI-MÊME</small></span></a><button class="ax-global-menu-toggle" id="ax-menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="ax-navigation"><i></i><i></i><i></i></button><nav class="ax-global-nav" id="ax-navigation" aria-label="Navigation principale"><a href="index.html">Accueil</a><a href="index.html#collection">Boutique</a><a href="histoire.html">La maison</a><a href="blog.html">Le journal</a><a href="histoire-soninke.html">Culture</a><a href="dictionnaire-soninke.html">Dictionnaire</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="compte.html">Compte</a><a class="ax-global-cart" href="panier.html">Panier <b>↗</b></a></nav></div></header>
   <main class="account-shell">
-    <p class="eyebrow">ESPACE CLIENT</p>
-    <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2.5rem,7vw,4rem);color:#F0D080">Votre espace.</h1>
-    <p style="color:#5D6679;max-width:38rem">Connectez-vous pour retrouver votre espace Andu-Xara. Vos identifiants sont gérés par Firebase Authentication.</p>
+    <p class="eyebrow" style="font-size:10px;letter-spacing:.2em;color:#96742e;font-weight:700">ESPACE CLIENT</p>
+    <h1 style="font-family:'Playfair Display',serif;font-size:clamp(2.35rem,6vw,3.6rem);color:#142A4F;margin:12px 0 16px">Votre espace.</h1>
+    <p style="color:#657080;max-width:38rem;font-size:14px;line-height:1.8">Connectez-vous pour retrouver vos informations et suivre vos commandes Andu-Xara.</p>
     <section class="account-panel" aria-live="polite">
       <div id="signed-out">
         <div class="account-tabs" role="tablist">
@@ -60,10 +58,10 @@
         </form>
       </div>
       <div id="signed-in" class="account-state" hidden>
-        <p class="eyebrow">BIENVENUE</p>
-        <h2 id="account-name" style="font-family:'Playfair Display',serif;color:#F0D080;font-size:2rem"></h2>
-        <p id="account-email"></p>
-        <p>Votre connexion est active.</p><form id="profile-form" class="profile-form"><label>Nom complet<input id="profile-name" type="text" maxlength="80" autocomplete="name" required></label><label>Téléphone<input id="profile-phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+222 …"></label><button type="submit">Enregistrer mon profil</button></form><p><a href="commandes.html" style="color:#F0D080">Consulter mes commandes ↗</a></p>
+        <p class="eyebrow" style="font-size:10px;letter-spacing:.18em;color:#96742e;font-weight:700">BIENVENUE</p>
+        <h2 id="account-name" style="font-family:'Playfair Display',serif;color:#142A4F;font-size:clamp(1.8rem,5vw,2.35rem);margin:10px 0 14px"></h2>
+        <p id="account-email" style="color:#667080;font-size:13px;overflow-wrap:anywhere"></p>
+        <p style="color:#53614f;font-size:12px;margin:14px 0 22px">Votre connexion est active.</p><form id="profile-form" class="profile-form"><label>Nom complet<input id="profile-name" type="text" maxlength="80" autocomplete="name" required></label><label>Téléphone<input id="profile-phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+222 …"></label><button type="submit">Enregistrer mon profil</button></form><p><a href="commandes.html" style="color:#F0D080">Consulter mes commandes ↗</a></p>
         <button id="logout-button" type="button">Se déconnecter</button>
       </div>
       <p id="account-message" class="account-message" role="status"></p>
