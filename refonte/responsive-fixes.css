@@ -1,0 +1,55 @@
+/* ANDU-XARA — responsive layer shared by active Ref﻿onte pages */
+:root{scrollbar-gutter:stable}
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100%;min-width:320px}
+body{overflow-x:clip}
+img,video,iframe,svg,canvas{max-width:100%}
+img,video{height:auto}
+main,header,footer,section,article,aside,nav{min-width:0}
+main{width:min(1500px,calc(100% - clamp(28px,5vw,96px)));max-width:1500px;margin-inline:auto}
+.container,.admin-shell,.orders-shell,.cart-shell,.checkout-shell,.seller-shell{width:min(1500px,calc(100% - clamp(28px,5vw,96px)));max-width:1500px;margin-inline:auto}
+main>*{min-width:0}
+main :where(div,section,article,form,fieldset){min-width:0}
+main :where(input,select,textarea,button){max-width:100%;min-width:0}
+main :where(input,select,textarea){width:100%}
+main :where(p,a,span,li,strong,small){overflow-wrap:anywhere}
+main :where(table){max-width:100%;border-collapse:collapse}
+main :where(pre,code){max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+main :where(.grid,.cards-grid,.features-grid,.product-grid,.team-grid,.stats,.ax-footer-grid,.ax-footer-main,.intro-content,.contact-grid,.contact-layout,.article-layout,.size-grid,.timeline-grid,.application-grid,.application-form,.orders-toolbar,.customers-toolbar,.customer-meta,.order-meta){min-width:0}
+@media(min-width:761px) and (max-width:1120px){
+  main{width:calc(100% - 40px)}
+  .admin-shell,.orders-shell,.container{width:calc(100% - 40px);max-width:none}
+  .stats,.ax-footer-grid,.ax-footer-main,.intro-content,.contact-grid,.contact-layout,.article-layout,.size-grid,.timeline-grid,.application-grid,.application-form,.product-grid,.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .orders-toolbar,.customers-toolbar{grid-template-columns:minmax(0,2fr) minmax(180px,1fr)}
+  .collection-tools{gap:14px;flex-wrap:wrap}
+  .main-nav,.ax-global-nav{gap:12px}
+}
+@media(max-width:760px){
+  main{width:calc(100% - 32px)}
+  .admin-shell,.orders-shell,.container{width:calc(100% - 32px);max-width:none}
+  .stats,.ax-footer-grid,.ax-footer-main,.intro-content,.contact-grid,.contact-layout,.article-layout,.size-grid,.timeline-grid,.application-grid,.application-form,.product-grid,.team-grid{grid-template-columns:minmax(0,1fr)}
+  .orders-toolbar,.customers-toolbar{grid-template-columns:minmax(0,1fr)}
+  .customer-meta,.order-meta{grid-template-columns:minmax(0,1fr)}
+  .hero,.hero-section,.page-hero,.contact-hero{grid-template-columns:minmax(0,1fr)}
+  .collection-head,.collection-tools{align-items:flex-start;flex-wrap:wrap;gap:16px}
+  .filters{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .filters>*{flex:0 0 auto}
+  .admin-form{width:100%}
+  .admin-form>*{min-width:0;max-width:100%}
+  .admin-form input{width:100%;min-width:0}
+  .order-card{min-width:0}
+  .order-card .order-meta{grid-template-columns:minmax(0,1fr)}
+  table{display:block;overflow-x:auto}
+}
+@media(max-width:560px){
+  main{width:calc(100% - 24px)}
+  .admin-shell,.orders-shell,.container{width:calc(100% - 24px)}
+  .panel,.admin-panel,.admin-card,.orders-panel{padding:clamp(14px,4vw,20px)}
+  .stats{grid-template-columns:minmax(0,1fr)}
+  .hero h1,.page-title h1{overflow-wrap:anywhere}
+  .actions,.admin-actions{width:100%}
+  .actions>* ,.admin-actions>*{max-width:100%}
+  .linkbox{width:100%}
+  .linkbox input{min-width:0;width:100%}
+  footer{gap:16px;flex-wrap:wrap}
+}
