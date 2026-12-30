@@ -1,0 +1,28 @@
+name: Affiliate feature checks
+
+on:
+  pull_request:
+    branches:
+      - refonte-luxe-andu-xara
+  push:
+    branches:
+      - feature/affiliation-vendeur
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check worker/andu-xara-orders-api.js
+          node --check refonte/affiliate-admin.js
+          node --check refonte/inner.js
