@@ -72,6 +72,7 @@ export default {async fetch(request,env,ctx){
  const origin=request.headers.get("Origin")||"";
  // Preview-only Worker: allow cross-origin calls from the isolated preview API.
  const headers=cors(origin);
+ try {
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
  const path=new URL(request.url).pathname;
 
@@ -427,4 +428,8 @@ if(path==="/api/admin/site-settings"&&request.method==="PATCH"){let body;try{bod
   }
  }
  return json({error:"Route introuvable."},404,headers);
+ } catch(error) {
+  console.error("Worker request failed:",String(error?.stack||error?.message||error).slice(0,1200));
+  return json({error:"Une erreur technique est survenue. Aucun résultat de commande ne peut être confirmé. Réessayez plus tard ou contactez ANDU-XARA."},500,headers);
+ }
 }};
