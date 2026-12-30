@@ -8,6 +8,8 @@ async function sign(value,secret){const key=await crypto.subtle.importKey("raw",
 async function token(secret){const payload=String(Date.now()+8*60*60*1000)+"."+crypto.randomUUID();return payload+"."+b64u(await sign(payload,secret));}
 async function authorized(request,secret){const h=request.headers.get("Authorization")||"";if(!h.startsWith("Bearer "))return false;const parts=h.slice(7).split(".");if(parts.length!==3||Number(parts[0])<Date.now())return false;const payload=parts[0]+"."+parts[1];const expected=await sign(payload,secret);let got;try{got=unb64u(parts[2]);}catch{return false;}if(got.length!==expected.length)return false;let diff=0;for(let i=0;i<got.length;i++)diff|=got[i]^expected[i];return diff===0;}
 function clean(v,n=180){return String(v??"").trim().replace(/[\u0000-\u001f\u007f]/g," ").slice(0,n);}
+function emailSafe(v){return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");}
+async function sendOrderEmail(env,to,subject,html,text){if(!env.RESEND_API_KEY)throw new Error("RESEND_API_KEY missing");const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:"Andu-Xara <contact@andu-xara.com>",to:[to],reply_to:"contact@andu-xara.com",subject,html,text})});if(!response.ok)throw new Error("Resend "+response.status+": "+(await response.text()).slice(0,500));return await response.json();}
 async function rateLimit(env, key, limit, windowSeconds){
  const digest=await crypto.subtle.digest("SHA-256",enc.encode(key));
  const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -15,7 +17,7 @@ async function rateLimit(env, key, limit, windowSeconds){
  const row=await env.DB.prepare("INSERT INTO api_rate_limits(bucket_key,window_start,hits) VALUES(?,?,1) ON CONFLICT(bucket_key) DO UPDATE SET hits=CASE WHEN window_start<=?-? THEN 1 ELSE hits+1 END,window_start=CASE WHEN window_start<=?-? THEN excluded.window_start ELSE window_start END RETURNING hits").bind(hash,now,now,windowSeconds,now,windowSeconds).first();
  return Number(row?.hits||0)<=limit;
 }
-function cors(origin){return {"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET,POST,PATCH,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization","Vary":"Origin"};}
+function cors(origin){return {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,PATCH,OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Vary":"Origin"};}
 
 function axSlug(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"produit";}
 function axEsc(v){return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");}
@@ -52,21 +54,62 @@ async function axSync(env){
  const nt=await gh("/git/trees",{method:"POST",body:JSON.stringify({base_tree:commit.tree.sha,tree:entries})}),nc=await gh("/git/commits",{method:"POST",body:JSON.stringify({message:"SEO automatique : synchronisation du catalogue",tree:nt.sha,parents:[parent]})});
  await gh("/git/refs/heads/"+branch,{method:"PATCH",body:JSON.stringify({sha:nc.sha,force:false})});return{ok:true,changed:changes.length,products:rows.length,commit:nc.sha};
 }
-async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:210000,hash:"SHA-256"},key,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:100000,hash:"SHA-256"},key,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 async function affiliateToken(id,secret){const payload="aff:"+id+":"+String(Date.now()+8*60*60*1000)+":"+crypto.randomUUID();return payload+"."+b64u(await sign(payload,secret));}
 async function affiliateAuthorized(request,secret){const h=request.headers.get("Authorization")||"";if(!h.startsWith("Bearer "))return null;const raw=h.slice(7),i=raw.lastIndexOf("."),payload=raw.slice(0,i),sig=raw.slice(i+1),parts=payload.split(":");if(i<1||parts.length!==4||parts[0]!=="aff"||!/^\d+$/.test(parts[1])||Number(parts[2])<Date.now())return null;let got;try{got=unb64u(sig)}catch{return null}const expected=await sign(payload,secret);if(got.length!==expected.length)return null;let diff=0;for(let j=0;j<got.length;j++)diff|=got[j]^expected[j];return diff===0?Number(parts[1]):null;}
 async function ensureAffiliateSchema(env){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS affiliates(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,email TEXT,phone TEXT,code TEXT NOT NULL UNIQUE,commission_rate_bps INTEGER NOT NULL DEFAULT 1000 CHECK(commission_rate_bps BETWEEN 0 AND 5000),active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
- const columns=await env.DB.prepare("PRAGMA table_info(affiliates)").all();if(!(columns.results||[]).some(x=>x.name==="password_salt"))await env.DB.prepare("ALTER TABLE affiliates ADD COLUMN password_salt TEXT").run();if(!(columns.results||[]).some(x=>x.name==="password_hash"))await env.DB.prepare("ALTER TABLE affiliates ADD COLUMN password_hash TEXT").run();
+ const columns=await env.DB.prepare("PRAGMA table_info(affiliates)").all();if(!(columns.results||[]).some(x=>x.name==="password_salt"))await env.DB.prepare("ALTER TABLE affiliates ADD COLUMN password_salt TEXT").run();if(!(columns.results||[]).some(x=>x.name==="password_hash"))await env.DB.prepare("ALTER TABLE affiliates ADD COLUMN password_hash TEXT").run();if(!(columns.results||[]).some(x=>x.name==="must_change_password"))await env.DB.prepare("ALTER TABLE affiliates ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0").run();await env.DB.prepare("CREATE TABLE IF NOT EXISTS affiliate_applications(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,phone TEXT NOT NULL,email TEXT,city TEXT NOT NULL,presentation TEXT NOT NULL,motivation TEXT NOT NULL,status TEXT NOT NULL,affiliate_id INTEGER,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,reviewed_at TEXT,FOREIGN KEY(affiliate_id) REFERENCES affiliates(id))").run();
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS affiliate_commissions(id INTEGER PRIMARY KEY AUTOINCREMENT,order_id INTEGER NOT NULL UNIQUE,affiliate_id INTEGER NOT NULL,affiliate_code TEXT NOT NULL,order_total_mru INTEGER NOT NULL,commission_rate_bps INTEGER NOT NULL,commission_amount_mru INTEGER NOT NULL,customer_payment_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(customer_payment_status IN ('unpaid','paid','refunded')),payout_status TEXT NOT NULL DEFAULT 'unpaid' CHECK(payout_status IN ('unpaid','paid')),commission_status TEXT NOT NULL DEFAULT 'pending' CHECK(commission_status IN ('pending','earned','cancelled','paid','refunded')),created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),FOREIGN KEY(order_id) REFERENCES orders(id),FOREIGN KEY(affiliate_id) REFERENCES affiliates(id))").run();
+}
+async function ensureOrderPolicySchema(env){
+ const columns=await env.DB.prepare("PRAGMA table_info(orders)").all();
+ const names=new Set((columns.results||[]).map(x=>x.name));
+ const additions=[["payment_method","TEXT NOT NULL DEFAULT 'unspecified'"],["payment_status","TEXT NOT NULL DEFAULT 'unpaid'"],["payment_received_at","TEXT"],["delivery_zone","TEXT"],["delivery_fee_mru","INTEGER NOT NULL DEFAULT 0"],["cod_authorized","INTEGER NOT NULL DEFAULT 0"],["terms_accepted_at","TEXT"],["ready_at","TEXT"],["customer_email","TEXT"],["email_order_sent_at","TEXT"],["email_ready_sent_at","TEXT"]];
+ for(const [name,type] of additions)if(!names.has(name))await env.DB.prepare("ALTER TABLE orders ADD COLUMN "+name+" "+type).run();
 }
 export default {async fetch(request,env,ctx){
  const origin=request.headers.get("Origin")||"";
- if(origin && !originAllowed(origin))return json({error:"Origine non autorisée."},403);
- const headers=origin?cors(origin):{};
+ // Preview-only Worker: allow cross-origin calls from the isolated preview API.
+ const headers=cors(origin);
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
  const path=new URL(request.url).pathname;
- if(path==="/api/health"&&request.method==="GET")return json({ok:true,service:"andu-xara-orders"},200,headers);
+
+ const reviewMatch=path.match(/^\/api\/admin\/affiliate-applications\/(\d+)\/review$/);
+ if(reviewMatch&&request.method==="POST"){
+  let body;try{body=await request.json()}catch{return json({error:"Requête invalide."},400,headers)}
+  const authRequest=new Request(request.url,{headers:{Authorization:"Bearer "+String(body.admin_token||"")}});
+  if(!await authorized(authRequest,env.SESSION_SECRET))return json({error:"Session administrateur expirée. Reconnectez-vous."},401,headers);
+  try{
+   await ensureAffiliateSchema(env);
+   const id=Number(reviewMatch[1]),app=await env.DB.prepare("SELECT * FROM affiliate_applications WHERE id=?").bind(id).first();
+   if(!app)return json({error:"Candidature introuvable."},404,headers);
+   if(app.status!=="pending")return json({error:"Candidature déjà traitée."},409,headers);
+   const status=String(body.status||"");
+   if(status==="rejected"){await env.DB.prepare("UPDATE affiliate_applications SET status='rejected',reviewed_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending'").bind(id).run();return json({ok:true,status},200,headers)}
+   if(status!=="accepted")return json({error:"Décision invalide."},400,headers);
+   const code=clean(body.code,32).toUpperCase().replace(/[^A-Z0-9_-]/g,""),rate=Number(body.commission_rate_bps),password=String(body.password||"");
+   if(!/^[A-Z0-9_-]{2,32}$/.test(code)||!Number.isInteger(rate)||rate<0||rate>5000||password.length<10||password.length>200)return json({error:"Code, taux ou mot de passe temporaire invalide."},400,headers);
+   const duplicate=await env.DB.prepare("SELECT id FROM affiliates WHERE code=?").bind(code).first();
+   if(duplicate)return json({error:"Ce code vendeur existe déjà. Réessayez."},409,headers);
+   const salt=b64u(crypto.getRandomValues(new Uint8Array(16))),hash=await passwordHash(password,salt);
+   const created=await env.DB.prepare("INSERT INTO affiliates(name,email,phone,code,commission_rate_bps,password_salt,password_hash,must_change_password,active) VALUES(?,?,?,?,?,?,?,1,1)").bind(app.name,app.email,app.phone,code,rate,salt,hash).run();
+   const updated=await env.DB.prepare("UPDATE affiliate_applications SET status='accepted',affiliate_id=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending'").bind(created.meta.last_row_id,id).run();
+   if(!updated.meta.changes)throw new Error("Le compte a été créé mais la candidature n’a pas pu être liée; intervention administrateur requise.");
+   return json({ok:true,status,affiliate_id:created.meta.last_row_id,code},200,headers);
+  }catch(error){console.error("Affiliate review POST failed:",String(error?.message||error).slice(0,500));return json({error:"Erreur technique lors du traitement : "+String(error?.message||error).slice(0,240)},500,headers)}
+ }
+ 
+ if(path==="/api/affiliate/applications"&&request.method==="POST"){
+await ensureAffiliateSchema(env);const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+if(!await rateLimit(env,"affiliate-application:"+ip,4,3600))return json({error:"Trop de candidatures depuis cette connexion. Réessayez plus tard."},429,headers);
+let body;try{body=await request.json()}catch{return json({error:"Formulaire invalide."},400,headers)}
+const name=clean(body.name,100),phone=clean(body.phone,40),email=clean(body.email,160).toLowerCase(),city=clean(body.city,100),presentation=clean(body.presentation,1200),motivation=clean(body.motivation,1200);
+if(name.length<2||phone.length<6||city.length<2||presentation.length<15||motivation.length<15||(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))return json({error:"Merci de vérifier les champs obligatoires de votre candidature."},400,headers);
+const result=await env.DB.prepare("INSERT INTO affiliate_applications(name,phone,email,city,presentation,motivation,status) VALUES(?,?,?,?,?,?,?)").bind(name,phone,email||null,city,presentation,motivation,"pending").run();
+return json({ok:true,id:result.meta.last_row_id},201,headers);
+}
+if(path==="/api/health"&&request.method==="GET")return json({ok:true,service:"andu-xara-orders"},200,headers);
  if(path==="/api/catalog"&&request.method==="GET"){
   const result=await env.DB.prepare("SELECT id,sku,name,description,price_mru,stock,active,created_at FROM catalog WHERE active=1 ORDER BY id ASC").all();
   return json({products:result.results||[]},200,headers);
@@ -112,12 +155,19 @@ export default {async fetch(request,env,ctx){
  }
  
  if(path==="/api/orders"&&request.method==="POST"){
+  await ensureOrderPolicySchema(env);
   const ip=request.headers.get("CF-Connecting-IP")||"unknown";
   if(!await rateLimit(env,"order:"+ip,12,3600))return json({error:"Trop de tentatives. Réessayez dans un moment."},429,{...headers,"Retry-After":"3600"});
 
   const len=Number(request.headers.get("Content-Length")||0);if(len>20000)return json({error:"Commande trop volumineuse."},413,headers);
   let body;try{body=await request.json();}catch{return json({error:"Données invalides."},400,headers);}
-  const name=clean(body.name,100),phone=clean(body.phone,40),address=clean(body.address,300);
+  const name=clean(body.name,100),phone=clean(body.phone,40),address=clean(body.address,300),email=clean(body.email,160).toLowerCase();
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"Adresse e-mail invalide."},400,headers);
+  const paymentMethod=String(body.payment_method||""),deliveryZone=String(body.delivery_zone||"");
+  if(body.terms_accepted!==true)return json({error:"Vous devez accepter les conditions avant d’enregistrer la commande."},400,headers);
+  if(!["bankily","masrvi","wave","agency_deposit","cash_on_delivery"].includes(paymentMethod))return json({error:"Choisissez un moyen de paiement valide."},400,headers);
+  if(paymentMethod==="cash_on_delivery"&&body.cash_on_delivery_reason_confirmed!==true)return json({error:"Le paiement à la livraison est réservé aux clients sans possibilité de transfert ou de dépôt."},400,headers);
+  if(!["nouakchott","interior-mauritania","senegal"].includes(deliveryZone))return json({error:"Choisissez une destination valide."},400,headers);
   const affiliateCode=clean(body.affiliate_code,32).toUpperCase();
   let affiliate=null;
   if(affiliateCode){await ensureAffiliateSchema(env);affiliate=await env.DB.prepare("SELECT id,code,commission_rate_bps FROM affiliates WHERE code=? AND active=1 LIMIT 1").bind(affiliateCode).first();if(!affiliate)return json({error:"Code vendeur invalide ou inactif."},400,headers);}
@@ -144,7 +194,8 @@ export default {async fetch(request,env,ctx){
     if(!row)throw new Error("Stock insuffisant pour "+item.name);
     reserved.push(item);
    }
-   const statements=[env.DB.prepare("INSERT INTO orders(reference,customer_name,phone,address,items_json,total_mru) VALUES(?,?,?,?,?,?)").bind(reference,name,phone,address,JSON.stringify(items),total)];
+   const paymentStatus=paymentMethod==="cash_on_delivery"?"cod_requested":"unpaid";
+   const statements=[env.DB.prepare("INSERT INTO orders(reference,customer_name,phone,address,items_json,total_mru,payment_method,payment_status,delivery_zone,terms_accepted_at,customer_email) VALUES(?,?,?,?,?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now'),?)").bind(reference,name,phone,address,JSON.stringify(items),total,paymentMethod,paymentStatus,deliveryZone,email||null)];
    if(affiliate){const rate=Number(affiliate.commission_rate_bps)||0,amount=Math.floor(total*rate/10000);statements.push(env.DB.prepare("INSERT INTO affiliate_commissions(order_id,affiliate_id,affiliate_code,order_total_mru,commission_rate_bps,commission_amount_mru) SELECT id,?,?,?,?,? FROM orders WHERE reference=?").bind(Number(affiliate.id),affiliate.code,total,rate,amount,reference));}
    for(const item of reserved)statements.push(env.DB.prepare("INSERT INTO stock_movements(product_id,delta,reason) VALUES(?,?,?)").bind(item.id,-item.quantity,"Commande "+reference));
    await env.DB.batch(statements);
@@ -152,19 +203,21 @@ export default {async fetch(request,env,ctx){
    if(reserved.length)await env.DB.batch(reserved.map(item=>env.DB.prepare("UPDATE catalog SET stock=stock+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(item.quantity,item.id)));
    return json({error:error?.message?.startsWith("Stock insuffisant")?error.message+". Actualisez votre panier.":"Commande non enregistrée. Le stock a été rétabli ; veuillez réessayer."},409,headers);
   }
-  return json({ok:true,reference,total,status:"pending"},201,headers);
+  if(email){try{const html="<div style=\"font-family:Arial,sans-serif;color:#142a4f;max-width:600px;margin:auto\"><h2>Votre commande Andu-Xara est enregistrée</h2><p>Bonjour "+emailSafe(name)+",</p><p>Nous avons bien reçu votre demande de commande.</p><p><strong>Référence :</strong> "+emailSafe(reference)+"<br><strong>Montant des articles :</strong> "+total+" MRU</p><p>Les frais de livraison seront confirmés avant validation définitive. N’effectuez le paiement qu’après confirmation du montant total par notre équipe.</p><p>WhatsApp +222 49 03 76 97 · contact@andu-xara.com</p><p>ANDU-XARA · Mode & culture</p></div>";const plain="Bonjour "+name+", votre commande "+reference+" est enregistrée. Montant des articles : "+total+" MRU. Les frais de livraison seront confirmés avant validation définitive. Contact : +222 49 03 76 97.";await sendOrderEmail(env,email,"Confirmation de votre commande "+reference,html,plain);await env.DB.prepare("UPDATE orders SET email_order_sent_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE reference=? AND email_order_sent_at IS NULL").bind(reference).run();}catch(error){console.error("Order confirmation email failed:",String(error?.message||error).slice(0,500));}}
+  return json({ok:true,reference,total,status:"pending",payment_status:paymentStatus,payment_method:paymentMethod,delivery_zone:deliveryZone,email_notification:email?"attempted":"not_requested"},201,headers);
  }
  if(path==="/api/affiliate/login"&&request.method==="POST"){
   await ensureAffiliateSchema(env);const ip=request.headers.get("CF-Connecting-IP")||"unknown";if(!await rateLimit(env,"affiliate-login:"+ip,8,900))return json({error:"Trop de tentatives. Réessayez dans 15 minutes."},429,{...headers,"Retry-After":"900"});
   let body;try{body=await request.json()}catch{return json({error:"Requête invalide."},400,headers)}
   const code=clean(body.code,32).toUpperCase(),password=String(body.password||"");if(!/^[A-Z0-9_-]{2,32}$/.test(code)||password.length<10||password.length>200)return json({error:"Code ou mot de passe invalide."},400,headers);
-  const seller=await env.DB.prepare("SELECT id,name,code,password_salt,password_hash,active FROM affiliates WHERE code=? LIMIT 1").bind(code).first();if(!seller||!seller.active||!seller.password_salt||!seller.password_hash)return json({error:"Identifiants incorrects ou accès vendeur non activé."},401,headers);
+  const seller=await env.DB.prepare("SELECT id,name,code,password_salt,password_hash,active,must_change_password FROM affiliates WHERE code=? LIMIT 1").bind(code).first();if(!seller||!seller.active||!seller.password_salt||!seller.password_hash)return json({error:"Identifiants incorrects ou accès vendeur non activé."},401,headers);
   const hash=await passwordHash(password,seller.password_salt);if(hash!==seller.password_hash)return json({error:"Identifiants incorrects ou accès vendeur non activé."},401,headers);
-  return json({ok:true,token:await affiliateToken(seller.id,env.SESSION_SECRET),seller:{name:seller.name,code:seller.code}},200,headers);
+  return json({ok:true,token:await affiliateToken(seller.id,env.SESSION_SECRET),must_change_password:Number(seller.must_change_password||0)===1,seller:{name:seller.name,code:seller.code}},200,headers);
  }
- if(path==="/api/affiliate/dashboard"&&request.method==="GET"){
+ if(path==="/api/affiliate/change-password"&&request.method==="POST"){await ensureAffiliateSchema(env);const id=await affiliateAuthorized(request,env.SESSION_SECRET);if(!id)return json({error:"Session vendeur expirée."},401,headers);let body;try{body=await request.json()}catch{return json({error:"Requête invalide."},400,headers)}const password=String(body.password||"");if(password.length<10||password.length>200)return json({error:"Le mot de passe doit contenir entre 10 et 200 caractères."},400,headers);const salt=b64u(crypto.getRandomValues(new Uint8Array(16))),hash=await passwordHash(password,salt);await env.DB.prepare("UPDATE affiliates SET password_salt=?,password_hash=?,must_change_password=0 WHERE id=? AND active=1").bind(salt,hash,id).run();return json({ok:true},200,headers)}
+if(path==="/api/affiliate/dashboard"&&request.method==="GET"){
   await ensureAffiliateSchema(env);const id=await affiliateAuthorized(request,env.SESSION_SECRET);if(!id)return json({error:"Session vendeur expirée ou accès refusé."},401,headers);
-  const seller=await env.DB.prepare("SELECT id,name,email,phone,code,commission_rate_bps,active FROM affiliates WHERE id=?").bind(id).first();if(!seller||!seller.active)return json({error:"Accès vendeur désactivé."},403,headers);
+  const seller=await env.DB.prepare("SELECT id,name,email,phone,code,commission_rate_bps,active,must_change_password FROM affiliates WHERE id=?").bind(id).first();if(!seller||!seller.active)return json({error:"Accès vendeur désactivé."},403,headers);if(Number(seller.must_change_password||0)===1)return json({error:"Veuillez remplacer votre mot de passe temporaire avant d’accéder à votre espace."},403,headers);
   const totals=await env.DB.prepare("SELECT COUNT(*) AS attributed_orders,COALESCE(SUM(c.order_total_mru),0) AS total_sales_mru,COALESCE(SUM(CASE WHEN c.customer_payment_status='paid' AND c.payout_status='unpaid' AND c.commission_status='earned' THEN c.commission_amount_mru ELSE 0 END),0) AS earned_unpaid_mru,COALESCE(SUM(CASE WHEN c.commission_status='pending' THEN c.commission_amount_mru ELSE 0 END),0) AS pending_mru,COALESCE(SUM(CASE WHEN c.payout_status='paid' THEN c.commission_amount_mru ELSE 0 END),0) AS paid_mru FROM affiliate_commissions c WHERE c.affiliate_id=?").bind(id).first();
   const result=await env.DB.prepare("SELECT o.reference,o.customer_name,o.total_mru,c.commission_rate_bps,c.commission_amount_mru,c.customer_payment_status,c.payout_status,c.commission_status,c.created_at FROM affiliate_commissions c JOIN orders o ON o.id=c.order_id WHERE c.affiliate_id=? ORDER BY c.id DESC LIMIT 100").bind(id).all();
   return json({seller:{name:seller.name,code:seller.code,commission_rate_bps:seller.commission_rate_bps},summary:totals||{},commissions:result.results||[]},200,headers);
@@ -184,7 +237,17 @@ export default {async fetch(request,env,ctx){
  if(path.startsWith("/api/admin/")){
   if(!await authorized(request,env.SESSION_SECRET))return json({error:"Session expirée ou accès refusé."},401,headers);
 
-  if(path==="/api/admin/site-settings"&&request.method==="PATCH"){let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}const url=String(body.hero_image_url||"").trim();if(url.length>900000 || (url && !url.startsWith("https://") && !/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(url)))return json({error:"Image invalide ou trop volumineuse."},400,headers);await env.DB.prepare("INSERT INTO site_settings(key,value) VALUES('hero_image_url',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(url).run();return json({ok:true,hero_image_url:url},200,headers);}
+  if(path==="/api/admin/affiliate-applications"&&request.method==="GET"){await ensureAffiliateSchema(env);const r=await env.DB.prepare("SELECT id,name,phone,email,city,presentation,motivation,status,affiliate_id,created_at FROM affiliate_applications ORDER BY id DESC LIMIT 300").all();return json({applications:r.results||[]},200,headers);}
+const applicationMatch=path.match(/^\/api\/admin\/affiliate-applications\/(\d+)$/);
+if(applicationMatch&&request.method==="PATCH"){await ensureAffiliateSchema(env);let body;try{body=await request.json()}catch{return json({error:"Requête invalide."},400,headers)}
+const id=Number(applicationMatch[1]),app=await env.DB.prepare("SELECT * FROM affiliate_applications WHERE id=?").bind(id).first();if(!app)return json({error:"Candidature introuvable."},404,headers);if(app.status!=="pending")return json({error:"Candidature déjà traitée."},409,headers);
+const status=String(body.status||"");if(status==="rejected"){await env.DB.prepare("UPDATE affiliate_applications SET status=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=?").bind("rejected",id).run();return json({ok:true,status},200,headers)}
+if(status!=="accepted")return json({error:"Décision invalide."},400,headers);
+const code=clean(body.code,32).toUpperCase().replace(/[^A-Z0-9_-]/g,""),rate=Number(body.commission_rate_bps),password=String(body.password||"");if(!/^[A-Z0-9_-]{2,32}$/.test(code)||!Number.isInteger(rate)||rate<0||rate>5000||password.length<10||password.length>200)return json({error:"Code, taux ou mot de passe temporaire invalide."},400,headers);
+const duplicate=await env.DB.prepare("SELECT id FROM affiliates WHERE code=?").bind(code).first();if(duplicate)return json({error:"Ce code vendeur existe déjà."},409,headers);
+const salt=b64u(crypto.getRandomValues(new Uint8Array(16))),hash=await passwordHash(password,salt);
+try{const created=await env.DB.prepare("INSERT INTO affiliates(name,email,phone,code,commission_rate_bps,password_salt,password_hash,must_change_password,active) VALUES(?,?,?,?,?,?,?,1,1)").bind(app.name,app.email,app.phone,code,rate,salt,hash).run();await env.DB.prepare("UPDATE affiliate_applications SET status=?,affiliate_id=?,reviewed_at=CURRENT_TIMESTAMP WHERE id=? AND status=?").bind("accepted",created.meta.last_row_id,id,"pending").run();return json({ok:true,status,affiliate_id:created.meta.last_row_id,code},200,headers)}catch(error){console.error("Affiliate application acceptance failed:",String(error?.message||error).slice(0,500));return json({error:"Erreur technique pendant la création du compte. La candidature reste à vérifier dans l’administration."},500,headers)}}
+if(path==="/api/admin/site-settings"&&request.method==="PATCH"){let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}const url=String(body.hero_image_url||"").trim();if(url.length>900000 || (url && !url.startsWith("https://") && !/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(url)))return json({error:"Image invalide ou trop volumineuse."},400,headers);await env.DB.prepare("INSERT INTO site_settings(key,value) VALUES('hero_image_url',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(url).run();return json({ok:true,hero_image_url:url},200,headers);}
   if(path==="/api/admin/reviews"&&request.method==="GET"){
    const status=new URL(request.url).searchParams.get("status");
    const valid=["pending","approved","rejected"];
@@ -232,7 +295,7 @@ export default {async fetch(request,env,ctx){
    const id=Number(affiliateMatch[1]),rate=Number(body.commission_rate_bps);
    if(typeof body.active!=="boolean"||!Number.isInteger(rate)||rate<0||rate>5000)return json({error:"Statut ou taux invalide."},400,headers);
    const seller=await env.DB.prepare("SELECT id FROM affiliates WHERE id=?").bind(id).first();if(!seller)return json({error:"Vendeur introuvable."},404,headers);
-   if(body.password!==undefined&&String(body.password).length){const password=String(body.password);if(password.length<10||password.length>200)return json({error:"Le mot de passe doit contenir entre 10 et 200 caractères."},400,headers);const salt=b64u(crypto.getRandomValues(new Uint8Array(16))),hash=await passwordHash(password,salt);await env.DB.prepare("UPDATE affiliates SET active=?,commission_rate_bps=?,password_salt=?,password_hash=? WHERE id=?").bind(body.active?1:0,rate,salt,hash,id).run();}else await env.DB.prepare("UPDATE affiliates SET active=?,commission_rate_bps=? WHERE id=?").bind(body.active?1:0,rate,id).run();
+   if(body.password!==undefined&&String(body.password).length){const password=String(body.password);if(password.length<10||password.length>200)return json({error:"Le mot de passe doit contenir entre 10 et 200 caractères."},400,headers);const salt=b64u(crypto.getRandomValues(new Uint8Array(16))),hash=await passwordHash(password,salt);await env.DB.prepare("UPDATE affiliates SET active=?,commission_rate_bps=?,password_salt=?,password_hash=?,must_change_password=1 WHERE id=?").bind(body.active?1:0,rate,salt,hash,id).run();}else await env.DB.prepare("UPDATE affiliates SET active=?,commission_rate_bps=? WHERE id=?").bind(body.active?1:0,rate,id).run();
    return json({ok:true},200,headers);
   }
   if(path==="/api/admin/commissions"&&request.method==="GET"){
@@ -268,7 +331,7 @@ export default {async fetch(request,env,ctx){
    return json({error:"Aucune modification demandée."},400,headers);
   }
   if(path==="/api/admin/orders"&&request.method==="GET"){
-   const result=await env.DB.prepare("SELECT id,reference,customer_name,phone,address,items_json,total_mru,status,created_at,updated_at FROM orders ORDER BY id DESC LIMIT 300").all();
+   await ensureOrderPolicySchema(env);const result=await env.DB.prepare("SELECT id,reference,customer_name,phone,address,customer_email,email_order_sent_at,email_ready_sent_at,items_json,total_mru,status,created_at,updated_at,payment_method,payment_status,payment_received_at,delivery_zone,delivery_fee_mru,cod_authorized,terms_accepted_at,ready_at FROM orders ORDER BY id DESC LIMIT 300").all();
    return json({orders:result.results||[]},200,headers);
   }
   if(path==="/api/admin/catalog"&&request.method==="GET"){
@@ -307,24 +370,60 @@ export default {async fetch(request,env,ctx){
   if(match&&request.method==="PATCH"){
    await ensureAffiliateSchema(env);
    let body;try{body=await request.json();}catch{return json({error:"Requête invalide."},400,headers);}
-   const status=String(body.status||"");if(!["pending","confirmed","preparing","shipped","delivered","cancelled"].includes(status))return json({error:"Statut non valide."},400,headers);
-   const order=await env.DB.prepare("SELECT status,items_json,reference FROM orders WHERE id=?").bind(Number(match[1])).first();
+   const status=String(body.status||"");if(body.status!==undefined&&!["pending","confirmed","preparing","ready","shipped","delivered","cancelled"].includes(status))return json({error:"Statut non valide."},400,headers);
+   await ensureOrderPolicySchema(env);const order=await env.DB.prepare("SELECT status,items_json,reference,payment_status,payment_received_at,ready_at,cod_authorized,customer_name,customer_email,email_ready_sent_at FROM orders WHERE id=?").bind(Number(match[1])).first();
    if(!order)return json({error:"Commande introuvable."},404,headers);
    if(order.status==="cancelled"&&status!=="cancelled")return json({error:"Une commande annulée ne peut pas être réactivée. Créez une nouvelle commande."},409,headers);
-   const statements=[];
+   if(status==="cancelled"&&order.ready_at)return json({error:"Cette commande est déjà prête : l’annulation n’est plus disponible."},409,headers);
+   if(status==="cancelled"&&["paid","refunded"].includes(order.payment_status)){
+    const paidAt=Date.parse(order.payment_received_at||"");
+    if(!Number.isFinite(paidAt)||Date.now()-paidAt>3*60*60*1000)return json({error:"Le délai d’annulation de trois heures est dépassé."},409,headers);
+    if(order.payment_status==="paid")return json({error:"Le remboursement intégral doit être réellement effectué et enregistré avant l’annulation."},409,headers);
+   }
+   if(["preparing","ready","shipped"].includes(status)&&order.payment_status!=="paid"&&Number(order.cod_authorized)!==1)return json({error:"Confirmez le paiement ou autorisez le paiement à la livraison avant de préparer cette commande."},409,headers);
+   if(status==="delivered"&&order.payment_status!=="paid")return json({error:"Confirmez la réception du paiement intégral avant de marquer la commande livrée."},409,headers);
+   if(body.delivery_fee_mru!==undefined){
+    const fee=Number(body.delivery_fee_mru);
+    if(!Number.isInteger(fee)||fee<0||fee>1000000)return json({error:"Frais de livraison invalides."},400,headers);
+    await env.DB.prepare("UPDATE orders SET delivery_fee_mru=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(fee,Number(match[1])).run();
+    return json({ok:true,delivery_fee_mru:fee},200,headers);
+   }
+   if(body.payment_status!==undefined){
+    const next=String(body.payment_status);
+    if(!["paid","refunded"].includes(next))return json({error:"Statut de paiement non valide."},400,headers);
+    if(next==="paid"&&order.status==="cancelled")return json({error:"Une commande annulée ne peut pas être marquée payée."},409,headers);
+    if(next==="refunded"&&order.payment_status!=="paid")return json({error:"Seul un paiement confirmé peut être remboursé."},409,headers);
+    if(next==="refunded"&&(!Number.isFinite(Date.parse(order.payment_received_at||""))||Date.now()-Date.parse(order.payment_received_at)>3*60*60*1000))return json({error:"Le délai d’annulation de trois heures est dépassé."},409,headers);
+    if(next==="refunded"&&order.ready_at)return json({error:"La commande est déjà prête ; vérifiez les droits de retour applicables."},409,headers);
+    await env.DB.prepare("UPDATE orders SET payment_status=?,payment_received_at=CASE WHEN ?='paid' THEN strftime('%Y-%m-%dT%H:%M:%fZ','now') ELSE payment_received_at END,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(next,next,Number(match[1])).run();
+    const commissionRow=await env.DB.prepare("SELECT id,payout_status FROM affiliate_commissions WHERE order_id=?").bind(Number(match[1])).first();
+    if(commissionRow)await env.DB.prepare("UPDATE affiliate_commissions SET customer_payment_status=?,commission_status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE order_id=?").bind(next,next==="paid"?(commissionRow.payout_status==="paid"?"paid":"earned"):"refunded",Number(match[1])).run();
+    return json({ok:true,payment_status:next},200,headers);
+   }
+   if(body.cod_authorized===true){
+    if(order.payment_status!=="cod_requested")return json({error:"Cette commande n’a pas demandé le paiement à la livraison."},409,headers);
+    await env.DB.prepare("UPDATE orders SET cod_authorized=1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(Number(match[1])).run();
+    return json({ok:true,cod_authorized:true},200,headers);
+   }
+   const commission=await env.DB.prepare("SELECT customer_payment_status,payout_status,commission_status FROM affiliate_commissions WHERE order_id=?").bind(Number(match[1])).first();
+   if(status==="cancelled"&&commission?.customer_payment_status==="paid")return json({error:"Cette commande est déjà payée. Enregistrez d’abord le remboursement du client dans les commissions, puis réessayez l’annulation."},409,headers);
    if(status==="cancelled"&&order.status!=="cancelled"){
+    // Atomic transition: only the request that changes the order status may restore stock.
     let lines=[];try{lines=JSON.parse(order.items_json||"[]")}catch{}
     const totals=new Map();
     for(const line of lines){const productName=clean(line.catalogName||line.nom,120),quantity=Number(line.quantite)||0;if(!productName||!Number.isInteger(quantity)||quantity<1)continue;totals.set(productName,(totals.get(productName)||0)+quantity);}
-    for(const [productName,quantity] of totals){
-     const product=await env.DB.prepare("SELECT id FROM catalog WHERE name=? LIMIT 1").bind(productName).first();
-     if(product){statements.push(env.DB.prepare("UPDATE catalog SET stock=stock+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(quantity,Number(product.id)));statements.push(env.DB.prepare("INSERT INTO stock_movements(product_id,delta,reason) VALUES(?,?,?)").bind(Number(product.id),quantity,"Annulation "+order.reference));}
-    }
+    const products=[];
+    for(const [productName,quantity] of totals){const product=await env.DB.prepare("SELECT id FROM catalog WHERE name=? LIMIT 1").bind(productName).first();if(product)products.push({id:Number(product.id),quantity});}
+    const statements=[env.DB.prepare("UPDATE orders SET status='cancelled',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status=? AND NOT EXISTS (SELECT 1 FROM affiliate_commissions WHERE order_id=? AND customer_payment_status='paid')").bind(Number(match[1]),order.status,Number(match[1]))];
+    for(const product of products){statements.push(env.DB.prepare("INSERT INTO stock_movements(product_id,delta,reason) SELECT ?,?,? WHERE changes()=1").bind(product.id,product.quantity,"Annulation "+order.reference));statements.push(env.DB.prepare("UPDATE catalog SET stock=stock+?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND changes()=1").bind(product.quantity,product.id));}
+    statements.push(env.DB.prepare("UPDATE affiliate_commissions SET commission_status='cancelled',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE order_id=? AND customer_payment_status='unpaid' AND payout_status='unpaid' AND commission_status IN ('pending','earned') AND changes()=1").bind(Number(match[1])));
+    const results=await env.DB.batch(statements);
+    if(Number(results?.[0]?.meta?.changes||0)===0){const latest=await env.DB.prepare("SELECT status FROM orders WHERE id=?").bind(Number(match[1])).first();if(latest?.status==="cancelled")return json({ok:true,already_cancelled:true},200,headers);const latestCommission=await env.DB.prepare("SELECT customer_payment_status FROM affiliate_commissions WHERE order_id=?").bind(Number(match[1])).first();if(latestCommission?.customer_payment_status==="paid")return json({error:"Cette commande est déjà payée. Enregistrez d’abord le remboursement du client dans les commissions, puis réessayez l’annulation."},409,headers);return json({error:"La commande a été modifiée entre-temps. Actualisez la page puis réessayez."},409,headers);}
+    return json({ok:true},200,headers);
    }
-   if(status==="cancelled")statements.push(env.DB.prepare("UPDATE affiliate_commissions SET commission_status='cancelled',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE order_id=? AND customer_payment_status='unpaid' AND payout_status='unpaid' AND commission_status IN ('pending','earned')").bind(Number(match[1])));
-   statements.push(env.DB.prepare("UPDATE orders SET status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(status,Number(match[1])));
-   await env.DB.batch(statements);
-   return json({ok:true},200,headers);
+   const statements=[];statements.push(env.DB.prepare("UPDATE orders SET status=?,ready_at=CASE WHEN ?='ready' THEN COALESCE(ready_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) ELSE ready_at END,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(status,status,Number(match[1])));await env.DB.batch(statements);
+   let emailNotification="not_requested";if(status==="ready"&&order.customer_email&&!order.email_ready_sent_at){try{const html="<div style=\"font-family:Arial,sans-serif;color:#142a4f;max-width:600px;margin:auto\"><h2>Votre commande Andu-Xara est prête</h2><p>Bonjour "+emailSafe(order.customer_name)+",</p><p>Votre commande <strong>"+emailSafe(order.reference)+"</strong> est prête.</p><p>Contactez-nous pour convenir de la remise ou de la livraison : WhatsApp +222 49 03 76 97.</p><p>ANDU-XARA · Mode & culture</p></div>";const plain="Bonjour "+order.customer_name+", votre commande "+order.reference+" est prête. Contactez Andu-Xara au +222 49 03 76 97 pour convenir de la remise ou de la livraison.";await sendOrderEmail(env,order.customer_email,"Votre commande "+order.reference+" est prête",html,plain);await env.DB.prepare("UPDATE orders SET email_ready_sent_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND email_ready_sent_at IS NULL").bind(Number(match[1])).run();emailNotification="sent";}catch(error){console.error("Ready notification email failed:",String(error?.message||error).slice(0,500));emailNotification="failed";}}
+   return json({ok:true,email_notification:emailNotification},200,headers);
   }
  }
  return json({error:"Route introuvable."},404,headers);
