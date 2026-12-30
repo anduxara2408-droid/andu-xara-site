@@ -162,7 +162,7 @@ if(path==="/api/health"&&request.method==="GET")return json({ok:true,service:"an
   const len=Number(request.headers.get("Content-Length")||0);if(len>20000)return json({error:"Commande trop volumineuse."},413,headers);
   let body;try{body=await request.json();}catch{return json({error:"Données invalides."},400,headers);}
   const name=clean(body.name,100),phone=clean(body.phone,40),address=clean(body.address,300),email=clean(body.email,160).toLowerCase();
-  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"Adresse e-mail invalide."},400,headers);
+  const at=email.indexOf("@");if(email&&(at<1||at!==email.lastIndexOf("@")||email.indexOf(" ")!==-1||email.lastIndexOf(".")<at+2||email.endsWith(".")))return json({error:"Adresse e-mail invalide."},400,headers);
   const paymentMethod=String(body.payment_method||""),deliveryZone=String(body.delivery_zone||"");
   if(body.terms_accepted!==true)return json({error:"Vous devez accepter les conditions avant d’enregistrer la commande."},400,headers);
   if(!["bankily","masrvi","wave","agency_deposit","cash_on_delivery"].includes(paymentMethod))return json({error:"Choisissez un moyen de paiement valide."},400,headers);
