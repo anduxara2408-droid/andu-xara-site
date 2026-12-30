@@ -37,7 +37,7 @@ function axPage(base,p,slug,image){
 }
 async function axSync(env){
  if(!env.GITHUB_TOKEN)throw new Error("GITHUB_TOKEN absent");
- const api="https://api.github.com/repos/anduxara2408-droid/andu-xara-site",branch="refonte-luxe-andu-xara",headers={"Authorization":"Bearer "+env.GITHUB_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"};
+ const api="https://api.github.com/repos/anduxara2408-droid/andu-xara-site",branch="feature/affiliation-vendeur",headers={"Authorization":"Bearer "+env.GITHUB_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"};
  async function gh(path,opt={}){const r=await fetch(api+path,{...opt,headers:{...headers,...(opt.headers||{})}});if(!r.ok)throw new Error("GitHub "+r.status+" "+path);return r.status===204?null:r.json();}
  const ref=await gh("/git/ref/heads/"+branch),parent=ref.object.sha,commit=await gh("/git/commits/"+parent),tree=await gh("/git/trees/"+commit.tree.sha+"?recursive=1"),files=(tree.tree||[]).filter(x=>x.type==="blob"),pf=files.filter(x=>/^refonte\/produits\/[^/]+\.html$/.test(x.path)),raw="https://raw.githubusercontent.com/anduxara2408-droid/andu-xara-site/"+branch+"/";
  const get=async path=>{const r=await fetch(raw+path);if(!r.ok)throw new Error("Lecture GitHub impossible "+path);return r.text();};
