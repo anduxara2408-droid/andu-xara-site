@@ -65,8 +65,9 @@ async function ensureAffiliateSchema(env){
 async function ensureOrderPolicySchema(env){
  const columns=await env.DB.prepare("PRAGMA table_info(orders)").all();
  const names=new Set((columns.results||[]).map(x=>x.name));
- const additions=[["payment_method","TEXT NOT NULL DEFAULT 'unspecified'"],["payment_status","TEXT NOT NULL DEFAULT 'unpaid'"],["payment_received_at","TEXT"],["delivery_zone","TEXT"],["delivery_fee_mru","INTEGER NOT NULL DEFAULT 0"],["cod_authorized","INTEGER NOT NULL DEFAULT 0"],["terms_accepted_at","TEXT"],["ready_at","TEXT"],["customer_email","TEXT"],["email_order_sent_at","TEXT"],["email_ready_sent_at","TEXT"]];
+ const additions=[["payment_method","TEXT NOT NULL DEFAULT 'unspecified'"],["payment_status","TEXT NOT NULL DEFAULT 'unpaid'"],["payment_received_at","TEXT"],["delivery_zone","TEXT"],["delivery_fee_mru","INTEGER NOT NULL DEFAULT 0"],["cod_authorized","INTEGER NOT NULL DEFAULT 0"],["terms_accepted_at","TEXT"],["ready_at","TEXT"],["customer_email","TEXT"],["email_order_sent_at","TEXT"],["email_ready_sent_at","TEXT"],["client_request_id","TEXT"]];
  for(const [name,type] of additions)if(!names.has(name))await env.DB.prepare("ALTER TABLE orders ADD COLUMN "+name+" "+type).run();
+ await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_client_request_id ON orders(client_request_id) WHERE client_request_id IS NOT NULL").run();
 }
 export default {async fetch(request,env,ctx){
  const origin=request.headers.get("Origin")||"";
@@ -162,6 +163,10 @@ if(path==="/api/health"&&request.method==="GET")return json({ok:true,service:"an
 
   const len=Number(request.headers.get("Content-Length")||0);if(len>20000)return json({error:"Commande trop volumineuse."},413,headers);
   let body;try{body=await request.json();}catch{return json({error:"Données invalides."},400,headers);}
+  const clientRequestId=clean(body.client_request_id,64);
+  if(!/^[A-Za-z0-9_-]{20,64}$/.test(clientRequestId))return json({error:"Identifiant de commande invalide. Actualisez la page et réessayez."},400,headers);
+  const previousOrder=await env.DB.prepare("SELECT reference,total_mru,payment_method,payment_status,delivery_zone FROM orders WHERE client_request_id=? LIMIT 1").bind(clientRequestId).first();
+  if(previousOrder)return json({ok:true,reference:previousOrder.reference,total:Number(previousOrder.total_mru),status:"pending",payment_status:previousOrder.payment_status,payment_method:previousOrder.payment_method,delivery_zone:previousOrder.delivery_zone,recovered:true},200,headers);
   const name=clean(body.name,100),phone=clean(body.phone,40),address=clean(body.address,300),email=clean(body.email,160).toLowerCase();
   const at=email.indexOf("@");if(email&&(at<1||at!==email.lastIndexOf("@")||email.indexOf(" ")!==-1||email.lastIndexOf(".")<at+2||email.endsWith(".")))return json({error:"Adresse e-mail invalide."},400,headers);
   const paymentMethod=String(body.payment_method||""),deliveryZone=String(body.delivery_zone||"");
@@ -196,7 +201,7 @@ if(path==="/api/health"&&request.method==="GET")return json({ok:true,service:"an
     reserved.push(item);
    }
    const paymentStatus=paymentMethod==="cash_on_delivery"?"cod_requested":"unpaid";
-   const statements=[env.DB.prepare("INSERT INTO orders(reference,customer_name,phone,address,items_json,total_mru,payment_method,payment_status,delivery_zone,terms_accepted_at,customer_email) VALUES(?,?,?,?,?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now'),?)").bind(reference,name,phone,address,JSON.stringify(items),total,paymentMethod,paymentStatus,deliveryZone,email||null)];
+   const statements=[env.DB.prepare("INSERT INTO orders(reference,customer_name,phone,address,items_json,total_mru,payment_method,payment_status,delivery_zone,terms_accepted_at,customer_email,client_request_id) VALUES(?,?,?,?,?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now'),?,?)").bind(reference,name,phone,address,JSON.stringify(items),total,paymentMethod,paymentStatus,deliveryZone,email||null,clientRequestId)];
    if(affiliate){const rate=Number(affiliate.commission_rate_bps)||0,amount=Math.floor(total*rate/10000);statements.push(env.DB.prepare("INSERT INTO affiliate_commissions(order_id,affiliate_id,affiliate_code,order_total_mru,commission_rate_bps,commission_amount_mru) SELECT id,?,?,?,?,? FROM orders WHERE reference=?").bind(Number(affiliate.id),affiliate.code,total,rate,amount,reference));}
    for(const item of reserved)statements.push(env.DB.prepare("INSERT INTO stock_movements(product_id,delta,reason) VALUES(?,?,?)").bind(item.id,-item.quantity,"Commande "+reference));
    await env.DB.batch(statements);
